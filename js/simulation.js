@@ -64,6 +64,22 @@ function updateSimulationUI() {
     simDot.className = isSim ? "w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse" : "w-2.5 h-2.5 rounded-full bg-emerald-400";
   }
 
+  // Mobile quick-actions tray label sync
+  const mobileSimLabel = document.getElementById('mobile-sim-status-label');
+  if (mobileSimLabel) {
+    mobileSimLabel.textContent = isSim ? "Sim Mode: ON" : "Sim Mode: OFF";
+  }
+  const mobileSimBtn = mobileSimLabel ? mobileSimLabel.closest('button') : null;
+  if (mobileSimBtn) {
+    if (isSim) {
+      mobileSimBtn.classList.add('bg-purple-500/20', 'border-purple-500/40', 'text-purple-300');
+      mobileSimBtn.classList.remove('bg-slate-700/40', 'border-slate-600/40', 'text-slate-300');
+    } else {
+      mobileSimBtn.classList.remove('bg-purple-500/20', 'border-purple-500/40', 'text-purple-300');
+      mobileSimBtn.classList.add('bg-slate-700/40', 'border-slate-600/40', 'text-slate-300');
+    }
+  }
+
   // 2. Banner Badge
   const bannerBadge = document.getElementById('sim-status-banner-badge');
   if (bannerBadge) {

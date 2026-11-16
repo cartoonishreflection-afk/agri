@@ -47,6 +47,16 @@
   <link rel="stylesheet" href="css/customization.css" />
   <link rel="stylesheet" href="css/responsive.css" />
   <link rel="stylesheet" href="css/theme-engine.css" />
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#10b981">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AgriAI Pro">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
 </head>
 <body class="bg-[#090d14] text-slate-100 antialiased min-h-screen flex flex-col">
 
@@ -58,26 +68,38 @@
   <!-- TOP PLATFORM HEADER & TELEMETRY CONTROLS                             -->
   <!-- ===================================================================== -->
   <header id="app-top-header" class="border-b border-slate-800/80 bg-[#0d131f]/95 sticky top-0 z-50 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <div class="flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+      
+      <!-- Top Navigation Row: Responsive Mobile & Desktop Layout -->
+      <div class="flex items-center justify-between gap-2 sm:gap-4">
         
-        <!-- Left: Logo, Mobile Menu, Farm Switcher -->
-        <div class="flex items-center gap-3">
-          <button id="btn-open-mobile-sidebar" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-sm" title="Toggle Navigation Menu">
+        <!-- Left: Logo, Menu Toggle & Dynamic Active Page Title -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Mobile Menu Drawer Toggle (Min 44x44px Touch Target) -->
+          <button id="btn-open-mobile-sidebar" class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl bg-slate-800/90 text-slate-200 hover:text-white hover:bg-slate-700 active:scale-95 text-lg transition-all" aria-label="Open Navigation Menu" title="Toggle Navigation Menu">
             ☰
           </button>
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl p-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">🌱</span>
+
+          <!-- AgriAI Logo & Title -->
+          <div class="flex items-center gap-2" onclick="AgriNav.navigateTo('section-dashboard')" style="cursor: pointer;">
+            <span class="text-xl sm:text-2xl p-1.5 sm:p-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">🌱</span>
             <div>
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-white text-base tracking-tight">AgriAI Pro</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v4.5</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-white text-sm sm:text-base tracking-tight">AgriAI Pro</span>
+                <span class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v4.5</span>
               </div>
-              <p class="text-[10px] text-slate-400 hidden sm:block">Autonomous Agronomic OS & Digital Twin</p>
+              <p class="text-[10px] text-slate-400 hidden lg:block">Autonomous Agronomic OS & Digital Twin</p>
             </div>
           </div>
 
-          <!-- Farm Switcher Dropdown -->
+          <!-- Dynamic Active Page Title (Mobile & Tablet) -->
+          <div class="flex items-center md:hidden pl-1">
+            <span id="mobile-page-title" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30 truncate max-w-[110px] sm:max-w-[180px]">
+              Live Dashboard
+            </span>
+          </div>
+
+          <!-- Desktop Farm Switcher Dropdown -->
           <div class="hidden lg:flex items-center gap-2 pl-3 border-l border-slate-800">
             <select id="header-farm-select" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
               <!-- Populated dynamically by FarmManager -->
@@ -85,9 +107,9 @@
           </div>
         </div>
 
-        <!-- Center: AI Backend Status & Voice Assistant -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div id="ai-backend-status-pill" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono">
+        <!-- Desktop Center: AI Backend Status & Quick Toggles -->
+        <div class="hidden md:flex items-center gap-2 sm:gap-3">
+          <div id="ai-backend-status-pill" class="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono">
             <span class="w-2 h-2 rounded-full bg-slate-500"></span>
             <span class="text-slate-400">Checking AI Layer...</span>
           </div>
@@ -103,8 +125,8 @@
           </button>
         </div>
 
-        <!-- Right: Hardware Connectivity, Simulation Toggle, Emergency Stop -->
-        <div class="flex items-center gap-2">
+        <!-- Desktop Right: Hardware Connectivity, Simulation Toggle, Emergency Stop -->
+        <div class="hidden md:flex items-center gap-2">
           
           <!-- Simulation Mode Toggle Button (Preserving original onclick/ID) -->
           <button id="btn-simulation-toggle" onclick="toggleSimulationMode()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-purple-500/20 border-purple-500/40 text-purple-300 hover:bg-purple-500/30">
@@ -132,21 +154,63 @@
           </button>
         </div>
 
+        <!-- Mobile Right: Notification Bell, Quick Action Drawer Toggle & Compact E-Stop -->
+        <div class="flex md:hidden items-center gap-1.5">
+          <!-- Notification Bell with Live Counter Badge -->
+          <button id="btn-header-alerts" onclick="AgriNav.navigateTo('section-alerts')" class="relative w-11 h-11 flex items-center justify-center rounded-xl bg-slate-800/90 text-slate-200 hover:text-white active:scale-95 transition-all" aria-label="Alerts" title="Alert Centre">
+            <span class="text-base">🔔</span>
+            <span id="header-alert-badge" class="hidden absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-[9px] font-bold text-white items-center justify-center animate-pulse">0</span>
+          </button>
+
+          <!-- Mobile AgriBot Assistant Trigger -->
+          <button onclick="toggleAgriBot(true)" class="w-11 h-11 flex items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 active:scale-95 transition-all" aria-label="AgriBot" title="AgriBot AI Assistant">
+            <span class="text-base">🤖</span>
+          </button>
+
+          <!-- Mobile Quick Hardware Actions Toggle -->
+          <button id="btn-mobile-actions-toggle" onclick="toggleMobileActionDrawer()" class="w-11 h-11 flex items-center justify-center rounded-xl bg-slate-800/90 text-amber-400 hover:text-amber-300 border border-slate-700 active:scale-95 transition-all" aria-label="Hardware Actions" title="Hardware Controls & Actions">
+            <span class="text-base">⚡</span>
+          </button>
+
+          <!-- Mobile Compact E-Stop -->
+          <button onclick="emergencyStop()" class="w-11 h-11 flex items-center justify-center rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold active:scale-95 shadow-md shadow-rose-600/30 transition-all" aria-label="Emergency Stop" title="Emergency Stop">
+            <span class="text-base">🛑</span>
+          </button>
+        </div>
+
       </div>
 
-      <!-- Selected Crop Target Indicator Ribbon (Preserving Original Target IDs) -->
-      <div class="mt-2.5 pt-2 border-t border-slate-800/60 flex flex-wrap items-center justify-between text-xs gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-slate-400">Active Crop:</span>
-          <span id="selectedCropDisplay" class="font-bold text-emerald-400">Wheat (Kalyan Sona)</span>
+      <!-- Mobile Expandable Quick Actions Tray -->
+      <div id="mobile-actions-tray" class="collapsed md:hidden pt-2 border-t border-slate-800/80 mt-2">
+        <div class="grid grid-cols-2 gap-2 text-xs pb-1">
+          <button onclick="connectSerial(event)" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black font-bold flex items-center justify-center gap-1.5 shadow">
+            <span>⚡</span> <span>Connect Serial</span>
+          </button>
+          <button onclick="openWifiModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold flex items-center justify-center gap-1.5 border border-slate-700">
+            <span>📶</span> <span>WiFi WebSocket</span>
+          </button>
+          <button onclick="toggleSimulationMode()" class="w-full py-2.5 px-3 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 font-semibold flex items-center justify-center gap-1.5">
+            <span>🧪</span> <span id="mobile-sim-status-label">Sim Mode: ON</span>
+          </button>
+          <button onclick="AgriNav.navigateTo('section-templates')" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 border border-slate-700">
+            <span>🎨</span> <span>Theme Gallery</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Crop Target Indicator Ribbon (Responsive Horizontal Carousel on Mobile) -->
+      <div class="mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs gap-3 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-slate-400 text-[11px]">Active Crop:</span>
+          <span id="selectedCropDisplay" class="font-bold text-emerald-400 text-xs">Wheat (Kalyan Sona)</span>
           <span id="cropCategoryBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">🌾 Cereal</span>
           <span id="cropScientificDisplay" class="text-[11px] text-slate-500 italic hidden sm:inline">Triticum aestivum</span>
         </div>
 
-        <div class="flex items-center gap-3 text-[11px]">
+        <div class="flex items-center gap-3 text-[11px] shrink-0">
           <div><span class="text-slate-500">Target Moist:</span> <strong id="targetMoistureDisplay" class="text-white">60%</strong></div>
           <div><span class="text-slate-500">pH:</span> <strong id="targetPhDisplay" class="text-white">6.5 - 7.5</strong></div>
-          <div class="hidden sm:flex gap-2">
+          <div class="flex items-center gap-2">
             <div><span class="text-slate-500">N:</span> <strong id="targetNDisplay" class="text-white">120</strong></div>
             <div><span class="text-slate-500">P:</span> <strong id="targetPDisplay" class="text-white">40</strong></div>
             <div><span class="text-slate-500">K:</span> <strong id="targetKDisplay" class="text-white">150</strong></div>
@@ -158,27 +222,41 @@
   </header>
 
   <!-- ===================================================================== -->
-  <!-- MAIN WORKSPACE LAYOUT (SIDEBAR + 19 PLATFORM SECTIONS)                -->
+  <!-- MAIN WORKSPACE LAYOUT (SIDEBAR + 20 PLATFORM SECTIONS)                -->
   <!-- ===================================================================== -->
-  <div class="flex-1 flex overflow-hidden">
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div id="app-sidebar-backdrop" onclick="AgriNav.closeMobileSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden transition-opacity duration-300 md:hidden"></div>
     
-    <!-- Collapsible Sidebar Navigation -->
-    <aside id="app-sidebar" class="w-64 bg-[#0d131f] border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 z-40 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0">
+    <!-- Collapsible Sidebar Navigation Drawer -->
+    <aside id="app-sidebar" class="w-64 bg-[#0d131f] border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 z-50 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0">
       
       <!-- Sidebar Header -->
       <div class="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 sidebar-text">Agronomic Modules</span>
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🌾</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300 sidebar-text">Agronomic Modules</span>
+        </div>
         <div class="flex items-center gap-1">
           <button id="btn-toggle-sidebar" class="hidden md:block p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white text-xs" title="Collapse Sidebar">
             ◀
           </button>
-          <button id="btn-close-mobile-sidebar" class="md:hidden p-1.5 rounded-lg bg-slate-800/80 text-slate-400 text-xs">
+          <button id="btn-close-mobile-sidebar" class="md:hidden w-8 h-8 flex items-center justify-center rounded-lg bg-slate-800/80 text-slate-300 text-sm font-bold" aria-label="Close Navigation">
             ✕
           </button>
         </div>
       </div>
 
-      <!-- Sidebar 19 Navigation Buttons -->
+      <!-- Mobile Farm Selector in Sidebar -->
+      <div class="p-2.5 border-b border-slate-800/80 bg-slate-950/60 md:hidden">
+        <label class="block text-[10px] text-slate-400 font-bold uppercase mb-1">Active Farm Profile</label>
+        <select id="mobile-sidebar-farm-select" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+          <!-- Populated by FarmManager.renderFarmDropdown() -->
+        </select>
+      </div>
+
+      <!-- Sidebar 20 Navigation Buttons Categorized -->
       <div id="sidebar-nav-items" class="flex-1 overflow-y-auto p-2 space-y-1">
         <!-- Rendered by AgriNav.init() -->
       </div>
@@ -195,7 +273,7 @@
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+    <main class="flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
 
       <!-- ================================================================= -->
       <!-- SECTION 1: OVERVIEW                                               -->
@@ -2306,33 +2384,42 @@
 
 
   <!-- ===================================================================== -->
-  <!-- PART 4: MOBILE BOTTOM NAVIGATION BAR (ONE-HANDED FIELD USE)           -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR (ONE-HANDED FIELD USE)                  -->
+  <!-- 5 primary destinations + active indicator dots + alert badge          -->
   <!-- ===================================================================== -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/97 backdrop-blur-xl border-t border-slate-800/90 flex items-center justify-around px-1" style="padding-bottom: max(0.375rem, env(safe-area-inset-bottom));">
 
-  <!-- ===================================================================== -->
-  <!-- MOBILE BOTTOM BAR NAVIGATION                                          -->
-  <!-- ===================================================================== -->
-  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around py-1.5 px-2">
-    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-emerald-400 font-bold text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-dashboard')">
-      <span class="text-base">📊</span>
-      <span>Dashboard</span>
+    <!-- Dashboard -->
+    <button id="bnav-dashboard" class="flex flex-col items-center justify-center py-1.5 px-2 text-emerald-400 font-bold text-[10px] min-h-[52px] flex-1 active-tab rounded-xl transition-all" onclick="AgriNav.navigateTo('section-dashboard')" aria-label="Live Dashboard">
+      <span class="text-xl leading-none">📊</span>
+      <span class="mt-0.5">Dashboard</span>
     </button>
-    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-farms')">
-      <span class="text-base">🚜</span>
-      <span>My Farms</span>
+
+    <!-- My Farms -->
+    <button id="bnav-farms" class="flex flex-col items-center justify-center py-1.5 px-2 text-slate-400 hover:text-white font-medium text-[10px] min-h-[52px] flex-1 rounded-xl transition-all" onclick="AgriNav.navigateTo('section-farms')" aria-label="My Farms">
+      <span class="text-xl leading-none">🚜</span>
+      <span class="mt-0.5">Farms</span>
     </button>
-    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-farm-studio')">
-      <span class="text-base">🏗️</span>
-      <span>3D Farm</span>
+
+    <!-- Crop Library -->
+    <button id="bnav-crops" class="flex flex-col items-center justify-center py-1.5 px-2 text-slate-400 hover:text-white font-medium text-[10px] min-h-[52px] flex-1 rounded-xl transition-all" onclick="AgriNav.navigateTo('section-crops')" aria-label="Crop Library">
+      <span class="text-xl leading-none">🌿</span>
+      <span class="mt-0.5">Crops</span>
     </button>
-    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-crop-doctor')">
-      <span class="text-base">🔬</span>
-      <span>AI Doctor</span>
+
+    <!-- Alert Centre with Live Badge -->
+    <button id="bnav-alerts" class="relative flex flex-col items-center justify-center py-1.5 px-2 text-slate-400 hover:text-white font-medium text-[10px] min-h-[52px] flex-1 rounded-xl transition-all" onclick="AgriNav.navigateTo('section-alerts')" aria-label="Alerts">
+      <span class="text-xl leading-none">🔔</span>
+      <span id="bnav-alert-badge" class="hidden absolute top-1.5 right-3 w-4 h-4 rounded-full bg-rose-500 text-[9px] font-black text-white items-center justify-center animate-pulse">0</span>
+      <span class="mt-0.5">Alerts</span>
     </button>
-    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="toggleAgriBot(true)">
-      <span class="text-base">🤖</span>
-      <span>AgriBot</span>
+
+    <!-- More Menu (Opens full Navigation Drawer) -->
+    <button id="bnav-more" class="flex flex-col items-center justify-center py-1.5 px-2 text-slate-400 hover:text-white font-medium text-[10px] min-h-[52px] flex-1 rounded-xl transition-all" onclick="AgriNav.openMobileSidebar()" aria-label="More Sections" title="All Sections">
+      <span class="text-xl leading-none">☰</span>
+      <span class="mt-0.5">More</span>
     </button>
+
   </nav>
 
   <!-- ===================================================================== -->
@@ -2361,6 +2448,17 @@
   <script src="js/theme-gallery.js"></script>
   <script src="js/navigation.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- PWA Offline Banner -->
+  <div id="pwa-offline-banner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[200] bg-amber-900/95 text-amber-100 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-amber-600/60 flex items-center gap-2 backdrop-blur-sm pointer-events-none" role="status" aria-live="polite">
+    <span aria-hidden="true">📡</span><span>You are offline — AI features unavailable</span>
+  </div>
+  <!-- PWA Install Button -->
+  <button id="pwa-install-btn" class="hidden fixed bottom-24 right-4 z-[199] bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-black text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 transition-all" aria-label="Install AgriAI Pro as an app">
+    <span aria-hidden="true">📲</span><span>Install App</span>
+  </button>
+  <!-- PWA Registration -->
+  <script src="/js/pwa.js" defer></script>
 
 </body>
 </html>

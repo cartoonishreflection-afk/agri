@@ -1,6 +1,7 @@
 /**
  * AgriAI Pro v4.5 - Navigation & View Routing Engine
- * Manages 19 core platform sections, responsive sidebar collapse, and mobile routing.
+ * Manages 20 core platform sections, responsive sidebar collapse,
+ * touch gestures, mobile bottom navigation bar, and active view indicator.
  */
 
 const NAV_SECTIONS = [
@@ -24,6 +25,34 @@ const NAV_SECTIONS = [
   { id: "section-hardware", name: "Hardware & Settings", icon: "📟" },
   { id: "section-templates", name: "Themes & Templates", icon: "🎨" },
   { id: "section-customization", name: "Widget Layout", icon: "🧩" }
+];
+
+const NAV_CATEGORIES = [
+  {
+    title: "Core Operations",
+    icon: "🌾",
+    sectionIds: ["section-overview", "section-dashboard", "section-autopilot", "section-farms"]
+  },
+  {
+    title: "Digital Twin & 3D",
+    icon: "🏗️",
+    sectionIds: ["section-farm-studio", "section-crop-doctor", "section-crops", "section-growth"]
+  },
+  {
+    title: "Telemetry & Intelligence",
+    icon: "💧",
+    sectionIds: ["section-water", "section-reports", "section-predictions", "section-analytics", "section-weather"]
+  },
+  {
+    title: "Hardware & Autopilot",
+    icon: "⚙️",
+    sectionIds: ["section-simulator", "section-sustainability", "section-alerts", "section-hardware", "section-customization"]
+  },
+  {
+    title: "AI & Customization",
+    icon: "🎨",
+    sectionIds: ["section-agribot", "section-templates"]
+  }
 ];
 
 const AgriNav = {
@@ -65,12 +94,26 @@ const AgriNav = {
     const navContainer = document.getElementById("sidebar-nav-items");
     if (!navContainer) return;
 
-    navContainer.innerHTML = NAV_SECTIONS.map(s => `
-      <button onclick="AgriNav.navigateTo('${s.id}')" id="nav-btn-${s.id}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all text-left">
-        <span class="text-base shrink-0">${s.icon}</span>
-        <span class="sidebar-text truncate">${s.name}</span>
-      </button>
-    `).join("");
+    let html = "";
+    NAV_CATEGORIES.forEach(cat => {
+      html += `
+        <div class="drawer-group-title text-slate-500 font-extrabold text-[10px] uppercase tracking-wider px-3 pt-3 pb-1 flex items-center gap-1.5 sidebar-text">
+          <span>${cat.icon}</span> <span>${cat.title}</span>
+        </div>
+      `;
+      cat.sectionIds.forEach(id => {
+        const s = NAV_SECTIONS.find(item => item.id === id);
+        if (!s) return;
+        html += `
+          <button onclick="AgriNav.navigateTo('${s.id}')" id="nav-btn-${s.id}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all text-left">
+            <span class="text-base shrink-0">${s.icon}</span>
+            <span class="sidebar-text truncate">${s.name}</span>
+          </button>
+        `;
+      });
+    });
+
+    navContainer.innerHTML = html;
   },
 
   bindEvents() {
@@ -85,6 +128,35 @@ const AgriNav = {
     const mobileOpen = document.getElementById("btn-open-mobile-sidebar");
     if (mobileOpen) {
       mobileOpen.onclick = () => this.openMobileSidebar();
+    }
+    const backdrop = document.getElementById("app-sidebar-backdrop");
+    if (backdrop) {
+      backdrop.onclick = () => this.closeMobileSidebar();
+    }
+
+    // Keyboard ESC to close mobile drawer
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        this.closeMobileSidebar();
+        const tray = document.getElementById("mobile-actions-tray");
+        if (tray) tray.classList.replace("expanded", "collapsed");
+      }
+    });
+
+    // Touch swipe-left to close drawer on mobile
+    let touchStartX = 0;
+    const sidebar = document.getElementById("app-sidebar");
+    if (sidebar) {
+      sidebar.addEventListener("touchstart", (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+
+      sidebar.addEventListener("touchend", (e) => {
+        const touchEndX = e.changedTouches[0].clientX;
+        if (touchStartX - touchEndX > 50) {
+          this.closeMobileSidebar();
+        }
+      }, { passive: true });
     }
   },
 
@@ -108,18 +180,28 @@ const AgriNav = {
 
   openMobileSidebar() {
     const sidebar = document.getElementById("app-sidebar");
+    const backdrop = document.getElementById("app-sidebar-backdrop");
     if (sidebar) {
       sidebar.classList.remove("-translate-x-full");
       sidebar.classList.add("translate-x-0");
     }
+    if (backdrop) {
+      backdrop.classList.remove("hidden");
+    }
+    document.body.classList.add("mobile-drawer-open");
   },
 
   closeMobileSidebar() {
     const sidebar = document.getElementById("app-sidebar");
+    const backdrop = document.getElementById("app-sidebar-backdrop");
     if (sidebar) {
       sidebar.classList.add("-translate-x-full");
       sidebar.classList.remove("translate-x-0");
     }
+    if (backdrop) {
+      backdrop.classList.add("hidden");
+    }
+    document.body.classList.remove("mobile-drawer-open");
   },
 
   navigateTo(sectionId, updateHash = true) {
@@ -151,12 +233,41 @@ const AgriNav = {
       target.classList.remove("hidden");
     }
 
-    // Highlight nav button
+    // Highlight nav button in drawer/sidebar
     const activeBtn = document.getElementById(`nav-btn-${sectionId}`);
     if (activeBtn) {
       activeBtn.classList.add("bg-emerald-500/15", "text-emerald-400", "font-bold", "border", "border-emerald-500/30");
       activeBtn.classList.remove("text-slate-400");
     }
+
+    // Update active page title in compact mobile top bar
+    const sectionObj = NAV_SECTIONS.find(s => s.id === sectionId);
+    const mobileTitleEl = document.getElementById("mobile-page-title");
+    if (mobileTitleEl && sectionObj) {
+      mobileTitleEl.textContent = sectionObj.name;
+    }
+
+    // Sync Bottom Navigation Bar active highlights
+    const bnavItems = [
+      { id: "bnav-dashboard", target: "section-dashboard" },
+      { id: "bnav-farms", target: "section-farms" },
+      { id: "bnav-studio", target: "section-farm-studio" },
+      { id: "bnav-crops", target: "section-crops" },
+      { id: "bnav-alerts", target: "section-alerts" }
+    ];
+
+    bnavItems.forEach(item => {
+      const el = document.getElementById(item.id);
+      if (el) {
+        if (item.target === sectionId) {
+          el.classList.add("text-emerald-400", "font-bold", "active-tab");
+          el.classList.remove("text-slate-400");
+        } else {
+          el.classList.remove("text-emerald-400", "font-bold", "active-tab");
+          el.classList.add("text-slate-400");
+        }
+      }
+    });
 
     // Section specific init callbacks
     try {
@@ -195,8 +306,37 @@ const AgriNav = {
       this.closeMobileSidebar();
     }
 
-    // Scroll to top
+    // Scroll to top smoothly
     window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+
+  updateAlertBadges(count) {
+    const headerBadge = document.getElementById("header-alert-badge");
+    const bnavBadge = document.getElementById("bnav-alert-badge");
+    const n = parseInt(count, 10) || 0;
+
+    [headerBadge, bnavBadge].forEach(badge => {
+      if (!badge) return;
+      if (n > 0) {
+        badge.textContent = n > 99 ? "99+" : n;
+        badge.classList.remove("hidden");
+        badge.classList.add("flex");
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("flex");
+      }
+    });
+  }
+};
+
+// Mobile Quick Actions Drawer Toggle
+window.toggleMobileActionDrawer = function() {
+  const tray = document.getElementById("mobile-actions-tray");
+  if (!tray) return;
+  if (tray.classList.contains("expanded")) {
+    tray.classList.replace("expanded", "collapsed");
+  } else {
+    tray.classList.replace("collapsed", "expanded");
   }
 };
 

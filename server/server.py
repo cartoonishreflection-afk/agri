@@ -8,9 +8,25 @@ import os
 import sys
 import json
 import mimetypes
+import socket
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 import requests
+
+# Ensure .webmanifest files are served with the correct MIME type
+mimetypes.add_type('application/manifest+json', '.webmanifest')
+
+
+def get_lan_ip():
+    """Return the machine's LAN IP address, or 127.0.0.1 on failure."""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(('8.8.8.8', 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return '127.0.0.1'
 
 # Load .env file
 def load_env():
@@ -150,6 +166,8 @@ class AgriServerHandler(BaseHTTPRequestHandler):
                 ctype = 'application/javascript'
             elif file_path.endswith('.json'):
                 ctype = 'application/json'
+            elif file_path.endswith('.webmanifest'):
+                ctype = 'application/manifest+json'
 
             with open(file_path, 'rb') as f:
                 data = f.read()
@@ -284,11 +302,20 @@ class AgriServerHandler(BaseHTTPRequestHandler):
 def run_server():
     server_address = ('', PORT)
     httpd = ThreadingHTTPServer(server_address, AgriServerHandler)
+    lan_ip = get_lan_ip()
     print(f"============================================================")
-    print(f"  AgriAI Pro v4.5 Server running at http://localhost:{PORT}")
-    print(f"  Gemini Model: {GEMINI_MODEL}")
-    print(f"  Gemini Configured: {bool(GEMINI_API_KEY and GEMINI_API_KEY != 'your_gemini_api_key_here')}")
-    print(f"  Static Root: {STATIC_ROOT}")
+    print(f"  AgriAI Pro v4.5 — Server Ready")
+    print(f"------------------------------------------------------------")
+    print(f"  Local access:    http://localhost:{PORT}")
+    print(f"  LAN Wi-Fi:       http://{lan_ip}:{PORT}")
+    print(f"  (open on phone on the same Wi-Fi network)")
+    print(f"------------------------------------------------------------")
+    print(f"  Gemini Model:    {GEMINI_MODEL}")
+    print(f"  Gemini Key:      {'✓ configured' if (GEMINI_API_KEY and GEMINI_API_KEY != 'your_gemini_api_key_here') else '✗ MISSING — add to .env'}")
+    print(f"  Static Root:     {STATIC_ROOT}")
+    print(f"------------------------------------------------------------")
+    print(f"  ⚠  Web Serial API: localhost only (requires HTTPS on LAN)")
+    print(f"  ⚠  PWA install:    requires HTTPS in production")
     print(f"============================================================")
     try:
         httpd.serve_forever()

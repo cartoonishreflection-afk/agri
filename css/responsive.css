@@ -1,6 +1,164 @@
 /**
- * AgriAI Pro v4.5 - Responsive Layout & Drawer Styles
+ * AgriAI Pro v4.5 - Comprehensive Mobile Responsiveness & Adaptive UI
+ * Supports 320px (iPhone SE 1st gen) up to 4K desktop viewports.
+ * Implements mobile-first layouts, fluid typography, touch optimization (44px min),
+ * collapsible navigation drawer with backdrop, bottom action bar, and responsive grids.
  */
+
+/* ==========================================================================
+   1. GLOBAL MOBILE RESETS & FLUID ARCHITECTURE
+   ========================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+body {
+  overflow-x: hidden !important;
+  max-width: 100vw;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.mobile-drawer-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+/* Touch Target Minimum Sizing & Accessibility */
+@media (max-width: 768px) {
+  button, 
+  a, 
+  input[type="button"], 
+  input[type="submit"], 
+  select, 
+  .clickable-touch {
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Compact input padding on small screens */
+  input, select, textarea {
+    font-size: 14px !important; /* Prevents iOS auto-zoom on focus */
+  }
+
+  /* Ensure main view has adequate bottom clearance for bottom bar */
+  main {
+    padding-left: 0.875rem !important;
+    padding-right: 0.875rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 5.5rem !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* Safe Area Insets for Modern Edge-to-Edge Displays (iPhone X - 16) */
+@supports (padding: max(0px)) {
+  #app-top-header {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  #mobile-bottom-nav {
+    padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ==========================================================================
+   2. HORIZONTAL SCROLL GUARDS & RESPONSIVE TABLES/CODE
+   ========================================================================== */
+.table-responsive,
+.overflow-x-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.table-responsive table {
+  min-width: 580px;
+}
+
+/* Smooth Horizontal Carousel without Ugly Scrollbars */
+.no-scrollbar::-webkit-scrollbar,
+.horizontal-scroll-touch::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.no-scrollbar,
+.horizontal-scroll-touch {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* ==========================================================================
+   3. MOBILE TOP NAVIGATION BAR & ACTION DRAWER
+   ========================================================================== */
+@media (max-width: 768px) {
+  #app-top-header {
+    background: rgba(13, 19, 31, 0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  #app-top-header .max-w-7xl {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  /* Hide bloated desktop-only widgets on mobile header */
+  .desktop-header-only {
+    display: none !important;
+  }
+
+  /* Mobile Active Page Title Badge */
+  #mobile-page-title {
+    max-width: 130px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Mobile Quick Actions Tray (Expandable underneath header) */
+#mobile-actions-tray {
+  transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  overflow: hidden;
+}
+
+#mobile-actions-tray.collapsed {
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#mobile-actions-tray.expanded {
+  max-height: 240px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   4. COLLAPSIBLE MOBILE NAVIGATION DRAWER & BACKDROP
+   ========================================================================== */
+#app-sidebar-backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 @media (max-width: 768px) {
   #app-sidebar {
@@ -8,11 +166,477 @@
     top: 0;
     bottom: 0;
     left: 0;
+    width: 82vw;
+    max-width: 310px;
     z-index: 50;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+    background: #0d131f;
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.85);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translate3d(-100%, 0, 0);
   }
 
-  main {
-    padding-bottom: 5rem !important;
+  #app-sidebar.translate-x-0 {
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  /* Drawer Group Headers */
+  .drawer-group-title {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    padding: 0.75rem 0.75rem 0.25rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  /* Drawer Nav Button Touch Friendly */
+  #sidebar-nav-items button {
+    min-height: 44px;
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+  }
+}
+
+/* ==========================================================================
+   5. ERGONOMIC MOBILE BOTTOM NAVIGATION BAR
+   ========================================================================== */
+#mobile-bottom-nav {
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
+}
+
+#mobile-bottom-nav button {
+  touch-action: manipulation;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+#mobile-bottom-nav button:active {
+  transform: scale(0.92);
+}
+
+/* Active Indicator Glow */
+#mobile-bottom-nav button.active-tab {
+  color: #34d399 !important;
+  font-weight: 800 !important;
+}
+
+#mobile-bottom-nav button.active-tab::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  background-color: #34d399;
+  border-radius: 9999px;
+  margin-top: 2px;
+  box-shadow: 0 0 8px #34d399;
+}
+
+/* ==========================================================================
+   6. DASHBOARD ADAPTIVE CARDS & METRICS (320px - 768px)
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* 7 Live Telemetry Metric Cards: 2 Columns on Phone */
+  #section-dashboard .grid.lg\:grid-cols-7 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.625rem !important;
+  }
+
+  /* Very small screens (<= 340px, e.g., iPhone SE 1st gen) */
+  @media (max-width: 340px) {
+    #section-dashboard .grid.lg\:grid-cols-7 {
+      grid-template-columns: 1fr !important;
+    }
+  }
+
+  /* Compact Telemetry Card Padding & Typography */
+  .sensor-card,
+  #section-dashboard .glass-card {
+    padding: 0.75rem !important;
+    border-radius: 1rem !important;
+  }
+
+  #section-dashboard .text-2xl {
+    font-size: 1.25rem !important;
+    line-height: 1.5rem !important;
+  }
+
+  /* SVG circular gauges compact scale */
+  #section-dashboard svg.w-14.h-14 {
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+
+  /* Sparklines fluid width */
+  #section-dashboard svg[id^="sparkline-"] {
+    height: 1.25rem !important;
+  }
+
+  /* Soil Macronutrients (NPK) stack vertically */
+  #section-dashboard .grid.md\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Relays & Actuators: 1 or 2 columns */
+  #section-dashboard .grid.lg\:grid-cols-5 {
+    grid-template-columns: 1fr !important;
+    gap: 0.625rem !important;
+  }
+
+  /* Manual pulse buttons touch targets */
+  #section-dashboard [id^="relay-card-"] button {
+    min-height: 44px !important;
+    font-size: 0.75rem !important;
+  }
+
+  /* Edge AI Reasoning card stack */
+  #section-dashboard .glass-card.p-5 {
+    padding: 1rem !important;
+  }
+}
+
+/* ==========================================================================
+   7. FARM STUDIO 3D MOBILE ADAPTATION
+   ========================================================================== */
+@media (max-width: 768px) {
+  #farm-3d-viewport {
+    height: 48vh !important;
+    min-height: 320px !important;
+    max-height: 480px !important;
+    border-radius: 1.25rem !important;
+  }
+
+  /* Farm Studio Toolbar - Smooth horizontal scroll on mobile */
+  #farm-studio-toolbar > div {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.625rem !important;
+    gap: 0.5rem !important;
+    scrollbar-width: none;
+  }
+  #farm-studio-toolbar > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  #farm-studio-toolbar button {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Palette Dock on Mobile */
+  #farm-studio-palette-dock .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+  }
+
+  @media (min-width: 480px) and (max-width: 768px) {
+    #farm-studio-palette-dock .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+  }
+
+  /* Inspector Drawer: responsive width to avoid screen clipping */
+  #farm-studio-inspector-drawer {
+    width: calc(100% - 1.25rem) !important;
+    max-width: 320px !important;
+    right: 0.625rem !important;
+    top: 0.625rem !important;
+  }
+}
+
+/* ==========================================================================
+   8. CROP LIBRARY RESPONSIVE GRID & CARDS
+   ========================================================================== */
+@media (max-width: 640px) {
+  #vegetable-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.875rem !important;
+  }
+
+  /* Horizontal Filter Chips */
+  #crop-category-filters {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.375rem;
+    scrollbar-width: none;
+  }
+  #crop-category-filters::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  #vegetable-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ==========================================================================
+   9. AGRIBOT ASSISTANT MOBILE BOTTOM SHEET
+   ========================================================================== */
+@media (max-width: 640px) {
+  #agribot-panel {
+    position: fixed !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 90vh !important;
+    max-height: 90vh !important;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+  }
+
+  #agribot-panel form input {
+    font-size: 14px !important;
+  }
+}
+
+/* ==========================================================================
+   10. MODALS & POPUPS RESPONSIVE SCALING
+   ========================================================================== */
+@media (max-width: 640px) {
+  .modal-dialog,
+  #modal-wifi > div,
+  #farm-modal > div,
+  #modal-crop-guide > div {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    margin: auto !important;
+    max-height: 88vh !important;
+    padding: 1rem !important;
+    border-radius: 1.25rem !important;
+  }
+}
+
+/* ==========================================================================
+   11. CHART.JS RESPONSIVE CONTAINERS
+   ========================================================================== */
+.chart-container-responsive {
+  position: relative;
+  width: 100%;
+  height: 240px;
+}
+
+@media (min-width: 640px) {
+  .chart-container-responsive {
+    height: 300px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .chart-container-responsive {
+    height: 360px;
+  }
+}
+
+canvas {
+  max-width: 100% !important;
+}
+
+
+/* ==========================================================================
+   12. ANALYTICS & WATER CHART CONTAINERS — fluid canvas wrappers
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* Water Intelligence chart */
+  #section-water .h-64,
+  #section-analytics .h-64 {
+    height: 200px !important;
+  }
+
+  /* Telemetry timeline chart in Water section */
+  #section-water canvas,
+  #section-analytics canvas,
+  #section-predictions canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
+
+/* ==========================================================================
+   13. HARDWARE SECTION — un-stick connection card on mobile
+   ========================================================================== */
+@media (max-width: 1023px) {
+  /* 3-column layout → 1-column on tablet/mobile */
+  #section-hardware .grid.grid-cols-1.lg\\:grid-cols-3,
+  #tab-content-hardware .grid.grid-cols-1.lg\\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Remove sticky from connection card — not useful scrolled on mobile */
+  #section-hardware .sticky,
+  #tab-content-hardware .sticky {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+  }
+
+  /* Terminal takes full width */
+  #section-hardware .lg\\:col-span-2,
+  #tab-content-hardware .lg\\:col-span-2 {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Protocol code blocks: allow horizontal scroll not body overflow */
+  #section-hardware code {
+    display: block !important;
+    overflow-x: auto !important;
+    white-space: pre !important;
+    max-width: 100% !important;
+  }
+
+  /* Serial monitor terminal: reduce height on mobile */
+  #serial-terminal {
+    height: 200px !important;
+  }
+}
+
+/* ==========================================================================
+   14. SIMULATOR SECTION — scenario buttons & sticky preset card
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* Scenario preset grid: 2 columns (already set), ensure no overflow */
+  #section-simulator .grid.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Remove sticky from preset card on mobile */
+  #section-simulator .sticky,
+  #tab-content-field .sticky {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+  }
+
+  /* Rain preset buttons: wrap on very small screens */
+  #section-simulator .flex.gap-2.pt-1 {
+    flex-wrap: wrap !important;
+  }
+}
+
+/* ==========================================================================
+   15. AUTOPILOT SECTION — decision matrix cards full width on mobile
+   ========================================================================== */
+@media (max-width: 1023px) {
+  #section-autopilot .grid.grid-cols-1.lg\\:grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   16. REPORTS SECTION — header controls wrap on mobile
+   ========================================================================== */
+@media (max-width: 640px) {
+  #section-reports .flex.flex-wrap.items-center.justify-between {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  #section-reports .flex.items-center.gap-2 {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+
+  #report-date-range-select {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   17. ANALYTICS SECTION — chart grid 1-column on mobile
+   ========================================================================== */
+@media (max-width: 1023px) {
+  #section-analytics .grid.grid-cols-1.lg\\:grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   18. SUSTAINABILITY SECTION — 3-column → 1-column on phones
+   ========================================================================== */
+@media (max-width: 640px) {
+  #section-sustainability .grid.grid-cols-1.sm\\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   19. SECTION HEADERS — tighten on mobile
+   ========================================================================== */
+@media (max-width: 640px) {
+  #section-overview h2,
+  #section-farms h2,
+  #section-water h2,
+  #section-reports h2,
+  #section-analytics h2 {
+    font-size: 1.25rem !important;
+  }
+
+  /* Gradient hero banners: reduce padding on mobile */
+  .p-6.rounded-2xl.bg-gradient-to-r {
+    padding: 1rem !important;
+  }
+}
+
+/* ==========================================================================
+   20. WATER SECTION — 3-column metric cards → 1-column on phones
+   ========================================================================== */
+@media (max-width: 640px) {
+  #section-water .grid.grid-cols-1.sm\\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   21. BOTTOM NAV SAFE AREA — ensure it clears iOS home indicator
+   ========================================================================== */
+#mobile-bottom-nav {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+}
+
+
+/* ==========================================================================
+   22. CROP RIBBON — hide verbose target values on very small phones
+       The parent container is overflow-x:auto so elements can scroll,
+       but on < 480px we simplify to avoid unnecessary ribbon clutter.
+   ========================================================================== */
+@media (max-width: 479px) {
+  /* Crop stat ribbon: hide the NPK targets section on tiny phones */
+  /* Users can see full details in the dashboard section below */
+  .flex.items-center.gap-3.text-\[11px\].shrink-0:last-child {
+    display: none !important;
+  }
+
+  /* Make the Active Crop section take full width */
+  .mt-2.pt-2.border-t.flex.items-center.justify-between {
+    gap: 0.5rem !important;
+  }
+}
+
+/* ==========================================================================
+   23. HEADER HEIGHT REDUCTION on mobile
+       Current measured 123px — reduce by collapsing padding
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* Header overall padding reduction */
+  #app-header {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+
+  /* Crop ribbon top margin reduction */
+  .mt-2.pt-2.border-t.border-slate-800\/60 {
+    margin-top: 0.375rem !important;
+    padding-top: 0.375rem !important;
   }
 }

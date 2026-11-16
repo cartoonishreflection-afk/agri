@@ -6863,7 +6863,22 @@ window.getCropById = function(id) {
       });
     }
 
+    // Anti-duplicate-click guard
+    let _applyCropLock = false;
+
     function applyCropProfile(cropId) {
+      // --- Guard: no cropId ---
+      if (!cropId) {
+        if (typeof showToast === 'function') showToast('⚠️ No crop selected. Choose a crop first.', 'warning');
+        return;
+      }
+
+      // --- Guard: duplicate rapid clicks ---
+      if (_applyCropLock) return;
+      _applyCropLock = true;
+      setTimeout(() => { _applyCropLock = false; }, 600);
+
+      // --- Lookup crop ---
       let crop = ALL_CROPS.find(c => c.id === cropId);
       if (!crop) {
         try {
@@ -6871,32 +6886,101 @@ window.getCropById = function(id) {
           crop = customs.find(c => c.id === cropId);
         } catch(e) {}
       }
-      if (!crop) return;
+      if (!crop) {
+        if (typeof showToast === 'function') showToast(`❌ Crop profile "${cropId}" not found.`, 'error');
+        _applyCropLock = false;
+        return;
+      }
 
+      // --- Set appState ---
       appState.cropProfile = crop;
 
-      // Update Header badge
-      document.getElementById('header-crop-badge').innerHTML = `
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        <span>${crop.name} Active</span>
-      `;
-      document.getElementById('active-crop-name').textContent = crop.name;
-      document.getElementById('active-crop-desc').innerHTML = `
-        Target: <strong>${crop.targetMoisture}% Moisture</strong> • <strong>pH ${crop.targetPh}</strong> • <strong>N:${crop.targetN}, P:${crop.targetP}, K:${crop.targetK} ppm</strong> • Harvest in <strong>${crop.daysToHarvest}</strong>
-      `;
+      // --- Update Header crop badge (null-safe; element may not exist in all layouts) ---
+      const headerBadge = document.getElementById('header-crop-badge');
+      if (headerBadge) {
+        headerBadge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>${crop.name} Active</span>
+        `;
+      }
 
-      // Update Dashboard Targets
-      document.getElementById('metric-m-target').textContent = `Target ${crop.targetMoisture}%`;
-      document.getElementById('metric-ph-target').textContent = `Target ${crop.targetPh}`;
-      document.getElementById('target-n').textContent = `Target: ${crop.targetN} ppm`;
-      document.getElementById('target-p').textContent = `Target: ${crop.targetP} ppm`;
-      document.getElementById('target-k').textContent = `Target: ${crop.targetK} ppm`;
+      // --- Update Active Crop Banner in Crop Library section ---
+      const activeName = document.getElementById('active-crop-name');
+      if (activeName) activeName.textContent = crop.name;
 
-      showToast(`Applied ${crop.name} profile to AI Controller!`);
-      logTerminal(`[AI CROP RETUNED] Active crop set to: ${crop.name} (M:${crop.targetMoisture}%, pH:${crop.targetPh}, NPK:${crop.targetN}-${crop.targetP}-${crop.targetK})`);
+      const activeDesc = document.getElementById('active-crop-desc');
+      if (activeDesc) {
+        activeDesc.innerHTML = `
+          Target: <strong>${crop.targetMoisture}% Moisture</strong> • <strong>pH ${crop.targetPh}</strong> • <strong>N:${crop.targetN}, P:${crop.targetP}, K:${crop.targetK} ppm</strong> • Harvest in <strong>${crop.daysToHarvest || 'N/A'}</strong>
+        `;
+      }
 
+      // --- Update Header Ribbon crop indicator ---
+      const selectedCropDisp = document.getElementById('selectedCropDisplay');
+      if (selectedCropDisp) selectedCropDisp.textContent = crop.name;
+
+      const cropCatBadge = document.getElementById('cropCategoryBadge');
+      if (cropCatBadge) cropCatBadge.textContent = crop.categoryName || crop.category || '';
+
+      const cropSciDisp = document.getElementById('cropScientificDisplay');
+      if (cropSciDisp) cropSciDisp.textContent = crop.scientific || '';
+
+      const targetMoistDisp = document.getElementById('targetMoistureDisplay');
+      if (targetMoistDisp) targetMoistDisp.textContent = crop.targetMoisture + '%';
+
+      const targetPhDisp = document.getElementById('targetPhDisplay');
+      if (targetPhDisp) targetPhDisp.textContent = crop.targetPh;
+
+      const targetNDisp = document.getElementById('targetNDisplay');
+      if (targetNDisp) targetNDisp.textContent = crop.targetN;
+
+      const targetPDisp = document.getElementById('targetPDisplay');
+      if (targetPDisp) targetPDisp.textContent = crop.targetP;
+
+      const targetKDisp = document.getElementById('targetKDisplay');
+      if (targetKDisp) targetKDisp.textContent = crop.targetK;
+
+      // --- Update Dashboard Target Labels ---
+      const metricMTarget = document.getElementById('metric-m-target');
+      if (metricMTarget) metricMTarget.textContent = `Target ${crop.targetMoisture}%`;
+
+      const metricPhTarget = document.getElementById('metric-ph-target');
+      if (metricPhTarget) metricPhTarget.textContent = `Target ${crop.targetPh}`;
+
+      const targetN = document.getElementById('target-n');
+      if (targetN) targetN.textContent = `Target: ${crop.targetN} ppm`;
+
+      const targetP = document.getElementById('target-p');
+      if (targetP) targetP.textContent = `Target: ${crop.targetP} ppm`;
+
+      const targetK = document.getElementById('target-k');
+      if (targetK) targetK.textContent = `Target: ${crop.targetK} ppm`;
+
+      // --- Visual feedback ---
+      if (typeof showToast === 'function') {
+        showToast(`✅ Applied ${crop.name} to AI Controller & AgriBot`, 'success');
+      }
+      if (typeof logTerminal === 'function') {
+        logTerminal(`[AI CROP RETUNED] Active crop set to: ${crop.name} (M:${crop.targetMoisture}%, pH:${crop.targetPh}, NPK:${crop.targetN}-${crop.targetP}-${crop.targetK})`);
+      }
+
+      // --- Re-render the crop card grid to update active indicator ---
       renderVegetableGrid();
-      evaluateAgronomicDecision();
+
+      // --- Trigger agronomic decision re-evaluation with new thresholds ---
+      if (typeof evaluateAgronomicDecision === 'function') evaluateAgronomicDecision();
+
+      // --- Notify AgriBot of the crop change (inject into chat if panel is open) ---
+      try {
+        if (typeof agriBotState !== 'undefined' && agriBotState.isOpen && typeof appendBotBubble === 'function') {
+          const cropContextMsg = `🌱 **Active crop changed to: ${crop.name}** (${crop.scientific || ''})\n` +
+            `**Targets:** Moisture ${crop.targetMoisture}% • pH ${crop.targetPh} • NPK: ${crop.targetN}-${crop.targetP}-${crop.targetK} ppm\n` +
+            `**Temp Range:** ${crop.tempRange || 'N/A'} • **Harvest:** ${crop.daysToHarvest || 'N/A'}\n` +
+            `**Soil:** ${crop.soil || 'N/A'} • **Water:** ${crop.waterFreq || 'N/A'}\n` +
+            `_All future AgriBot responses will use this crop's context._`;
+          appendBotBubble(cropContextMsg);
+        }
+      } catch(e) { console.warn('AgriBot crop notification skipped:', e); }
     }
 
     // Guide Modal
@@ -7005,8 +7089,28 @@ window.getCropById = function(id) {
     document.getElementById('btn-close-guide').onclick = () => modalGuide.classList.add('hidden');
     document.getElementById('btn-guide-close-bottom').onclick = () => modalGuide.classList.add('hidden');
     document.getElementById('btn-guide-apply-ai').onclick = () => {
-      if (selectedGuideCropId) applyCropProfile(selectedGuideCropId);
-      modalGuide.classList.add('hidden');
+      if (!selectedGuideCropId) {
+        if (typeof showToast === 'function') showToast('⚠️ No crop selected in guide.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btn-guide-apply-ai');
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-spin">⏳</span> <span>Applying…</span>';
+      
+      applyCropProfile(selectedGuideCropId);
+      
+      // Success feedback
+      btn.innerHTML = '<span>✅ Applied!</span>';
+      btn.classList.remove('bg-emerald-500');
+      btn.classList.add('bg-emerald-600');
+      setTimeout(() => {
+        btn.innerHTML = origHTML;
+        btn.disabled = false;
+        btn.classList.add('bg-emerald-500');
+        btn.classList.remove('bg-emerald-600');
+        modalGuide.classList.add('hidden');
+      }, 800);
     };
 
     // Custom Vegetable Creator

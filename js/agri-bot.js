@@ -642,19 +642,43 @@ async function sendAgriBotMessageToAI(userText) {
 
   showTypingIndicator();
 
-  // Construct verified farm context
+  // Construct verified farm context with FULL crop agronomic data
   const activeFarm = window.currentActiveFarm || { name: "Default Farm", location: "Field Zone 1" };
   const crop = (typeof appState !== 'undefined' && appState.cropProfile) ? appState.cropProfile : null;
   const t = (typeof appState !== 'undefined' && appState.telemetry) ? appState.telemetry : {};
   const isSim = (typeof appState !== 'undefined') ? appState.simulationMode : true;
 
-  const farmContext = [
+  const farmContextParts = [
     `Active Farm: ${activeFarm.name} (${activeFarm.location || 'Location unconfigured'})`,
-    `Operating Mode: ${isSim ? 'SIMULATION MODE (No physical actuators active)' : 'LIVE HARDWARE MODE (ESP32/Arduino)'}`,
-    `Active Crop: ${crop ? `${crop.name} (${crop.scientific})` : 'None selected'}`,
-    `Crop Targets: Moisture: ${crop ? crop.targetMoisture : '--'}%, pH: ${crop ? crop.targetPh : '--'}, N: ${crop ? crop.targetN : '--'}, P: ${crop ? crop.targetP : '--'}, K: ${crop ? crop.targetK : '--'}`,
+    `Operating Mode: ${isSim ? 'SIMULATION MODE (No physical actuators active)' : 'LIVE HARDWARE MODE (ESP32/Arduino)'}`
+  ];
+
+  if (crop) {
+    farmContextParts.push(
+      `Active Crop: ${crop.name} (${crop.scientific || 'N/A'})`,
+      `Botanical Family: ${crop.categoryName || crop.category || 'N/A'}`,
+      `Crop Targets: Moisture: ${crop.targetMoisture}%, pH: ${crop.targetPh}, N: ${crop.targetN}ppm, P: ${crop.targetP}ppm, K: ${crop.targetK}ppm`,
+      `Temperature Range: ${crop.tempRange || 'N/A'}`,
+      `Days to Harvest: ${crop.daysToHarvest || 'N/A'}`,
+      `Soil Requirements: ${crop.soil || 'N/A'}`,
+      `Sun Requirements: ${crop.sun || 'N/A'}`,
+      `Water Frequency: ${crop.waterFreq || 'N/A'} (Level: ${crop.waterLevel || 'N/A'})`,
+      `Irrigation Tip: ${crop.irrigationTip || 'N/A'}`,
+      `Feeding/Fertilizer: ${crop.feeding || 'N/A'}`,
+      `Germination: ${crop.germination || 'N/A'}`,
+      `Common Pests: ${crop.pests || 'N/A'}`,
+      `Companion Plants: ${crop.companions || 'N/A'}`,
+      `Agronomic Notes: ${crop.notes || 'N/A'}`
+    );
+  } else {
+    farmContextParts.push('Active Crop: None selected');
+  }
+
+  farmContextParts.push(
     `Current Telemetry (${isSim ? 'SIMULATED DATA' : 'REAL HARDWARE DATA'}): Moisture: ${t.moisture}%, Temp: ${t.temp}°C, pH: ${t.ph}, N: ${t.n}ppm, P: ${t.p}ppm, K: ${t.k}ppm, Tank: ${t.tankLow ? 'LOW/EMPTY' : 'NORMAL'}, Rain: ${t.rain ? t.rain + '%' : '0%'}`
-  ].join('\n');
+  );
+
+  const farmContext = farmContextParts.join('\n');
 
   // Detect language hint
   const isHindi = /[\u0900-\u097F]/.test(q) || /\b(kya|kab|kaise|karo|paani|pani|mitti|kisan|fasal|kheti|boyein)\b/i.test(q);

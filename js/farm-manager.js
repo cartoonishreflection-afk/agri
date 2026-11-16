@@ -87,16 +87,25 @@ const FarmManager = {
 
   renderFarmDropdown() {
     const select = document.getElementById("header-farm-select");
-    if (!select) return;
-    select.innerHTML = this.farms.map(f => `
+    const mobileSelect = document.getElementById("mobile-sidebar-farm-select");
+    const html = this.farms.map(f => `
       <option value="${f.id}" ${window.currentActiveFarm && window.currentActiveFarm.id === f.id ? "selected" : ""}>
         🚜 ${f.name} (${f.area} ${f.areaUnit})
       </option>
     `).join("");
 
-    select.onchange = (e) => {
-      this.setActiveFarm(e.target.value, true);
-    };
+    if (select) {
+      select.innerHTML = html;
+      select.onchange = (e) => {
+        this.setActiveFarm(e.target.value, true);
+      };
+    }
+    if (mobileSelect) {
+      mobileSelect.innerHTML = html;
+      mobileSelect.onchange = (e) => {
+        this.setActiveFarm(e.target.value, true);
+      };
+    }
   },
 
   renderFarmList() {

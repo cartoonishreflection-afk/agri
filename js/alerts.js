@@ -121,6 +121,9 @@ const AlertCenter = {
     if (summaryCount) {
       summaryCount.textContent = count;
     }
+    if (window.AgriNav && typeof window.AgriNav.updateAlertBadges === "function") {
+      window.AgriNav.updateAlertBadges(count);
+    }
   },
 
   renderAlertsUI() {
