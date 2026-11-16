@@ -41,10 +41,12 @@ def application(environ, start_response):
 
     # Health / Status check
     if path in ('/api/status', '/health'):
+        api_key = os.environ.get('GEMINI_API_KEY', '').strip()
+        model_name = os.environ.get('GEMINI_MODEL', 'gemini-3.1-flash-lite').strip()
         status = {
             "status": "online",
-            "geminiConfigured": bool(GEMINI_API_KEY and GEMINI_API_KEY != 'your_gemini_api_key_here'),
-            "model": GEMINI_MODEL,
+            "geminiConfigured": bool(api_key and api_key != 'your_gemini_api_key_here'),
+            "model": model_name,
             "version": "4.5.0",
             "mode": "hybrid"
         }

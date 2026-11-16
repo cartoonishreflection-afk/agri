@@ -57,10 +57,12 @@ SYSTEM_INSTRUCTION = (
 )
 
 def call_gemini(contents, system_prompt=None):
-    if not GEMINI_API_KEY or GEMINI_API_KEY == 'your_gemini_api_key_here':
-        return {"error": "Gemini API key is not configured. Please add your key to .env file."}
+    api_key = os.environ.get('GEMINI_API_KEY', GEMINI_API_KEY).strip()
+    model = os.environ.get('GEMINI_MODEL', GEMINI_MODEL).strip()
+    if not api_key or api_key == 'your_gemini_api_key_here':
+        return {"error": "Gemini API key is not configured. Please add your key to .env file or environment variables."}
     
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     payload = {
         "contents": contents,
         "generationConfig": {
