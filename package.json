@@ -1,0 +1,30 @@
+{
+  "name": "agriai-pro",
+  "version": "4.5.0",
+  "description": "AgriAI Pro v4.5 — Autonomous Agronomic OS, Farm Studio 3D & Digital Twin Ecosystem",
+  "main": "server/server.py",
+  "scripts": {
+    "start": "python server/server.py",
+    "start:py": "python server/server.py",
+    "start:node": "node server/server.js",
+    "test": "python scratch/test_suite.py",
+    "test:themes": "python scratch/test_theme_suite.py",
+    "test:all": "python scratch/run_all_tests.py",
+    "audit": "python scratch/audit_codebase.py"
+  },
+  "keywords": [
+    "agriculture",
+    "digital-twin",
+    "iot",
+    "gemini",
+    "agritech",
+    "smart-farming"
+  ],
+  "author": "Google Deepmind Antigravity Pair Programmer & AgriAI Team",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  }
+}

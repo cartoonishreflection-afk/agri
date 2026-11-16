@@ -1,0 +1,47 @@
+/**
+ * AgriAI Pro v4.5 - Dashboard Stylesheet
+ * Sensor telemetry cards, live gauges, relay statuses, and sparkline animations.
+ */
+
+.sensor-card {
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sensor-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+/* Relay Board Indicators */
+.relay-indicator {
+  transition: all 0.3s ease;
+}
+
+.relay-indicator.active {
+  background-color: #10b981;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
+}
+
+.relay-indicator.locked {
+  background-color: #ef4444;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+}
+
+/* Circular Gauge Ring */
+.gauge-svg {
+  transform: rotate(-90deg);
+}
+
+.gauge-circle-bg {
+  fill: none;
+  stroke: rgba(51, 65, 85, 0.5);
+  stroke-width: 8;
+}
+
+.gauge-circle-val {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}

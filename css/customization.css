@@ -1,0 +1,12 @@
+/**
+ * AgriAI Pro v4.5 - Dashboard Customization & Drag-and-Drop
+ */
+
+.customizer-item {
+  user-select: none;
+  cursor: grab;
+}
+
+.customizer-item:active {
+  cursor: grabbing;
+}

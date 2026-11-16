@@ -1,0 +1,12 @@
+/**
+ * AgriAI Pro v4.5 - My Farms Layout & Cards
+ */
+
+.farm-card {
+  transition: all 0.25s ease;
+}
+
+.farm-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.4);
+}

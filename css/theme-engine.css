@@ -1,0 +1,285 @@
+/**
+ * AgriAI Pro v4.5 - Dynamic Theme & Template Engine
+ * Comprehensive CSS Variable Design System powering solid, gradient, graphic, 
+ * photographic, and premium dark dashboard templates.
+ */
+
+:root {
+  /* Dynamic Theme Variables (Default: Midnight Emerald) */
+  --theme-bg-color: #090d14;
+  --theme-bg-image: none;
+  --theme-bg-size: cover;
+  --theme-bg-position: center center;
+  --theme-bg-repeat: no-repeat;
+  --theme-bg-attachment: fixed;
+  --theme-overlay-color: rgba(9, 13, 20, 0.75);
+  
+  --theme-card-bg: rgba(15, 23, 42, 0.82);
+  --theme-card-blur: 16px;
+  --theme-card-border: 1px solid rgba(30, 41, 59, 0.8);
+  --theme-card-radius: 1.5rem;
+  --theme-card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  --theme-card-hover-border: rgba(16, 185, 129, 0.4);
+
+  --theme-primary: #10b981;
+  --theme-primary-rgb: 16, 185, 129;
+  --theme-primary-dark: #059669;
+  --theme-primary-light: #34d399;
+  --theme-secondary: #06b6d4;
+  --theme-secondary-rgb: 6, 182, 212;
+  --theme-accent: #f59e0b;
+  --theme-accent-rgb: 245, 158, 11;
+
+  --theme-text-main: #f8fafc;
+  --theme-text-muted: #94a3b8;
+  --theme-text-dim: #64748b;
+
+  --theme-sidebar-bg: rgba(15, 23, 42, 0.95);
+  --theme-sidebar-border: 1px solid rgba(30, 41, 59, 0.7);
+  --theme-header-bg: rgba(15, 23, 42, 0.9);
+
+  --theme-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --theme-font-scale: 1.0;
+}
+
+/* Background Wallpaper & Overlay Infrastructure */
+#app-theme-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-color: var(--theme-bg-color);
+  background-image: var(--theme-bg-image);
+  background-size: var(--theme-bg-size);
+  background-position: var(--theme-bg-position);
+  background-repeat: var(--theme-bg-repeat);
+  background-attachment: var(--theme-bg-attachment);
+  transition: background 0.4s ease, opacity 0.4s ease;
+  pointer-events: none;
+}
+
+#app-theme-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--theme-overlay-color);
+  backdrop-filter: blur(var(--theme-wallpaper-blur, 0px));
+  transition: background-color 0.4s ease, backdrop-filter 0.4s ease;
+  pointer-events: none;
+}
+
+/* Body & Typography Overrides */
+body {
+  font-family: var(--theme-font-family) !important;
+  font-size: calc(14px * var(--theme-font-scale));
+  color: var(--theme-text-main);
+  background-color: var(--theme-bg-color);
+}
+
+/* Dynamic Card System */
+.glass-card,
+.sensor-card,
+.palette-item-card,
+.theme-preview-card {
+  background-color: var(--theme-card-bg) !important;
+  backdrop-filter: blur(var(--theme-card-blur)) !important;
+  -webkit-backdrop-filter: blur(var(--theme-card-blur)) !important;
+  border: var(--theme-card-border) !important;
+  border-radius: var(--theme-card-radius) !important;
+  box-shadow: var(--theme-card-shadow) !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover,
+.sensor-card:hover {
+  border-color: var(--theme-card-hover-border) !important;
+}
+
+/* Dynamic Sidebar & Header */
+#app-sidebar {
+  background-color: var(--theme-sidebar-bg) !important;
+  border-right: var(--theme-sidebar-border) !important;
+  backdrop-filter: blur(var(--theme-card-blur)) !important;
+}
+
+#app-top-header {
+  background-color: var(--theme-header-bg) !important;
+  backdrop-filter: blur(var(--theme-card-blur)) !important;
+}
+
+/* Primary Accent Overrides */
+.theme-accent-btn,
+.btn-primary-action {
+  background-color: var(--theme-primary) !important;
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+.theme-accent-btn:hover {
+  filter: brightness(1.1);
+}
+
+.theme-accent-text {
+  color: var(--theme-primary) !important;
+}
+
+.theme-accent-border {
+  border-color: var(--theme-primary) !important;
+}
+
+/* Typography Presets */
+body.font-sans-modern {
+  --theme-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body.font-mono-tech {
+  --theme-font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+}
+
+body.font-serif-editorial {
+  --theme-font-family: 'Merriweather', 'Georgia', 'Cambria', serif;
+}
+
+body.font-agri-clean {
+  --theme-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Card Density Presets */
+body.density-compact .glass-card,
+body.density-compact .sensor-card {
+  padding: 0.85rem !important;
+}
+
+body.density-comfortable .glass-card,
+body.density-comfortable .sensor-card {
+  padding: 1.35rem !important;
+}
+
+body.density-spacious .glass-card,
+body.density-spacious .sensor-card {
+  padding: 1.85rem !important;
+}
+
+/* Miniature Live Dashboard Preview Styles */
+.mini-dash-screen {
+  width: 100%;
+  height: 140px;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  user-select: none;
+}
+
+.mini-dash-sidebar {
+  width: 22%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mini-dash-nav-line {
+  height: 5px;
+  border-radius: 2px;
+  width: 80%;
+}
+
+.mini-dash-main {
+  flex: 1;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.mini-dash-banner {
+  height: 22px;
+  border-radius: 4px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.mini-dash-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+
+.mini-dash-metric-card {
+  border-radius: 4px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mini-dash-pill {
+  height: 4px;
+  border-radius: 2px;
+  width: 60%;
+}
+
+.mini-dash-bar {
+  height: 3px;
+  border-radius: 1.5px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.mini-dash-bar-fill {
+  height: 100%;
+  border-radius: 1.5px;
+}
+
+/* Light Theme Mode Corrections for Tailwind Components */
+body.template-light-mode .text-white {
+  color: #0f172a !important;
+}
+
+body.template-light-mode .text-slate-300,
+body.template-light-mode .text-slate-400 {
+  color: #475569 !important;
+}
+
+body.template-light-mode .text-slate-500 {
+  color: #64748b !important;
+}
+
+body.template-light-mode .bg-slate-950,
+body.template-light-mode .bg-slate-900,
+body.template-light-mode .bg-slate-900\/90,
+body.template-light-mode .bg-slate-900\/80 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+body.template-light-mode .border-slate-800,
+body.template-light-mode .border-slate-800\/80,
+body.template-light-mode .border-slate-700 {
+  border-color: #cbd5e1 !important;
+}
+
+body.template-light-mode .glass-card {
+  background-color: var(--theme-card-bg) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Swatch Color Circle */
+.palette-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}

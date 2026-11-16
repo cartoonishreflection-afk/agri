@@ -1,0 +1,293 @@
+/**
+ * AgriAI Pro v4.5 - Multi-Farm Management System
+ * Enables isolated multi-farm creation, editing, switching, and IndexedDB persistence.
+ */
+
+window.currentActiveFarm = null;
+
+const FarmManager = {
+  farms: [],
+
+  async init() {
+    try {
+      this.farms = await AgriDB.Farms.getAllFarms();
+      if (!this.farms || this.farms.length === 0) {
+        // Seed default farm
+        const defaultFarm = {
+          id: "farm_default_1",
+          name: "Green Horizon Agro Farm",
+          location: "Karnal, Haryana, India",
+          area: 12.5,
+          areaUnit: "Acres",
+          soilType: "Alluvial Loam",
+          farmType: "Commercial Open Field",
+          primaryCrops: ["wheat", "mustard", "chickpea"],
+          plantingDate: "2026-10-15",
+          irrigationMethod: "Automated Drip System",
+          availableSensors: ["Soil Moisture (Capacitive)", "Soil pH Probe", "NPK Sensor", "Digital Rain Gauge", "Flow Meter"],
+          hardwareConfig: { controller: "ESP32", baudRate: 115200, connection: "WebSocket" },
+          description: "High-yield commercial agronomy plot with automated sensor-actuator closed loop.",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        await AgriDB.Farms.saveFarm(defaultFarm);
+        this.farms = [defaultFarm];
+      }
+
+      // Check saved active farm ID
+      const savedFarmId = await AgriDB.Preferences.get("activeFarmId");
+      let active = this.farms.find(f => f.id === savedFarmId);
+      if (!active) active = this.farms[0];
+      
+      await this.setActiveFarm(active.id, false);
+      this.renderFarmDropdown();
+      this.renderFarmList();
+    } catch (e) {
+      console.error("FarmManager init error:", e);
+    }
+  },
+
+  async setActiveFarm(farmId, triggerUiUpdate = true) {
+    const farm = this.farms.find(f => f.id === farmId);
+    if (!farm) return;
+    window.currentActiveFarm = farm;
+    await AgriDB.Preferences.set("activeFarmId", farm.id);
+
+    // Update UI headers
+    const nameEl = document.getElementById("active-farm-name-display");
+    const locEl = document.getElementById("active-farm-loc-display");
+    const badgeEl = document.getElementById("active-farm-type-badge");
+    if (nameEl) nameEl.textContent = farm.name;
+    if (locEl) locEl.textContent = farm.location || "Location not configured";
+    if (badgeEl) badgeEl.textContent = `${farm.area} ${farm.areaUnit} • ${farm.soilType}`;
+
+    this.renderFarmDropdown();
+
+    if (triggerUiUpdate) {
+      if (window.showToast) window.showToast(`Switched to farm: ${farm.name}`, "info");
+      
+      // Update 3D Digital Twin if initialized
+      if (window.FarmStudio && window.FarmStudio.loadFarmLayout) {
+        window.FarmStudio.loadFarmLayout(farm.id);
+      }
+      // Update Crop Doctor history
+      if (window.CropDoctor && window.CropDoctor.loadHistory) {
+        window.CropDoctor.loadHistory();
+      }
+      // Update Dashboard customization layout
+      if (window.DashboardCustomizer && window.DashboardCustomizer.loadFarmLayout) {
+        window.DashboardCustomizer.loadFarmLayout(farm.id);
+      }
+      // Update Historical Analytics
+      if (window.AgriAnalytics && window.AgriAnalytics.refresh) {
+        window.AgriAnalytics.refresh();
+      }
+    }
+  },
+
+  renderFarmDropdown() {
+    const select = document.getElementById("header-farm-select");
+    if (!select) return;
+    select.innerHTML = this.farms.map(f => `
+      <option value="${f.id}" ${window.currentActiveFarm && window.currentActiveFarm.id === f.id ? "selected" : ""}>
+        🚜 ${f.name} (${f.area} ${f.areaUnit})
+      </option>
+    `).join("");
+
+    select.onchange = (e) => {
+      this.setActiveFarm(e.target.value, true);
+    };
+  },
+
+  renderFarmList() {
+    const container = document.getElementById("farms-grid-container");
+    if (!container) return;
+
+    if (this.farms.length === 0) {
+      container.innerHTML = `
+        <div class="col-span-full py-12 text-center text-slate-400">
+          <p class="text-3xl mb-2">🌾</p>
+          <p class="font-bold text-white">No farms configured yet.</p>
+          <p class="text-xs">Click 'Add New Farm' to create your first agricultural profile.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = this.farms.map(farm => {
+      const isSelected = window.currentActiveFarm && window.currentActiveFarm.id === farm.id;
+      return `
+        <div class="group relative rounded-2xl bg-slate-900/90 border ${isSelected ? "border-emerald-500 shadow-lg shadow-emerald-500/10" : "border-slate-800 hover:border-slate-700"} p-5 flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isSelected ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-slate-800 text-slate-400"}">
+                  ${isSelected ? "● Active Farm" : farm.farmType || "Standard"}
+                </span>
+                <h3 class="text-lg font-bold text-white mt-1 group-hover:text-emerald-400 transition-colors">${farm.name}</h3>
+                <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                  <span>📍</span> ${farm.location || "Unspecified location"}
+                </p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="FarmManager.openEditModal('${farm.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs" title="Edit Farm Profile">
+                  ✏️
+                </button>
+                <button onclick="FarmManager.deleteFarmPrompt('${farm.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 text-xs" title="Delete Farm">
+                  🗑️
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 mb-4 line-clamp-2">${farm.description || "No description provided."}</p>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px] mb-4 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+              <div>
+                <span class="text-slate-500 block">Total Area</span>
+                <span class="font-bold text-white">${farm.area} ${farm.areaUnit}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Soil Type</span>
+                <span class="font-bold text-emerald-400">${farm.soilType || "--"}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Irrigation</span>
+                <span class="font-bold text-cyan-300">${farm.irrigationMethod || "--"}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Controller</span>
+                <span class="font-bold text-amber-300">${farm.hardwareConfig ? farm.hardwareConfig.controller : "Virtual"}</span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1.5">Primary Crops</span>
+              <div class="flex flex-wrap gap-1">
+                ${(farm.primaryCrops || []).map(c => `
+                  <span class="px-2 py-0.5 rounded-lg bg-emerald-950/60 border border-emerald-800/50 text-[10px] text-emerald-300 font-medium">🌱 ${c}</span>
+                `).join("") || "<span class='text-[10px] text-slate-500'>None listed</span>"}
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            ${isSelected ? `
+              <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Dashboard Connected
+              </span>
+            ` : `
+              <button onclick="FarmManager.setActiveFarm('${farm.id}', true)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-bold text-xs transition-all shadow">
+                Switch to this Farm
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("");
+  },
+
+  openCreateModal() {
+    const modal = document.getElementById("farm-modal");
+    const form = document.getElementById("farm-form");
+    if (!modal || !form) return;
+    form.reset();
+    document.getElementById("farm-modal-id").value = "";
+    document.getElementById("farm-modal-title").textContent = "Create New Farm";
+    modal.classList.remove("hidden");
+  },
+
+  openEditModal(farmId) {
+    const farm = this.farms.find(f => f.id === farmId);
+    if (!farm) return;
+    const modal = document.getElementById("farm-modal");
+    if (!modal) return;
+
+    document.getElementById("farm-modal-id").value = farm.id;
+    document.getElementById("farm-modal-title").textContent = "Edit Farm Profile";
+    document.getElementById("farm-name-input").value = farm.name || "";
+    document.getElementById("farm-loc-input").value = farm.location || "";
+    document.getElementById("farm-area-input").value = farm.area || 1;
+    document.getElementById("farm-unit-input").value = farm.areaUnit || "Acres";
+    document.getElementById("farm-soil-input").value = farm.soilType || "Alluvial Loam";
+    document.getElementById("farm-type-input").value = farm.farmType || "Commercial Open Field";
+    document.getElementById("farm-irrigation-input").value = farm.irrigationMethod || "Automated Drip System";
+    document.getElementById("farm-desc-input").value = farm.description || "";
+    document.getElementById("farm-crops-input").value = (farm.primaryCrops || []).join(", ");
+
+    modal.classList.remove("hidden");
+  },
+
+  closeModal() {
+    const modal = document.getElementById("farm-modal");
+    if (modal) modal.classList.add("hidden");
+  },
+
+  async handleFormSubmit(e) {
+    e.preventDefault();
+    const id = document.getElementById("farm-modal-id").value || `farm_${Date.now()}`;
+    const name = document.getElementById("farm-name-input").value.trim() || "Untitled Farm";
+    const location = document.getElementById("farm-loc-input").value.trim();
+    const area = parseFloat(document.getElementById("farm-area-input").value) || 1;
+    const areaUnit = document.getElementById("farm-unit-input").value;
+    const soilType = document.getElementById("farm-soil-input").value;
+    const farmType = document.getElementById("farm-type-input").value;
+    const irrigationMethod = document.getElementById("farm-irrigation-input").value;
+    const description = document.getElementById("farm-desc-input").value.trim();
+    const cropsRaw = document.getElementById("farm-crops-input").value;
+    const primaryCrops = cropsRaw.split(",").map(c => c.trim()).filter(Boolean);
+
+    const farmData = {
+      id,
+      name,
+      location,
+      area,
+      areaUnit,
+      soilType,
+      farmType,
+      irrigationMethod,
+      description,
+      primaryCrops,
+      updatedAt: Date.now()
+    };
+
+    const existingIndex = this.farms.findIndex(f => f.id === id);
+    if (existingIndex >= 0) {
+      farmData.createdAt = this.farms[existingIndex].createdAt;
+      this.farms[existingIndex] = { ...this.farms[existingIndex], ...farmData };
+    } else {
+      farmData.createdAt = Date.now();
+      this.farms.push(farmData);
+    }
+
+    await AgriDB.Farms.saveFarm(farmData);
+    this.closeModal();
+    this.renderFarmDropdown();
+    this.renderFarmList();
+
+    if (!window.currentActiveFarm || window.currentActiveFarm.id === id) {
+      await this.setActiveFarm(id, true);
+    }
+    if (window.showToast) window.showToast(`Saved farm: ${name}`, "success");
+  },
+
+  async deleteFarmPrompt(farmId) {
+    const farm = this.farms.find(f => f.id === farmId);
+    if (!farm) return;
+    if (this.farms.length <= 1) {
+      alert("At least one farm profile must be maintained in AgriAI Pro.");
+      return;
+    }
+    if (confirm(`Are you sure you want to delete farm "${farm.name}"?\nAll associated 3D models, sensor history, and records will be permanently removed.`)) {
+      await AgriDB.Farms.deleteFarm(farmId);
+      this.farms = this.farms.filter(f => f.id !== farmId);
+      if (window.currentActiveFarm && window.currentActiveFarm.id === farmId) {
+        await this.setActiveFarm(this.farms[0].id, true);
+      }
+      this.renderFarmDropdown();
+      this.renderFarmList();
+      if (window.showToast) window.showToast(`Deleted farm: ${farm.name}`, "info");
+    }
+  }
+};
+
+window.FarmManager = FarmManager;

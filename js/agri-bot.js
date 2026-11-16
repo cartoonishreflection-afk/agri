@@ -1,0 +1,683 @@
+/**
+ * AgriAI Pro v4.5 - Advanced Conversational AgriBot
+ * Powered by Google Gemini AI backend with local agronomic rule engine fallback.
+ */
+
+    // PART 3: AGRIBOT AGRONOMIC & TELEMETRY INTELLIGENCE ENGINE
+    // ========================================================================
+    const agriBotState = {
+      isOpen: false,
+      llmEndpoint: null,
+      llmApiKey: null,
+      pendingAction: null,
+      history: []
+    };
+
+    // DOM Elements - retrieved safely inside initAgriBot
+    let agribotPanel, agribotMessages, inputAgriBot, confirmBox, confirmText, btnConfirmYes, btnConfirmNo;
+
+    function initAgriBot() {
+      window.toggleAgriBot = toggleAgriBot;
+      window.sendAgriBotMessage = (typeof sendAgriBotMessageToAI === "function") ? sendAgriBotMessageToAI : sendAgriBotMessage;
+      window.handleAgriBotSubmit = handleAgriBotSubmit;
+      agribotPanel = document.getElementById('agribot-panel');
+      agribotMessages = document.getElementById('agribot-messages');
+      inputAgriBot = document.getElementById('input-agribot-msg');
+      confirmBox = document.getElementById('agribot-confirm-box');
+      confirmText = document.getElementById('agribot-confirm-text');
+      btnConfirmYes = document.getElementById('btn-agribot-confirm-yes');
+      btnConfirmNo = document.getElementById('btn-agribot-confirm-no');
+
+      const btnOpen = document.getElementById('btn-open-agribot');
+      const btnClose = document.getElementById('btn-agribot-close');
+      const btnClear = document.getElementById('btn-agribot-clear');
+      const btnSettings = document.getElementById('btn-agribot-settings');
+      const settingsDrawer = document.getElementById('agribot-settings-drawer');
+      const btnMic = document.getElementById('btn-agribot-mic');
+
+      if (btnOpen) btnOpen.onclick = () => toggleAgriBot(true);
+      if (btnClose) btnClose.onclick = () => toggleAgriBot(false);
+      if (btnClear) btnClear.onclick = () => {
+        if (agribotMessages) agribotMessages.innerHTML = '';
+        sendBotGreeting();
+      };
+
+      if (btnSettings && settingsDrawer) {
+        btnSettings.onclick = () => settingsDrawer.classList.toggle('hidden');
+        const btnCloseSet = document.getElementById('btn-close-settings-drawer');
+        if (btnCloseSet) btnCloseSet.onclick = () => settingsDrawer.classList.add('hidden');
+        const btnSaveLlm = document.getElementById('btn-save-llm');
+        if (btnSaveLlm) {
+          btnSaveLlm.onclick = () => {
+            agriBotState.llmEndpoint = document.getElementById('input-llm-endpoint').value.trim() || null;
+            agriBotState.llmApiKey = document.getElementById('input-llm-key').value.trim() || null;
+            settingsDrawer.classList.add('hidden');
+            appendBotBubble("✓ Custom LLM mode configured in volatile RAM. (Will fall back to local rule engine if offline or on error).");
+          };
+        }
+        const btnDisLlm = document.getElementById('btn-disable-llm');
+        if (btnDisLlm) {
+          btnDisLlm.onclick = () => {
+            agriBotState.llmEndpoint = null;
+            agriBotState.llmApiKey = null;
+            document.getElementById('input-llm-key').value = '';
+            settingsDrawer.classList.add('hidden');
+            appendBotBubble("✓ Reverted to zero-dependency local agronomic rule engine.");
+          };
+        }
+      }
+
+      // Speech-to-Text via Web Speech API
+      if (btnMic) {
+        if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          const recognizer = new SpeechRecognition();
+          recognizer.lang = 'hi-IN';
+          recognizer.interimResults = false;
+          recognizer.onresult = (e) => {
+            const transcript = e.results[0][0].transcript;
+            if (inputAgriBot) {
+              inputAgriBot.value = transcript;
+              handleAgriBotSubmit(new Event('submit'));
+            }
+          };
+          btnMic.onclick = () => {
+            try {
+              recognizer.start();
+              showToast("Listening... speak now");
+            } catch (e) {
+              recognizer.stop();
+            }
+          };
+        } else {
+          btnMic.style.display = 'none';
+        }
+      }
+    }
+
+    // Toggle Chat Panel
+    function toggleAgriBot(open) {
+      if (!agribotPanel) agribotPanel = document.getElementById('agribot-panel');
+      if (!agribotMessages) agribotMessages = document.getElementById('agribot-messages');
+      if (!inputAgriBot) inputAgriBot = document.getElementById('input-agribot-msg');
+
+      agriBotState.isOpen = (open !== undefined) ? open : !agriBotState.isOpen;
+      if (agriBotState.isOpen && agribotPanel) {
+        agribotPanel.classList.remove('hidden');
+        if (inputAgriBot) inputAgriBot.focus();
+        if (agribotMessages && agribotMessages.children.length === 0) {
+          sendBotGreeting();
+        }
+      } else if (agribotPanel) {
+        agribotPanel.classList.add('hidden');
+      }
+    }
+
+    function sendBotGreeting() {
+      const crop = appState.cropProfile;
+      const t = appState.telemetry;
+      const greeting = `Namaste! I am **AgriBot**, your agronomic AI copilot.
+
+Current Active Crop: **${crop.name}**
+Live Soil Moisture: **${t.moisture.toFixed(1)}%** (Target: ${crop.targetMoisture}%) • pH: **${t.ph.toFixed(2)}** • Tank: **${t.tankLow ? 'EMPTY (LOCKOUT)' : 'OK'}**
+
+Ask me anything in English, हिन्दी, or Hinglish:
+• *"Is my soil moisture OK?"*
+• *"Where is wheat grown?"*
+• *"jau kab boyein?"*
+• *"What can I grow in November?"*
+• *"Switch to chickpea"*`;
+      appendBotBubble(greeting, [
+        { label: "📊 Soil status", query: "Soil status" },
+        { label: "🌱 What to sow now?", query: "What to sow now?" },
+        { label: "🌾 Where is wheat grown?", query: "Where is wheat grown?" }
+      ]);
+    }
+
+    function handleAgriBotSubmit(e) {
+      if (e) e.preventDefault();
+      const text = inputAgriBot.value.trim();
+      if (!text) return;
+      inputAgriBot.value = '';
+      sendAgriBotMessage(text);
+    }
+
+    function sendAgriBotMessage(userText) {
+      appendUserBubble(userText);
+      showTypingIndicator();
+
+      setTimeout(() => {
+        removeTypingIndicator();
+        processAgriBotQuery(userText);
+      }, 350);
+    }
+
+    function appendUserBubble(text) {
+      const div = document.createElement('div');
+      div.className = "flex justify-end";
+      div.innerHTML = `
+        <div class="max-w-[85%] bg-emerald-500 text-black px-3.5 py-2.5 rounded-2xl rounded-tr-xs shadow-md space-y-1">
+          <p class="text-xs leading-relaxed font-medium select-text">${escapeHtml(text)}</p>
+          <span class="text-[9px] text-emerald-950 font-mono block text-right">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+        </div>
+      `;
+      agribotMessages.appendChild(div);
+      agribotMessages.scrollTop = agribotMessages.scrollHeight;
+    }
+
+    function appendBotBubble(markdownText, chips = [], calendarCrop = null) {
+      const div = document.createElement('div');
+      div.className = "flex justify-start";
+
+      let calHtml = '';
+      if (calendarCrop) {
+        const monthChars = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+        calHtml = '<div class="mt-2 p-1.5 rounded-xl bg-slate-950/80 border border-slate-800">';
+        calHtml += '<div class="text-[10px] text-slate-400 mb-1 flex items-center justify-between font-mono"><span>Agronomic Calendar:</span><span class="text-emerald-400">■ Sow</span><span class="text-amber-400">■ Harvest</span></div>';
+        calHtml += '<div class="flex items-center gap-0.5 w-full">';
+        monthChars.forEach((ch, idx) => {
+          const mNum = idx + 1;
+          const isSow = calendarCrop.sowingMonths && calendarCrop.sowingMonths.includes(mNum);
+          const isHarvest = calendarCrop.harvestMonths && calendarCrop.harvestMonths.includes(mNum);
+          let bgClass = "text-slate-600 bg-slate-900";
+          if (isSow) bgClass = "bg-emerald-500 text-black font-extrabold";
+          else if (isHarvest) bgClass = "bg-amber-400 text-black font-extrabold";
+          calHtml += `<span class="flex-1 text-[9px] text-center rounded-sm py-0.5 ${bgClass}">${ch}</span>`;
+        });
+        calHtml += '</div></div>';
+      }
+
+      let chipsHtml = '';
+      if (chips && chips.length > 0) {
+        chipsHtml = '<div class="flex items-center gap-1.5 flex-wrap mt-2.5 pt-2 border-t border-slate-800/80">';
+        chips.forEach(ch => {
+          if (ch.action === 'show_library') {
+            chipsHtml += `<button class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" onclick="showCropInLibrary('${ch.cropId}')">📖 Show in library</button>`;
+          } else if (ch.action === 'set_crop') {
+            chipsHtml += `<button class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30" onclick="applyCropProfile('${ch.cropId}'); appendBotBubble('✓ Switched active controller crop to ${ch.cropName}!');">🌱 Set as active crop</button>`;
+          } else {
+            chipsHtml += `<button class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700" onclick="sendAgriBotMessage('${escapeHtml(ch.query)}')">${escapeHtml(ch.label)}</button>`;
+          }
+        });
+        chipsHtml += '</div>';
+      }
+
+      // Convert simple markdown bold/italic
+      let formatted = escapeHtml(markdownText)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+
+      div.innerHTML = `
+        <div class="max-w-[88%] bg-slate-900/95 border border-slate-800/90 text-slate-200 p-3.5 rounded-2xl rounded-tl-xs shadow-md space-y-1">
+          <div class="text-xs leading-relaxed space-y-1 select-text">${formatted}</div>
+          ${calHtml}
+          ${chipsHtml}
+          <span class="text-[9px] text-slate-500 font-mono block text-right pt-1">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+        </div>
+      `;
+      agribotMessages.appendChild(div);
+      agribotMessages.scrollTop = agribotMessages.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const div = document.createElement('div');
+      div.id = 'agribot-typing';
+      div.className = "flex justify-start";
+      div.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 px-3 py-2 rounded-2xl rounded-tl-xs flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse delay-100"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse delay-200"></span>
+        </div>
+      `;
+      agribotMessages.appendChild(div);
+      agribotMessages.scrollTop = agribotMessages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('agribot-typing');
+      if (el) el.remove();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showCropInLibrary(cropId) {
+      switchTab('crops');
+      openCropGuide(cropId);
+      toggleAgriBot(false);
+    }
+
+    // Confirmation Handler
+    function requestActionConfirmation(actionText, onConfirm) {
+      const box = document.getElementById('agribot-confirm-box');
+      const text = document.getElementById('agribot-confirm-text');
+      const btnYes = document.getElementById('btn-agribot-confirm-yes');
+      const btnNo = document.getElementById('btn-agribot-confirm-no');
+      if (text) text.textContent = actionText;
+      if (box) box.classList.remove('hidden');
+      if (btnYes) {
+        btnYes.onclick = () => {
+          if (box) box.classList.add('hidden');
+          onConfirm();
+        };
+      }
+      if (btnNo) {
+        btnNo.onclick = () => {
+          if (box) box.classList.add('hidden');
+          appendBotBubble("Action canceled.");
+        };
+      }
+    }
+
+    // ========================================================================
+    // LOCAL AGRIBOT INTENT & KNOWLEDGE RESOLVER
+    // ========================================================================
+    function processAgriBotQuery(q) {
+      const query = q.toLowerCase().trim();
+      const isHindi = /[\u0900-\u097F]/.test(q) || /\b(kaisa|kya|kab|kahan|paani|mitti|ugayein|boyein|fasal|kaun|kyun|band|chalu|kitna|chahiye|hai)\b/i.test(query);
+
+      // 1. ACTION: Emergency Stop
+      if (/\b(stop everything|emergency stop|halt|sab band karo|sab rok do)\b/i.test(query)) {
+        requestActionConfirmation("🛑 Execute Emergency Stop on all pumps & halt auto-dose?", () => {
+          document.getElementById('btn-e-stop').click();
+          appendBotBubble("🛑 **Emergency Stop Executed**: All pumps disengaged, soak interval cleared, and autonomous dosing paused.");
+        });
+        return;
+      }
+
+      // 2. ACTION: Fire Pump / Irrigate manually
+      if (/\b(fire pump|water now|turn on pump|paani do|pump chalao)\b/i.test(query)) {
+        requestActionConfirmation("💧 Trigger Water Pump 1 (3000ms pulse)?", () => {
+          triggerManualPulse(0);
+          appendBotBubble("💧 **Water Pump Fired**: Initiated 3-second irrigation pulse.");
+        });
+        return;
+      }
+
+      // ACTION: Dose Lime / Raise pH
+      if (/\b(add lime|dose lime|lime pump|chuna dalo|lime dalo|raise ph|increase ph)\b/i.test(query)) {
+        requestActionConfirmation("🧪 Trigger Lime Solenoid Valve (D8) for fast pH neutralization (+0.80 pH)?", () => {
+          firePumpRelay(4, 2500);
+          appendBotBubble("🧪 **Lime Valve Triggered**: Delivered concentrated high-dose neutralizer (+0.80 pH).");
+        });
+        return;
+      }
+
+      // ACTION: Dose Nitrogen (N)
+      if (/\b(add nitrogen|dose nitrogen|n pump|nitrogen dalo)\b/i.test(query)) {
+        requestActionConfirmation("🧪 Trigger Nitrogen Pump (D5) for high-yield boost (+62 ppm N)?", () => {
+          firePumpRelay(1, 2500);
+          appendBotBubble("🌱 **Nitrogen Pump Triggered**: Delivered +62 ppm N dose.");
+        });
+        return;
+      }
+
+      // ACTION: Dose Phosphorus (P)
+      if (/\b(add phosphorus|dose phosphorus|p pump|phosphorus dalo)\b/i.test(query)) {
+        requestActionConfirmation("🧪 Trigger Phosphorus Pump (D6) for root development (+40 ppm P)?", () => {
+          firePumpRelay(2, 2500);
+          appendBotBubble("🌱 **Phosphorus Pump Triggered**: Delivered +40 ppm P dose.");
+        });
+        return;
+      }
+
+      // ACTION: Dose Potassium (K)
+      if (/\b(add potassium|dose potassium|k pump|potassium dalo)\b/i.test(query)) {
+        requestActionConfirmation("🧪 Trigger Potassium Pump (D7) for crop vigor (+70 ppm K)?", () => {
+          firePumpRelay(3, 2500);
+          appendBotBubble("🌱 **Potassium Pump Triggered**: Delivered +70 ppm K dose.");
+        });
+        return;
+      }
+
+      // ACTION: Full NPK Booster
+      if (/\b(add npk|dose npk|fertilize|fertilizer dalo|khad dalo|npk pump)\b/i.test(query)) {
+        requestActionConfirmation("🧪 Trigger Full High-Yield NPK Booster Sequence?", () => {
+          firePumpRelay(1, 2500);
+          setTimeout(() => firePumpRelay(2, 2500), 3500);
+          setTimeout(() => firePumpRelay(3, 2500), 7000);
+          appendBotBubble("🌱 **NPK Sequence Initiated**: Delivering rapid high-dose Nitrogen, Phosphorus, and Potassium.");
+        });
+        return;
+      }
+
+      // 3. ACTION: Toggle Auto-Dose
+      if (/\b(pause auto dose|stop auto dose|disable auto dose|auto dose band)\b/i.test(query)) {
+        if (appState.autoDose) document.getElementById('btn-toggle-auto').click();
+        appendBotBubble(isHindi ? "✓ ऑटो-डोज़िंग रोक दी गई है।" : "✓ Autonomous auto-dosing has been **PAUSED**.");
+        return;
+      }
+      if (/\b(enable auto dose|start auto dose|resume auto dose|auto dose chalu)\b/i.test(query)) {
+        if (!appState.autoDose) document.getElementById('btn-toggle-auto').click();
+        appendBotBubble(isHindi ? "✓ स्वायत्त ऑटो-डोज़िंग सक्षम है।" : "✓ Autonomous auto-dosing is now **ENABLED**.");
+        return;
+      }
+
+      // 4. ACTION: Switch active crop
+      const switchMatch = query.match(/(?:switch to|change crop to|set crop|select|laga do)\s+([a-zA-Z\u0900-\u097F ]+)/i);
+      if (switchMatch) {
+        const cropTarget = matchCrop(switchMatch[1]);
+        if (cropTarget) {
+          applyCropProfile(cropTarget.id);
+          appendBotBubble(isHindi 
+            ? `✓ फसल बदलकर **${cropTarget.name}** कर दी गई है। नए लक्ष्य: नमी ${cropTarget.targetMoisture}%, pH ${cropTarget.targetPh}` 
+            : `✓ Switched active agronomic profile to **${cropTarget.name}**! Dashboard targets retuned to Moisture ${cropTarget.targetMoisture}%, pH ${cropTarget.targetPh}, NPK ${cropTarget.targetN}-${cropTarget.targetP}-${cropTarget.targetK}.`,
+            [{ label: "📖 Show in library", action: "show_library", cropId: cropTarget.id }]
+          );
+          return;
+        }
+      }
+
+      // 5. LIVE STATUS: Soil moisture, pH, tank, rain, AI decision
+      if (/\b(soil|moisture|ph|tank|rain|status|kaisa hai|what to do now|why is the pump off|why is irrigation paused|kya karein)\b/i.test(query)) {
+        const t = appState.telemetry;
+        const crop = appState.cropProfile;
+        const mDiff = t.moisture - crop.targetMoisture;
+
+        let statusText = "";
+        if (isHindi) {
+          statusText = `**वर्तमान मिट्टी एवं प्रणाली स्थिति (${crop.name}):**\n\n`;
+          statusText += `• मिट्टी नमी: **${t.moisture.toFixed(1)}%** (लक्ष्य: ${crop.targetMoisture}%, अंतर: ${mDiff > 0 ? '+' : ''}${mDiff.toFixed(1)}%)\n`;
+          statusText += `• pH स्तर: **${t.ph.toFixed(2)}** (लक्ष्य: ${crop.targetPh})\n`;
+          statusText += `• पानी की टंकी: **${t.tankLow ? 'खाली (सुरक्षा लॉकआउट)' : 'पर्याप्त (सामान्य)'}**\n`;
+          statusText += `• बारिश सेंसर: **${t.rain > 15 ? t.rain + '% (वर्षा रोक सक्रिय)' : 'शुष्क'}**\n\n`;
+          if (t.tankLow) statusText += `⚠️ **सिफारिश:** पानी की टंकी खाली है। पंप तब तक नहीं चलेंगे जब तक पानी नहीं भरा जाता।`;
+          else if (t.rain > 15) statusText += `🌧️ **सिफारिश:** बारिश हो रही है (${t.rain}%)। पानी बचाने के लिए पंप रोके गए हैं।`;
+          else if (mDiff < -5) statusText += `💧 **सिफारिश:** नमी कम है। सिंचाई की आवश्यकता है।`;
+          else statusText += `✅ सभी स्थितियां ${crop.name} के लिए अनुकूल हैं।`;
+        } else {
+          statusText = `**Live Soil & Telemetry Status (${crop.name}):**\n\n`;
+          statusText += `• **Moisture:** ${t.moisture.toFixed(1)}% (Target: ${crop.targetMoisture}%, Deficit/Surplus: ${mDiff > 0 ? '+' : ''}${mDiff.toFixed(1)}%)\n`;
+          statusText += `• **Soil pH:** ${t.ph.toFixed(2)} (Crop Target: ${crop.targetPh})\n`;
+          statusText += `• **Water Supply Tank:** ${t.tankLow ? 'EMPTY (Hardware Safety Lockout Active)' : 'Normal (Water OK)'}\n`;
+          statusText += `• **Precipitation Sensor:** ${t.rain > 15 ? t.rain + '% (Rain Lockout Engaged)' : '0% (Dry)'}\n`;
+          statusText += `• **AI Decision Engine:** ${document.getElementById('ai-reasoning-text').textContent}\n\n`;
+          if (t.tankLow) statusText += `⚠️ **Action Needed:** Refill main water tank to clear safety float switch interlock.`;
+          else if (t.rain > 15) statusText += `🌧️ **Natural Irrigation:** Rain detected (${t.rain}%). Water pump is held OFF to conserve water.`;
+          else if (mDiff < -5) statusText += `💧 **Irrigation Needed:** Soil moisture deficit of ${Math.abs(mDiff).toFixed(1)}%.`;
+          else statusText += `✅ **Optimal:** Parameters within normal agronomic operating band.`;
+        }
+        appendBotBubble(statusText, [
+          { label: "💧 Trigger Irrigation", query: "fire pump" },
+          { label: "🌱 What to sow now?", query: "What to sow now?" }
+        ]);
+        return;
+      }
+
+      // 6. SOUTHERN HEMISPHERE CHECK (Australia, Argentina, Brazil, South Africa)
+      const isSouthernHemisphere = /\b(australia|argentina|brazil|south africa|new zealand)\b/i.test(query);
+      if (isSouthernHemisphere) {
+        const cropTarget = matchCrop(query);
+        let resp = `🌏 **Southern Hemisphere Notice:**\nIn the Southern Hemisphere (Australia, Argentina, Brazil, South Africa), agricultural seasons and calendar months are **reversed** compared to the Northern Hemisphere / India.\n\n`;
+        if (cropTarget) {
+          resp += `For **${cropTarget.name}**:\n${cropTarget.regionNote || ''}\n\n`;
+          resp += `• In Australia/Argentina, winter crops (Rabi) are sown in **April - June** and harvested October - December.\n`;
+          resp += `• Dates are general guidance; local conditions vary.`;
+          appendBotBubble(resp, [
+            { label: "📖 Show in library", action: "show_library", cropId: cropTarget.id }
+          ], cropTarget);
+        } else {
+          resp += `• Cool season (winter) crops: sow **April to June**.\n• Warm season (summer) crops: sow **October to December**.\n\nDates are general guidance; local conditions vary.`;
+          appendBotBubble(resp);
+        }
+        return;
+      }
+
+      // 7. COMBINED CHECK: "Can I grow [crop] in [month]?"
+      const canGrowMatch = query.match(/(?:can i grow|can i sow|kya .* uga sakte)\s+([a-zA-Z\u0900-\u097F ]+?)\s+in\s+([a-zA-Z]+)/i);
+      if (canGrowMatch) {
+        const cropTarget = matchCrop(canGrowMatch[1]);
+        const monthNum = parseMonth(canGrowMatch[2]);
+        if (cropTarget && monthNum) {
+          const monthNames = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const isSuitable = cropTarget.sowingMonths && cropTarget.sowingMonths.includes(monthNum);
+          let ans = "";
+          if (isSuitable) {
+            ans = `✅ **YES!** You can sow **${cropTarget.name}** in **${monthNames[monthNum]}**.\n\n` +
+                  `Season: **${cropTarget.season}** (${cropTarget.seasonGlobal})\n` +
+                  `Ideal Sowing Window: Months ${cropTarget.sowingMonths.map(m => monthNames[m]).join(", ")}\n` +
+                  `Harvest Window: Months ${cropTarget.harvestMonths.map(m => monthNames[m]).join(", ")}\n\n` +
+                  `*Dates are general guidance; local conditions vary.*`;
+          } else {
+            ans = `❌ **NOT RECOMMENDED:** ${monthNames[monthNum]} is generally the wrong season for **${cropTarget.name}**.\n\n` +
+                  `• ${cropTarget.name} is a **${cropTarget.season}** crop.\n` +
+                  `• Recommended Sowing Window: **${cropTarget.sowingMonths.map(m => monthNames[m]).join(", ")}**.\n` +
+                  `• Expected Harvest: ${cropTarget.harvestMonths.map(m => monthNames[m]).join(", ")} (${cropTarget.daysToHarvest}).\n` +
+                  `• Reason / Climate: ${cropTarget.climate}\n\n` +
+                  `*Dates are general guidance; local conditions vary.*`;
+          }
+          appendBotBubble(ans, [
+            { label: "📖 Show in library", action: "show_library", cropId: cropTarget.id },
+            { label: `What can I grow in ${monthNames[monthNum]}?`, query: `What can I grow in ${monthNames[monthNum]}?` }
+          ], cropTarget);
+          return;
+        }
+      }
+
+      // 8. WHERE IS [CROP] GROWN? / [CROP] KAHAN UGTA HAI?
+      if (/\b(where is|kahan ugta|which countries grow|regions)\b/i.test(query)) {
+        const cropTarget = matchCrop(query);
+        if (cropTarget) {
+          let ans = `🌍 **Where ${cropTarget.name} is Grown:**\n\n`;
+          ans += `• **Major Countries:** ${(cropTarget.countries && cropTarget.countries.join(", ")) || "Global"}\n`;
+          ans += `• **Key Growing Regions / States:** ${(cropTarget.regions && cropTarget.regions.join(", ")) || "Widespread"}\n`;
+          ans += `• **Climate Requirement:** ${cropTarget.climate || "Sub-tropical to temperate"}\n`;
+          ans += `• **Regional Timing Note:** ${cropTarget.regionNote || "Varies with elevation and hemisphere."}\n\n`;
+          ans += `*Dates are general guidance; local conditions vary.*`;
+          appendBotBubble(ans, [
+            { label: "📖 Show in library", action: "show_library", cropId: cropTarget.id },
+            { label: `When to sow ${cropTarget.name}?`, query: `When to sow ${cropTarget.name}?` }
+          ], cropTarget);
+          return;
+        }
+      }
+
+      // 9. WHEN TO SOW / SEASON / KAB BOYEN?
+      if (/\b(when to sow|kab boyein|which season|season of|sowing time|harvest time)\b/i.test(query)) {
+        const cropTarget = matchCrop(query);
+        if (cropTarget) {
+          const monthNames = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+          const sowStr = (cropTarget.sowingMonths && cropTarget.sowingMonths.map(m => monthNames[m]).join(", ")) || "Seasonal";
+          const harvStr = (cropTarget.harvestMonths && cropTarget.harvestMonths.map(m => monthNames[m]).join(", ")) || "Seasonal";
+
+          let ans = isHindi ? `🌱 **${cropTarget.name} (${cropTarget.hindiName || ''}) की बुवाई समय:**\n\n` : `🌱 **When to Sow & Harvest ${cropTarget.name}:**\n\n`;
+          ans += `• **सीज़न / Season:** ${cropTarget.season} (${cropTarget.seasonGlobal})\n`;
+          ans += `• **बुवाई का समय / Sowing Months:** ${sowStr}\n`;
+          ans += `• **कटाई का समय / Harvest Months:** ${harvStr}\n`;
+          ans += `• **अवधि / Days to Harvest:** ${cropTarget.daysToHarvest}\n`;
+          ans += `• **क्रिटिकल विकास चरण / Critical Stages:** ${cropTarget.criticalStages || 'Seedling to maturity'}\n`;
+          ans += `• **क्षेत्रीय अंतर / Regional Timing:** ${cropTarget.regionNote || ''}\n\n`;
+          ans += `*Dates are general guidance; local conditions vary.*`;
+
+          appendBotBubble(ans, [
+            { label: "📖 Show in library", action: "show_library", cropId: cropTarget.id },
+            { label: "🌱 Set as active crop", action: "set_crop", cropId: cropTarget.id, cropName: cropTarget.name }
+          ], cropTarget);
+          return;
+        }
+      }
+
+      // 10. BY TIME: "What can I grow in November / now?" / "abhi kya ugayein?"
+      if (/\b(what can i grow|what to sow|abhi kya ugayein|crops in)\b/i.test(query)) {
+        let targetMonth = parseMonth(query);
+        if (!targetMonth) targetMonth = new Date().getMonth() + 1;
+        const monthNames = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        const suitable = ALL_CROPS.filter(c => c.sowingMonths && c.sowingMonths.includes(targetMonth));
+        // Group by category
+        const byCat = {};
+        suitable.forEach(c => {
+          byCat[c.categoryName] = byCat[c.categoryName] || [];
+          byCat[c.categoryName].push(c.name.split(' (')[0]);
+        });
+
+        let ans = isHindi 
+          ? `🗓️ **${monthNames[targetMonth]} में बोई जाने वाली फसलें (${suitable.length} फसलें उपलब्ध):**\n\n`
+          : `🗓️ **Best Crops to Sow in ${monthNames[targetMonth]} (${suitable.length} crops found):**\n\n`;
+
+        for (const [catName, names] of Object.entries(byCat)) {
+          ans += `**${catName}:** ${names.slice(0, 5).join(", ")}${names.length > 5 ? '...' : ''}\n`;
+        }
+        ans += `\n*Defaulting to main Indian calendar. Dates are general guidance; local conditions vary.*`;
+
+        appendBotBubble(ans, [
+          { label: "Filter Library for this Month", query: `Sow this month` }
+        ]);
+        return;
+      }
+
+      // 11. BY PLACE: "Which crops grow in Punjab / Brazil?"
+      const placeMatch = query.match(/(?:crops in|crops grown in|grow well in|kahan ugta)\s+([a-zA-Z ]+)/i);
+      if (placeMatch || /\b(punjab|haryana|rajasthan|gujarat|maharashtra|karnataka|up|bihar|bengal|kerala|brazil|china|japan|australia|france)\b/i.test(query)) {
+        const placeName = (placeMatch ? placeMatch[1].trim() : query.match(/\b(punjab|haryana|rajasthan|gujarat|maharashtra|karnataka|up|bihar|bengal|kerala|brazil|china|japan|australia|france)\b/i)[0]);
+        const matchedCrops = ALL_CROPS.filter(c => {
+          const matchCo = c.countries && c.countries.some(co => co.toLowerCase().includes(placeName.toLowerCase()));
+          const matchReg = c.regions && c.regions.some(r => r.toLowerCase().includes(placeName.toLowerCase()));
+          return matchCo || matchReg;
+        });
+
+        if (matchedCrops.length > 0) {
+          const names = matchedCrops.map(c => c.name.split(' (')[0]).slice(0, 10);
+          let ans = `📍 **Major Crops Cultivated in ${placeName.toUpperCase()}:**\n\n` +
+                    `${names.join(" • ")}${matchedCrops.length > 10 ? ` (and ${matchedCrops.length - 10} more...)` : ''}\n\n` +
+                    `*Dates are general guidance; local conditions vary.*`;
+          appendBotBubble(ans);
+          return;
+        }
+      }
+
+      // 12. CROP KNOWLEDGE: "Best pH for wheat", "Tell me about mustard", "how much water"
+      const cropTarget = matchCrop(query);
+      if (cropTarget) {
+        let ans = `📖 **Agronomic Profile: ${cropTarget.name}**\n\n`;
+        ans += `• **Scientific:** *${cropTarget.scientific}* (${cropTarget.categoryName})\n`;
+        ans += `• **Target Soil Moisture:** ${cropTarget.targetMoisture}% (${cropTarget.waterLevel} demand)\n`;
+        ans += `• **Ideal Soil pH:** ${cropTarget.targetPh}\n`;
+        ans += `• **NPK Nutrition:** ${cropTarget.targetN}-${cropTarget.targetP}-${cropTarget.targetK} ppm\n`;
+        ans += `• **Temperature:** ${cropTarget.tempRange}\n`;
+        ans += `• **Irrigation Strategy:** ${cropTarget.irrigationTip}\n`;
+        ans += `• **Feeding Schedule:** ${cropTarget.feeding}\n`;
+        ans += `• **Critical Stages:** ${cropTarget.criticalStages || 'N/A'}\n`;
+        ans += `• **Key Pests:** ${cropTarget.pests}\n\n`;
+        ans += `*Dates are general guidance; local conditions vary.*`;
+
+        appendBotBubble(ans, [
+          { label: "🌱 Set as active crop", action: "set_crop", cropId: cropTarget.id, cropName: cropTarget.name },
+          { label: "📖 Show in library", action: "show_library", cropId: cropTarget.id }
+        ], cropTarget);
+        return;
+      }
+
+      // 13. Low water crops
+      if (/\b(low water|drought|kam paani)\b/i.test(query)) {
+        const lowWater = ALL_CROPS.filter(c => c.waterLevel === 'Low').slice(0, 10);
+        const names = lowWater.map(c => c.name.split(' (')[0]);
+        let ans = `💧 **Drought-Hardy / Low-Water Crops:**\n\n` +
+                  names.join(" • ") +
+                  `\n\nThese crops have deep root architecture or xerophytic characteristics, thriving on minimal supplemental irrigation.`;
+        appendBotBubble(ans);
+        return;
+      }
+
+      // Default Fallback
+      appendBotBubble("I don't have that specific information in my agronomic database. Try asking about a specific crop (e.g. *Wheat, Barley, Rice, Tomato, Mustard*), sowing timing, live soil moisture status, or regional cultivation.");
+    }
+
+    // Entity Matchers
+    function matchCrop(q) {
+      const query = q.toLowerCase();
+      // Sort crops by name length descending so specific varieties match first
+      const sorted = [...ALL_CROPS].sort((a, b) => b.name.length - a.name.length);
+      for (const c of sorted) {
+        if (query.includes(c.name.toLowerCase())) return c;
+        if (c.hindiName && query.includes(c.hindiName.toLowerCase())) return c;
+        if (c.aliases && c.aliases.some(a => query.includes(a.toLowerCase()))) return c;
+        if (c.scientific && query.includes(c.scientific.toLowerCase())) return c;
+      }
+      return null;
+    }
+
+    function parseMonth(str) {
+      const s = str.toLowerCase();
+      const m = ["", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+      for (let i = 1; i <= 12; i++) {
+        if (s.includes(m[i])) return i;
+      }
+      const numMatch = s.match(/\b(1[0-2]|[1-9])\b/);
+      if (numMatch) return parseInt(numMatch[1]);
+      return null;
+    }
+
+  
+
+
+// UPGRADE: Connect sendAgriBotMessage to backend Gemini AI with graceful local fallback
+const original_processAgriBotQuery = processAgriBotQuery;
+
+async function sendAgriBotMessageToAI(userText) {
+  if (!userText || !userText.trim()) return;
+  appendUserBubble(userText);
+  if (inputAgriBot) inputAgriBot.value = '';
+
+  const q = userText.trim();
+  const qLower = q.toLowerCase();
+
+  // Safety interlock check: Direct manual command intent requires confirmation
+  if (qLower.includes('pani do') || qLower.includes('irrigate now') || qLower.includes('start pump') || qLower.includes('turn on pump')) {
+    requestActionConfirmation("Run Primary Irrigation Pump Relay (4.5s high-flow water delivery)?", () => {
+      firePumpRelay(0, 4500);
+      appendBotBubble("✅ **Safety interlock confirmed.** Main irrigation pump triggered for 4.5s.");
+    });
+    return;
+  }
+  if (qLower.includes('emergency stop') || qLower.includes('stop all') || qLower.includes('turant roko')) {
+    emergencyStop();
+    appendBotBubble("🛑 **EMERGENCY STOP TRIGGERED.** All actuators killed and locked.");
+    return;
+  }
+
+  showTypingIndicator();
+
+  // Construct verified farm context
+  const activeFarm = window.currentActiveFarm || { name: "Default Farm", location: "Field Zone 1" };
+  const crop = (typeof appState !== 'undefined' && appState.cropProfile) ? appState.cropProfile : null;
+  const t = (typeof appState !== 'undefined' && appState.telemetry) ? appState.telemetry : {};
+  const isSim = (typeof appState !== 'undefined') ? appState.simulationMode : true;
+
+  const farmContext = [
+    `Active Farm: ${activeFarm.name} (${activeFarm.location || 'Location unconfigured'})`,
+    `Operating Mode: ${isSim ? 'SIMULATION MODE (No physical actuators active)' : 'LIVE HARDWARE MODE (ESP32/Arduino)'}`,
+    `Active Crop: ${crop ? `${crop.name} (${crop.scientific})` : 'None selected'}`,
+    `Crop Targets: Moisture: ${crop ? crop.targetMoisture : '--'}%, pH: ${crop ? crop.targetPh : '--'}, N: ${crop ? crop.targetN : '--'}, P: ${crop ? crop.targetP : '--'}, K: ${crop ? crop.targetK : '--'}`,
+    `Current Telemetry (${isSim ? 'SIMULATED DATA' : 'REAL HARDWARE DATA'}): Moisture: ${t.moisture}%, Temp: ${t.temp}°C, pH: ${t.ph}, N: ${t.n}ppm, P: ${t.p}ppm, K: ${t.k}ppm, Tank: ${t.tankLow ? 'LOW/EMPTY' : 'NORMAL'}, Rain: ${t.rain ? t.rain + '%' : '0%'}`
+  ].join('\n');
+
+  // Detect language hint
+  const isHindi = /[\u0900-\u097F]/.test(q) || /\b(kya|kab|kaise|karo|paani|pani|mitti|kisan|fasal|kheti|boyein)\b/i.test(q);
+
+  try {
+    const response = await window.AgriAPI.sendChatMessage(q, agriBotState.history, farmContext, isHindi ? 'hi' : 'en');
+    removeTypingIndicator();
+
+    if (response && response.reply) {
+      appendBotBubble(response.reply);
+      agriBotState.history.push({ role: 'user', content: q });
+      agriBotState.history.push({ role: 'model', content: response.reply });
+    } else {
+      // Local fallback
+      console.warn("AgriBot: Using local rule engine fallback.", response ? response.error : '');
+      original_processAgriBotQuery(q);
+    }
+  } catch (err) {
+    removeTypingIndicator();
+    console.error("AgriBot API Error:", err);
+    original_processAgriBotQuery(q);
+  }
+}
+
+// Override sendAgriBotMessage with the upgraded Gemini-connected function
+window.sendAgriBotMessage = sendAgriBotMessageToAI;

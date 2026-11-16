@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriAI Pro v4.5 — Autonomous Agronomic OS & Digital Twin</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            agri: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- External 3D & Analytics Dependencies -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Modular Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/farms.css" />
+  <link rel="stylesheet" href="css/analytics.css" />
+  <link rel="stylesheet" href="css/3d-farm.css" />
+  <link rel="stylesheet" href="css/customization.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/theme-engine.css" />
+</head>
+<body class="bg-[#090d14] text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Dynamic Theme Background Wallpaper & Contrast Overlay -->
+  <div id="app-theme-wallpaper"></div>
+  <div id="app-theme-overlay"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP PLATFORM HEADER & TELEMETRY CONTROLS                             -->
+  <!-- ===================================================================== -->
+  <header id="app-top-header" class="border-b border-slate-800/80 bg-[#0d131f]/95 sticky top-0 z-50 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-4">
+        
+        <!-- Left: Logo, Mobile Menu, Farm Switcher -->
+        <div class="flex items-center gap-3">
+          <button id="btn-open-mobile-sidebar" class="md:hidden p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-sm" title="Toggle Navigation Menu">
+            ☰
+          </button>
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl p-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">🌱</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-white text-base tracking-tight">AgriAI Pro</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v4.5</span>
+              </div>
+              <p class="text-[10px] text-slate-400 hidden sm:block">Autonomous Agronomic OS & Digital Twin</p>
+            </div>
+          </div>
+
+          <!-- Farm Switcher Dropdown -->
+          <div class="hidden lg:flex items-center gap-2 pl-3 border-l border-slate-800">
+            <select id="header-farm-select" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+              <!-- Populated dynamically by FarmManager -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Center: AI Backend Status & Voice Assistant -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="ai-backend-status-pill" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono">
+            <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span class="text-slate-400">Checking AI Layer...</span>
+          </div>
+
+          <button id="btn-header-voice-assistant" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all text-xs flex items-center gap-1.5" title="Voice AgriBot Assistant (Hindi / English)">
+            <span>🎙️</span>
+            <span class="hidden md:inline font-bold">Voice</span>
+          </button>
+          
+          <button id="btn-header-themes" onclick="AgriNav.navigateTo('section-templates')" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all text-xs flex items-center gap-1.5" title="Themes & Templates Gallery">
+            <span>🎨</span>
+            <span class="hidden md:inline font-bold">Themes</span>
+          </button>
+        </div>
+
+        <!-- Right: Hardware Connectivity, Simulation Toggle, Emergency Stop -->
+        <div class="flex items-center gap-2">
+          
+          <!-- Simulation Mode Toggle Button (Preserving original onclick/ID) -->
+          <button id="btn-simulation-toggle" onclick="toggleSimulationMode()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-purple-500/20 border-purple-500/40 text-purple-300 hover:bg-purple-500/30">
+            <span>🧪</span>
+            <span id="simulation-mode-label">Simulation Mode: ON</span>
+          </button>
+
+          <!-- ESP32 Hardware Connect Dropdown/Buttons -->
+          <div class="flex items-center gap-1.5">
+            <!-- Web Serial Direct USB Connect Button -->
+            <button id="btn-connect-serial" onclick="connectSerial(event)" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/25 active:scale-95" title="Connect Arduino/ESP32 via Web Serial (USB)">
+              <span>⚡</span>
+              <span id="btn-connect-serial-text">Connect ESP32 (USB)</span>
+            </button>
+            <!-- WiFi Network Connect Button -->
+            <button id="btn-connect-wifi" onclick="openWifiModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1" title="Connect ESP32 via WiFi WebSocket">
+              <span>📶</span>
+              <span class="hidden sm:inline">WiFi</span>
+            </button>
+          </div>
+
+          <!-- Emergency Stop Button -->
+          <button id="emergencyStopBtn" onclick="emergencyStop()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-600 hover:bg-rose-500 text-white transition-all shadow-lg shadow-rose-600/30 flex items-center gap-1">
+            <span>🛑</span> <span class="hidden sm:inline">E-STOP</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Selected Crop Target Indicator Ribbon (Preserving Original Target IDs) -->
+      <div class="mt-2.5 pt-2 border-t border-slate-800/60 flex flex-wrap items-center justify-between text-xs gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Active Crop:</span>
+          <span id="selectedCropDisplay" class="font-bold text-emerald-400">Wheat (Kalyan Sona)</span>
+          <span id="cropCategoryBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">🌾 Cereal</span>
+          <span id="cropScientificDisplay" class="text-[11px] text-slate-500 italic hidden sm:inline">Triticum aestivum</span>
+        </div>
+
+        <div class="flex items-center gap-3 text-[11px]">
+          <div><span class="text-slate-500">Target Moist:</span> <strong id="targetMoistureDisplay" class="text-white">60%</strong></div>
+          <div><span class="text-slate-500">pH:</span> <strong id="targetPhDisplay" class="text-white">6.5 - 7.5</strong></div>
+          <div class="hidden sm:flex gap-2">
+            <div><span class="text-slate-500">N:</span> <strong id="targetNDisplay" class="text-white">120</strong></div>
+            <div><span class="text-slate-500">P:</span> <strong id="targetPDisplay" class="text-white">40</strong></div>
+            <div><span class="text-slate-500">K:</span> <strong id="targetKDisplay" class="text-white">150</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE LAYOUT (SIDEBAR + 19 PLATFORM SECTIONS)                -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex overflow-hidden">
+    
+    <!-- Collapsible Sidebar Navigation -->
+    <aside id="app-sidebar" class="w-64 bg-[#0d131f] border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 z-40 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0">
+      
+      <!-- Sidebar Header -->
+      <div class="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 sidebar-text">Agronomic Modules</span>
+        <div class="flex items-center gap-1">
+          <button id="btn-toggle-sidebar" class="hidden md:block p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white text-xs" title="Collapse Sidebar">
+            ◀
+          </button>
+          <button id="btn-close-mobile-sidebar" class="md:hidden p-1.5 rounded-lg bg-slate-800/80 text-slate-400 text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar 19 Navigation Buttons -->
+      <div id="sidebar-nav-items" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <!-- Rendered by AgriNav.init() -->
+      </div>
+
+      <!-- Active Farm Quick Badge & Info -->
+      <div class="p-3 border-t border-slate-800/80 bg-slate-950/40 text-xs sidebar-text">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">Active Farm</span>
+          <span id="active-farm-type-badge" class="text-emerald-400 font-bold">12.5 Acres</span>
+        </div>
+        <p id="active-farm-name-display" class="font-bold text-white truncate mt-0.5">Green Horizon Agro Farm</p>
+        <p id="active-farm-loc-display" class="text-[10px] text-slate-500 truncate">Karnal, Haryana</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+      <!-- ================================================================= -->
+      <!-- SECTION 1: OVERVIEW                                               -->
+      <!-- ================================================================= -->
+      <div id="section-overview" class="hidden space-y-6">
+        <div class="p-6 rounded-3xl bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-800/40 flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              Agronomic Ecosystem Overview
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">AgriAI Pro Operational Status</h1>
+            <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+              Real-time closed-loop agronomic intelligence coordinating live IoT telemetry, 3D digital twin visualization, and Google Gemini AI reasoning.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="AgriNav.navigateTo('section-dashboard')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all shadow-lg shadow-emerald-500/20">
+              Open Live Dashboard
+            </button>
+            <button onclick="AgriNav.navigateTo('section-farms')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+              Manage Farms
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick 4 Core KPI Highlights -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Active Farm Profile</span>
+            <strong class="text-lg text-white block mt-1" id="overview-farm-name">Green Horizon Agro</strong>
+            <span class="text-[10px] text-emerald-400 font-medium">12.5 Acres • Drip Irrigated</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Current Soil Health</span>
+            <strong class="text-lg text-emerald-400 block mt-1">Optimal Range (94/100)</strong>
+            <span class="text-[10px] text-slate-500">pH 6.8 • Moisture 58%</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Active Actuators</span>
+            <strong class="text-lg text-white block mt-1" id="overview-actuator-status">Standby (0 Active)</strong>
+            <span class="text-[10px] text-slate-500">Rain & Tank Interlocks Active</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Unified Crop Database</span>
+            <strong class="text-lg text-cyan-300 block mt-1">171 Crops</strong>
+            <span class="text-[10px] text-slate-500">121 Horti + 50 Field Crops</span>
+          </div>
+        </div>
+
+        <!-- Quick Launch Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition-all" onclick="AgriNav.navigateTo('section-crop-doctor')">
+            <span class="text-3xl block mb-2">🔬</span>
+            <h3 class="text-base font-bold text-white">AI Crop Doctor</h3>
+            <p class="text-xs text-slate-400 mt-1">Capture leaf photographs with camera to diagnose foliar pathogens via Gemini Vision.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition-all" onclick="AgriNav.navigateTo('section-farm-studio')">
+            <span class="text-3xl block mb-2">🏗️</span>
+            <h3 class="text-base font-bold text-white">Farm Studio 3D</h3>
+            <p class="text-xs text-slate-400 mt-1">Design farm plots in 3D WebGL, position drip pipes, water tanks, and inspect live digital twins.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition-all" onclick="AgriNav.navigateTo('section-reports')">
+            <span class="text-3xl block mb-2">📑</span>
+            <h3 class="text-base font-bold text-white">Field Intelligence</h3>
+            <p class="text-xs text-slate-400 mt-1">Generate comprehensive agronomic health reports and export print-ready PDF summaries.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 2: MY FARMS                                               -->
+      <!-- ================================================================= -->
+      <div id="section-farms" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>🚜</span> My Agricultural Farms
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Manage independent farm profiles, soil compositions, sensor layouts, and crop cycles.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="AgriDB.exportAllDataAsJSON()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1.5" title="Export All Farm Data to JSON">
+              <span>💾</span> Export Backup
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer" title="Restore Farm Backup">
+              <span>📥</span> Restore Backup
+              <input type="file" accept=".json" class="hidden" onchange="AgriDB.importDataFromJSON(this.files[0])" />
+            </label>
+            <button onclick="FarmManager.openCreateModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+              <span>➕</span> Add New Farm
+            </button>
+          </div>
+        </div>
+
+        <!-- Farms Grid Container -->
+        <div id="farms-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by FarmManager.renderFarmList() -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 3: LIVE DASHBOARD (PRESERVED ORIGINAL DASHBOARD)          -->
+      <!-- ================================================================= -->
+      <div id="section-dashboard" class="space-y-6">
+        <div id="dashboard-widgets-container" class="space-y-6">
+          <div id="tab-content-dashboard" class="space-y-6">
+
+      <!-- AI Live Reasoning & Decision Console -->
+      <div class="glass-card rounded-3xl p-5 border border-emerald-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mt-0.5">
+            <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Edge AI Decision Engine</h2>
+              <span id="ai-mode-pill" class="text-xs bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-semibold">ACTIVE EVALUATION</span>
+              
+              <!-- RAIN LOCKOUT NOTIFICATION BADGE -->
+              <span id="rain-alert-badge" class="hidden text-xs bg-blue-500/20 text-blue-300 px-3 py-0.5 rounded-full border border-blue-500/40 font-bold flex items-center gap-1.5 animate-pulse">
+                <span>🌧️ RAIN LOCKOUT ACTIVE — PUMP SUSPENDED</span>
+              </span>
+
+              <!-- SIMULATION STATUS NOTICE BADGE -->
+              <span id="sim-status-banner-badge" class="text-xs bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/30 font-semibold">
+                ⚠️ SIMULATION ACTIVE
+              </span>
+            </div>
+            <p id="ai-reasoning-text" class="text-xs text-slate-300 mt-1.5 font-mono leading-relaxed">
+              AI Status: Evaluating Tomato targets. Soil moisture deficit: -15.0%. Rain Sensor: Clear (Dry). Water pump authorized.
+            </p>
+
+            <!-- Hardware Offline Alert Banner for Live Mode Disconnect -->
+            <div id="hardware-offline-alert" class="hidden mt-3 p-3.5 rounded-2xl bg-amber-950/60 border border-amber-500/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-lg">
+              <div class="flex items-center gap-2.5 text-amber-300">
+                <span class="text-xl">⚠️</span>
+                <div>
+                  <strong class="font-bold text-amber-200">Live Hardware Mode Active — Microcontroller Disconnected</strong>
+                  <p class="text-[11px] text-amber-200/80">Synthetic telemetry drift is halted. Connect your ESP32 or Arduino Uno via Web Serial or WiFi to stream live telemetry.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="connectSerial()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs whitespace-nowrap shadow">⚡ Connect Serial</button>
+                <button onclick="toggleSimulationMode()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs whitespace-nowrap shadow">🧪 Switch to Sim Mode</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 self-end md:self-center flex-wrap">
+          <!-- Light / Dark Theme Toggle Button (Part 4) -->
+          <button id="btn-header-agribot" onclick="toggleAgriBot(true)" class="p-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-all text-xs min-h-[44px] flex items-center justify-center gap-1.5 shadow-sm" aria-label="Open AgriBot" title="AgriBot Assistant">
+            <span class="text-sm">🤖</span>
+            <span class="hidden md:inline font-bold">AgriBot</span>
+          </button>
+          <button id="btn-theme-toggle" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all text-xs min-h-[44px] flex items-center justify-center shadow-sm" aria-label="Toggle Light/Dark Theme" onclick="toggleAppTheme()">
+            <span id="theme-icon">🌙</span>
+          </button>
+          <button id="btn-toggle-auto" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+            <span>Auto-Dose: ENABLED</span>
+          </button>
+          <button id="btn-e-stop" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/50 hover:bg-rose-500/30 transition-all min-h-[44px] shadow-lg shadow-rose-500/20 hover:bg-rose-500/30 transition-all flex items-center gap-1.5 shadow-lg shadow-rose-500/10">
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+            <span>Emergency Stop</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seven Live Telemetry Metric Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+
+        <!-- 1. Soil Moisture -->
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clip-rule="evenodd"></path></svg>
+              <span>Moisture</span>
+            </span>
+            <span id="metric-m-target" class="text-xs font-mono text-emerald-400">Target 62%</span>
+          </div>
+          <div class="my-3">
+            <div class="flex items-center justify-between gap-3 my-1">
+              <div>
+                <div id="metric-m-val" class="text-2xl font-black text-white font-mono">45.0 <span class="text-sm font-normal text-slate-400">%</span></div>
+                <div class="w-32 bg-slate-800/80 rounded-full h-2 mt-2 overflow-hidden p-0.5 border border-slate-700/50">
+                  <div id="bar-moisture" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 45%;"></div>
+                </div>
+              </div>
+              <!-- PART 4: Circular SVG Gauge -->
+              <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+                <svg class="w-14 h-14 transform -rotate-90" viewBox="0 0 36 36">
+                  <path class="text-slate-800" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path id="gauge-moisture" stroke-dasharray="45, 100" class="transition-all duration-500" stroke-width="3.5" stroke="#10b981" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <span class="absolute text-[10px] font-mono font-bold text-white">💧</span>
+              </div>
+            </div>
+            <!-- Sparkline of last 30 readings -->
+            <div class="pt-2">
+              <svg id="sparkline-moisture" class="w-full h-6" viewBox="0 0 100 24" preserveAspectRatio="none">
+                <polyline id="sparkline-moisture-poly" points="0,12 100,12" fill="none" stroke="#10b981" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div id="status-moisture" class="text-xs font-semibold text-amber-400">Deficit (-17%)</div>
+        </div>
+
+        <!-- 2. Soil pH -->
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+              <span>Soil pH</span>
+            </span>
+            <span id="metric-ph-target" class="text-xs font-mono text-blue-400">Target 6.5</span>
+          </div>
+          <div class="my-3">
+            <div id="metric-ph-val" class="text-2xl font-black text-white font-mono">6.80 <span class="text-sm font-normal text-slate-400">pH</span></div>
+            <div class="w-full bg-slate-800/80 rounded-full h-2 mt-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+              <div id="bar-ph" class="bg-gradient-to-r from-blue-500 to-indigo-400 h-full rounded-full transition-all duration-500" style="width: 48%;"></div>
+            </div>
+          </div>
+          <div id="status-ph" class="text-xs font-semibold text-emerald-400">Optimal Range</div>
+        </div>
+
+        <!-- 3. Ambient Temperature -->
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>Temp</span>
+            </span>
+            <span class="text-xs font-mono text-amber-400">Base 25°C</span>
+          </div>
+          <div class="my-3">
+            <div id="metric-temp-val" class="text-2xl font-black text-white font-mono">25.4 <span class="text-sm font-normal text-slate-400">°C</span></div>
+            <div class="w-full bg-slate-800/80 rounded-full h-2 mt-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+              <div id="bar-temp" class="bg-gradient-to-r from-amber-500 to-orange-400 h-full rounded-full transition-all duration-500" style="width: 50%;"></div>
+            </div>
+          </div>
+          <div id="status-temp" class="text-xs font-semibold text-emerald-400">Optimal Canopy</div>
+        </div>
+
+        <!-- 4. Rain Sensor -->
+        <div id="card-rain-sensor" class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+              <span>Rain Sensor</span>
+            </span>
+            <span id="badge-rain-intensity" class="text-xs font-mono font-bold text-slate-400">DRY</span>
+          </div>
+          <div class="my-2.5 flex items-center gap-2.5">
+            <div id="icon-rain-anim" class="text-2xl">☀️</div>
+            <div>
+              <div id="txt-rain-status" class="text-sm font-bold text-white">No Rain</div>
+              <div id="txt-rain-intensity" class="text-xs text-slate-400">0% Precipitation</div>
+            </div>
+          </div>
+          <div id="txt-rain-sub" class="text-xs text-emerald-400 font-semibold">Irrigation Permitted</div>
+        </div>
+
+        <!-- 5. VPD Index -->
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+              <span>VPD Index</span>
+            </span>
+            <span class="text-xs font-mono text-teal-400">0.8 - 1.2</span>
+          </div>
+          <div class="my-3">
+            <div id="metric-vpd-val" class="text-2xl font-black text-white font-mono">1.12 <span class="text-sm font-normal text-slate-400">kPa</span></div>
+            <div class="w-full bg-slate-800/80 rounded-full h-2 mt-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+              <div id="bar-vpd" class="bg-gradient-to-r from-teal-500 to-cyan-400 h-full rounded-full transition-all duration-500" style="width: 55%;"></div>
+            </div>
+          </div>
+          <div class="text-xs font-semibold text-emerald-400">Healthy Transpiration</div>
+        </div>
+
+        <!-- 6. Water Supply Tank -->
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+              <span>Water Tank</span>
+            </span>
+            <span id="metric-tank-state" class="text-xs font-mono font-bold text-emerald-400">NORMAL</span>
+          </div>
+          <div class="my-2.5 flex items-center gap-2">
+            <div id="tank-icon" class="text-2xl">💧</div>
+            <div class="text-sm font-bold text-white" id="tank-text">Water OK</div>
+          </div>
+          <div class="text-xs text-slate-400">Tilt Switch: Pin D2</div>
+        </div>
+
+        <!-- 7. Cumulative Flow -->
+        <div class="glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+              <span>Total Flow</span>
+            </span>
+            <span class="text-xs font-mono text-purple-400">INT1 Pulse</span>
+          </div>
+          <div class="my-3">
+            <div id="metric-flow-val" class="text-2xl font-black text-white font-mono">145 <span class="text-sm font-normal text-slate-400">mL</span></div>
+            <div class="w-full bg-slate-800/80 rounded-full h-2 mt-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+              <div class="bg-gradient-to-r from-purple-500 to-indigo-400 h-full rounded-full transition-all duration-500" style="width: 30%;"></div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-400">Hall Flow Meter</div>
+        </div>
+
+      </div>
+
+      <!-- Soil Macronutrients (NPK) Status Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Nitrogen (N) -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 border border-emerald-500/20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Nitrogen (N) • Vegetative Growth</span>
+            </span>
+            <span id="target-n" class="text-xs font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded-lg border border-slate-800">Target: 150 ppm</span>
+          </div>
+          <div class="flex items-baseline justify-between my-3">
+            <span id="val-n" class="text-3xl font-black text-white font-mono">120 <span class="text-sm font-normal text-slate-400">ppm</span></span>
+            <span id="diff-n" class="text-xs font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/25">-30 ppm (Deficit)</span>
+          </div>
+          <div class="w-full bg-slate-800/90 rounded-full h-2.5 mt-2 overflow-hidden border border-slate-700/40 p-0.5">
+            <div id="bar-n" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 60%;"></div>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">Peristaltic Dosing Pump 2 (D5) delivers aqueous Urea solution when deficit > 20 ppm.</p>
+        </div>
+
+        <!-- Phosphorus (P) -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 border border-amber-500/20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span>Phosphorus (P) • Bloom & Root Depth</span>
+            </span>
+            <span id="target-p" class="text-xs font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded-lg border border-slate-800">Target: 50 ppm</span>
+          </div>
+          <div class="flex items-baseline justify-between my-3">
+            <span id="val-p" class="text-3xl font-black text-white font-mono">45 <span class="text-sm font-normal text-slate-400">ppm</span></span>
+            <span id="diff-p" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/25">-5 ppm (Near Target)</span>
+          </div>
+          <div class="w-full bg-slate-800/90 rounded-full h-2.5 mt-2 overflow-hidden border border-slate-700/40 p-0.5">
+            <div id="bar-p" class="bg-gradient-to-r from-amber-500 to-yellow-400 h-full rounded-full transition-all duration-500" style="width: 75%;"></div>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">Peristaltic Dosing Pump 3 (D6) delivers DAP / Phosphate buffer solution.</p>
+        </div>
+
+        <!-- Potassium (K) -->
+        <div class="glass-card glass-card-hover rounded-3xl p-5 border border-rose-500/20">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-pulse"></span>
+              <span>Potassium (K) • Fruit Swell & Sugar</span>
+            </span>
+            <span id="target-k" class="text-xs font-mono text-slate-400 bg-slate-900/60 px-2.5 py-1 rounded-lg border border-slate-800">Target: 200 ppm</span>
+          </div>
+          <div class="flex items-baseline justify-between my-3">
+            <span id="val-k" class="text-3xl font-black text-white font-mono">180 <span class="text-sm font-normal text-slate-400">ppm</span></span>
+            <span id="diff-k" class="text-xs font-semibold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/25">-20 ppm (Deficit)</span>
+          </div>
+          <div class="w-full bg-slate-800/90 rounded-full h-2.5 mt-2 overflow-hidden border border-slate-700/40 p-0.5">
+            <div id="bar-k" class="bg-gradient-to-r from-rose-500 to-pink-400 h-full rounded-full transition-all duration-500" style="width: 72%;"></div>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">Peristaltic Dosing Pump 4 (D7) delivers Potassium Sulfate / MOP solution.</p>
+        </div>
+
+      </div>
+
+      <!-- Five Relay Outputs & Actuator Controller Status -->
+      <div class="glass-card rounded-3xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+              <span>5-Channel Optocoupled Actuator Bank (Active-LOW Relays)</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Dual-MCU Mutex Safety Interlock: Maximum 1 pump runs at any time (Current Ceiling 700mA)</p>
+          </div>
+          <div id="soak-banner" class="hidden text-xs bg-cyan-500/20 text-cyan-300 px-3.5 py-1.5 rounded-full border border-cyan-500/40 font-semibold flex items-center gap-2 animate-pulse">
+            <svg class="w-4 h-4 text-cyan-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>Soil Soaking Rest Cycle: <span id="soak-secs" class="font-mono font-bold">10</span>s remaining</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+
+          <!-- Relay 1: Irrigation Water Pump -->
+          <div id="relay-card-0" class="glass-card rounded-2xl p-4 space-y-3 transition-all border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-cyan-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clip-rule="evenodd"></path></svg>
+                <span>Relay 1 (D4)</span>
+              </span>
+              <span id="relay-status-0" class="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-slate-800 text-slate-400">IDLE</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">Main Water Pump</div>
+            <div class="text-xs text-slate-400 font-mono">Doses: <span id="dose-count-0" class="text-white font-bold">0</span> (40 mL/s · High Flow)</div>
+            <button class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700 shadow" onclick="triggerManualPulse(0)">
+              Manual 3s Pulse
+            </button>
+          </div>
+
+          <!-- Relay 2: Nitrogen Dosing -->
+          <div id="relay-card-1" class="glass-card rounded-2xl p-4 space-y-3 transition-all border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Relay 2 (D5)</span>
+              </span>
+              <span id="relay-status-1" class="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-slate-800 text-slate-400">IDLE</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">Nitrogen (N) Pump</div>
+            <div class="text-xs text-slate-400 font-mono">Doses: <span id="dose-count-1" class="text-white font-bold">0</span> (15 mL/s · +60 ppm/dose)</div>
+            <button class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700 shadow" onclick="triggerManualPulse(1)">
+              Manual 2s Pulse
+            </button>
+          </div>
+
+          <!-- Relay 3: Phosphorus Dosing -->
+          <div id="relay-card-2" class="glass-card rounded-2xl p-4 space-y-3 transition-all border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>Relay 3 (D6)</span>
+              </span>
+              <span id="relay-status-2" class="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-slate-800 text-slate-400">IDLE</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">Phosphorus (P) Pump</div>
+            <div class="text-xs text-slate-400 font-mono">Doses: <span id="dose-count-2" class="text-white font-bold">0</span> (12 mL/s · +40 ppm/dose)</div>
+            <button class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700 shadow" onclick="triggerManualPulse(2)">
+              Manual 2s Pulse
+            </button>
+          </div>
+
+          <!-- Relay 4: Potassium Dosing -->
+          <div id="relay-card-3" class="glass-card rounded-2xl p-4 space-y-3 transition-all border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                <span>Relay 4 (D7)</span>
+              </span>
+              <span id="relay-status-3" class="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-slate-800 text-slate-400">IDLE</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">Potassium (K) Pump</div>
+            <div class="text-xs text-slate-400 font-mono">Doses: <span id="dose-count-3" class="text-white font-bold">0</span> (15 mL/s · +70 ppm/dose)</div>
+            <button class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700 shadow" onclick="triggerManualPulse(3)">
+              Manual 2s Pulse
+            </button>
+          </div>
+
+          <!-- Relay 5: Lime / pH Neutralization -->
+          <div id="relay-card-4" class="glass-card rounded-2xl p-4 space-y-3 transition-all border border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                <span>Relay 5 (D8)</span>
+              </span>
+              <span id="relay-status-4" class="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-slate-800 text-slate-400">IDLE</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200">Lime Solenoid Valve</div>
+            <div class="text-xs text-slate-400 font-mono">Doses: <span id="dose-count-4" class="text-white font-bold">0</span> (25 mL/s · +0.80 pH/dose)</div>
+            <button class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700 shadow" onclick="triggerManualPulse(4)">
+              Manual 2s Pulse
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 2: MASTER VEGETABLE ENCYCLOPEDIA (121 VARIETIES)                 -->
+    <!-- ==================================================================== -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 4: FIELD AUTOPILOT                                        -->
+      <!-- ================================================================= -->
+      <div id="section-autopilot" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-950/60 border border-emerald-800/40">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300">
+              Deterministic Closed-Loop Matrix
+            </span>
+            <span class="text-xs text-slate-400">Autonomous Safety Interlocks</span>
+          </div>
+          <h2 class="text-xl font-bold text-white">Field Autopilot & Decision Engine</h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+            Physical decisions are strictly executed by deterministic microcontroller priority rules. Google Gemini AI provides advisory reasoning and explanations without direct hardware control.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Autopilot Priority Matrix Card -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>⚡</span> Deterministic Decision Matrix
+            </h3>
+            
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-white block">Priority 1: Rain & Soil Moisture</span>
+                  <span class="text-slate-400 text-[11px]">If Rain > 15%, lockout water pump D4. If Moisture &lt; Target, fire water pump.</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">Active</span>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-white block">Priority 2: Soil Acidity (pH Correction)</span>
+                  <span class="text-slate-400 text-[11px]">If pH &lt; 6.2, fire Agricultural Lime Solenoid D8 (+0.40 pH/sec).</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-800">Active</span>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-white block">Priority 3: Potassium Deficit (K Boost)</span>
+                  <span class="text-slate-400 text-[11px]">If K &lt; Target, fire Potassium Pump D7 (+28 ppm/sec).</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-950 text-purple-300 border border-purple-800">Active</span>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-white block">Priority 4: Nitrogen Deficit (N Boost)</span>
+                  <span class="text-slate-400 text-[11px]">If N &lt; Target, fire Nitrogen Pump D5 (+25 ppm/sec).</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Active</span>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-white block">Priority 5: Phosphorus Deficit (P Boost)</span>
+                  <span class="text-slate-400 text-[11px]">If P &lt; Target, fire Phosphorus Pump D6 (+16 ppm/sec).</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-950 text-blue-300 border border-blue-800">Active</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Decision Status & AI Reasoner -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-white">Live Controller Status</h3>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400">
+                  Closed-Loop Autonomous
+                </span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 mb-4">
+                <span class="text-slate-500 text-[11px] block">Current Autopilot Decision</span>
+                <p id="autopilot-live-decision" class="text-base font-bold text-emerald-400">
+                  OPTIMAL SOIL PROFILE — All parameters within target range.
+                </p>
+                <div class="flex items-center gap-3 text-xs text-slate-400 pt-1">
+                  <span>Cooldown: 3s Rapid Soak</span>
+                  <span>•</span>
+                  <span>Safety Lockouts: Rain, Tank Float</span>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <span class="text-slate-400 font-bold block">Gemini Agronomic Advisory</span>
+                <p class="text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                  Current soil moisture and nutrient ratios match Kalyan Sona wheat vegetative requirements. Micro-dosing algorithm maintains root aeration while preventing salinity spikes.
+                </p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-[11px] text-slate-500">Autonomous Cycle: 1s polling</span>
+              <button onclick="evaluateAgronomicDecision()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all">
+                Evaluate Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 5: FARM STUDIO 3D & DIGITAL TWIN                          -->
+      <!-- ================================================================= -->
+      <div id="section-farm-studio" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>🏗️</span> Farm Studio 3D & Digital Twin
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Interactive WebGL farm model connected to live sensor telemetry, pipe flows, and plot moisture heatmaps.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="FarmStudio.setCameraPreset('iso')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+              Isometric View
+            </button>
+            <button onclick="FarmStudio.setCameraPreset('top')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+              Top-Down (Map)
+            </button>
+            <button onclick="FarmStudio.setCameraPreset('ground')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+              Ground Level
+            </button>
+            <button onclick="FarmStudio.saveCurrentLayout()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold shadow">
+              💾 Save 3D Layout
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Studio Toolbar (Minecraft / Tinkercad Controls) -->
+        <div id="farm-studio-toolbar"></div>
+
+        <!-- Categorized Building Palette Dock -->
+        <div id="farm-studio-palette-dock"></div>
+
+        <!-- 3D Canvas Viewport -->
+        <div id="farm-3d-viewport" class="relative rounded-3xl overflow-hidden border border-slate-800 shadow-2xl"></div>
+
+        <!-- Plots & Assets Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center justify-between">
+              <span>Farm Plots & Soil Moisture</span>
+              <span class="text-[10px] text-slate-500">Click plot to inspect</span>
+            </h3>
+            <div id="farm-studio-plots-list" class="space-y-2">
+              <!-- Rendered by FarmStudio -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white">Digital Twin Telemetry Mapping</h3>
+            <p class="text-xs text-slate-400">
+              Plots dynamically reflect soil moisture gradient: <span class="text-emerald-400 font-bold">Green (Optimal: 55-75%)</span>, <span class="text-amber-400 font-bold">Amber (Low: 35-54%)</span>, <span class="text-amber-600 font-bold">Brown (Dry: &lt;35%)</span>, <span class="text-cyan-400 font-bold">Blue (Saturated: &gt;75%)</span>.
+            </p>
+            <div class="grid grid-cols-3 gap-3 pt-2 text-xs">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-slate-500 block">Drip Network</span>
+                <strong class="text-cyan-400">3 Sub-Mains Active</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-slate-500 block">Main Water Reservoir</span>
+                <strong class="text-white">85% Level (4,250 L)</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                <span class="text-slate-500 block">IoT Telemetry Node</span>
+                <strong class="text-emerald-400">Online • 115200 Baud</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 6: AI CROP DOCTOR                                         -->
+      <!-- ================================================================= -->
+      <div id="section-crop-doctor" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>🔬</span> AI Crop Doctor
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Capture or upload plant foliage photographs for multimodal Gemini agronomic diagnosis.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="CropDoctor.startCamera()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all flex items-center gap-1.5 shadow">
+              <span>📷</span> Open Camera
+            </button>
+            <label class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+              <span>📁</span> Upload Image
+              <input type="file" id="crop-doctor-file-input" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Image Capture & Preview Area -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            
+            <!-- Camera Video Feed Container -->
+            <div id="crop-doctor-camera-container" class="hidden space-y-3">
+              <video id="crop-doctor-video" autoplay playsinline class="w-full h-64 object-cover rounded-xl bg-black border border-slate-700"></video>
+              <div class="flex items-center justify-between">
+                <button onclick="CropDoctor.stopCamera()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs">Cancel</button>
+                <button onclick="CropDoctor.captureSnapshot()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs shadow">
+                  📸 Capture Snapshot
+                </button>
+              </div>
+            </div>
+
+            <!-- Upload Placeholder -->
+            <div id="crop-doctor-placeholder" class="border-2 border-dashed border-slate-700 hover:border-emerald-500/50 rounded-2xl p-8 text-center text-slate-400 cursor-pointer" onclick="document.getElementById('crop-doctor-file-input').click()">
+              <span class="text-4xl block mb-2">📸</span>
+              <p class="font-bold text-white text-sm">Photograph Leaf or Stem</p>
+              <p class="text-xs mt-1">Tap camera button above or drop an image here</p>
+              <span class="inline-block mt-3 px-3 py-1 rounded-full bg-slate-800 text-[10px] text-slate-300 font-mono">JPG, PNG, WebP up to 10MB</span>
+            </div>
+
+            <!-- Image Preview Box -->
+            <div id="crop-doctor-preview-container" class="hidden space-y-3">
+              <img id="crop-doctor-preview-img" class="w-full h-64 object-cover rounded-xl border border-slate-700" alt="Plant Preview" />
+              <div class="flex items-center justify-between">
+                <button onclick="CropDoctor.retakePhoto()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+                  Retake Photo
+                </button>
+                <button id="btn-run-diagnosis" onclick="CropDoctor.runDiagnosis()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20">
+                  <span id="crop-doctor-spinner" class="hidden animate-spin">⏳</span>
+                  <span>Analyze with Gemini AI</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Symptoms Input -->
+            <div class="space-y-1.5 pt-2">
+              <label class="text-xs text-slate-400 font-bold block">Observed Symptoms / Field Notes (Optional)</label>
+              <input type="text" id="crop-doctor-symptoms-input" placeholder="e.g. yellowing between leaf veins, brown necrotic spots on lower foliage..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+
+          </div>
+
+          <!-- Diagnostic Results Card -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 flex flex-col justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center justify-between pb-3 border-b border-slate-800">
+                <span>Agronomic Health Diagnosis</span>
+                <span class="text-[10px] text-slate-500">Gemini Vision Multi-Turn</span>
+              </h3>
+
+              <div id="crop-doctor-result-box" class="hidden mt-3">
+                <div id="crop-doctor-result-content">
+                  <!-- Injected formatted diagnosis -->
+                </div>
+              </div>
+
+              <div id="crop-doctor-initial-hint" class="py-12 text-center text-slate-500 text-xs">
+                <span class="text-3xl block mb-2">🌿</span>
+                Take or upload a photo to receive structured pathogen diagnosis, differential conditions, and organic/chemical interventions.
+              </div>
+            </div>
+
+            <!-- Recent Diagnostics History -->
+            <div class="pt-4 border-t border-slate-800">
+              <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">Diagnosis Log (Active Farm)</span>
+              <div id="crop-doctor-history-list" class="space-y-2 max-h-48 overflow-y-auto">
+                <!-- Rendered by CropDoctor.loadHistory() -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 7: CROP LIBRARY (PRESERVED ORIGINAL CROPS TAB)            -->
+      <!-- ================================================================= -->
+      <div id="section-crops" class="hidden space-y-6">
+        <div id="tab-content-crops" class="space-y-6">
+
+      <!-- Active Crop Header Summary Banner -->
+      <div class="glass-card rounded-3xl p-6 border border-emerald-500/35 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-2xl">
+        <div class="flex items-center gap-4">
+          <div id="active-crop-icon-large" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500/30 to-teal-500/20 border border-emerald-500/40 flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/20">
+            🍅
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Current AI Active Crop Profile:</span>
+              <span id="active-crop-name" class="font-black text-white text-lg">Tomato (Standard / Beefsteak)</span>
+            </div>
+            <p id="active-crop-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Target: <strong>62% Moisture</strong> • <strong>pH 6.5</strong> • <strong>N:150, P:50, K:200 ppm</strong> • Harvest in <strong>70-85 days</strong>
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 bg-slate-900/60 px-3.5 py-1.5 rounded-xl border border-slate-800">
+            Select any crop below to retune AI controller thresholds in real-time
+          </span>
+        </div>
+      </div>
+
+      <!-- Search, Family Category Chips & Water Level Filters -->
+      <div class="glass-card rounded-3xl p-6 space-y-5">
+        
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2.5">
+              <span>🌱 Master Vegetable & Crop Botanical Encyclopedia</span>
+              <span id="crops-count-badge" class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-0.5 rounded-full font-mono font-bold border border-emerald-500/30">121 Cultivars</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Select botanical family, search any crop, and click <strong>"Apply to AI Controller"</strong> to immediately retune all irrigation, pH, and NPK thresholds!
+            </p>
+          </div>
+
+          <!-- Real-time Search Input -->
+          <div class="w-full md:w-80 relative">
+            <input id="input-crop-search" type="text" placeholder="Search 170+ crops (e.g. Wheat, Tomato, Chana, Mustard, Jau, Punjab, Japan)..." class="w-full px-4 py-2.5 pl-10 rounded-2xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500 shadow-inner">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+        </div>
+
+        <!-- Botanical & Agronomic Category Chips (Vegetables + Field Crops) -->
+        <div class="space-y-2 pt-1 border-t border-slate-800">
+          <div class="flex items-center gap-1.5 flex-wrap text-xs">
+            <span class="text-slate-400 font-semibold mr-1">Category:</span>
+            <button id="chip-filter-all" class="crop-filter-chip px-3 py-1.5 rounded-xl bg-emerald-500 text-black font-bold transition-all shadow-sm" onclick="filterCrops('all')">All (171)</button>
+            <span class="text-slate-600">|</span>
+            <span class="text-xs text-emerald-400 font-semibold">🌾 Field:</span>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('cereal')">🌾 Cereals & Millets</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('pulse')">🫘 Pulses</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('oilseed')">🌻 Oilseeds</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('cash')">💰 Cash & Fiber</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('fodder')">🐄 Fodder & Manure</button>
+            <span class="text-slate-600">|</span>
+            <span class="text-xs text-cyan-400 font-semibold">🥗 Garden:</span>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('nightshade')">🍅 Nightshades</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('cucurbit')">🥒 Cucurbits</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('greens')">🥬 Leafy Greens</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('brassica')">🥦 Brassicas</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('root')">🥕 Root Crops</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('allium')">🧅 Alliums</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('legume')">🫛 Garden Legumes</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('herb')">🌿 Herbs</button>
+            <button class="crop-filter-chip px-3 py-1.5 rounded-xl bg-slate-800/90 text-slate-300 hover:bg-slate-700 transition-all" onclick="filterCrops('specialty')">🌽 Specialties</button>
+          </div>
+        </div>
+
+        <!-- PART 2: Advanced Agronomic & Geographic Filters -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800 text-xs">
+          <!-- Row 1: Water Demand & Season -->
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-slate-400 font-semibold mr-1">Water:</span>
+              <button class="water-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-emerald-400 font-semibold" onclick="filterWater('all')">All</button>
+              <button class="water-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterWater('Low')">💧 Low</button>
+              <button class="water-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterWater('Moderate')">💧💧 Mod</button>
+              <button class="water-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterWater('High')">💧💧💧 High</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-slate-400 font-semibold mr-1">Season:</span>
+              <button class="season-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-emerald-400 font-semibold" onclick="filterSeason('all')">All</button>
+              <button class="season-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterSeason('Kharif')">🌱 Kharif</button>
+              <button class="season-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterSeason('Rabi')">🌾 Rabi</button>
+              <button class="season-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterSeason('Zaid')">☀️ Zaid</button>
+              <button class="season-filter-chip px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 hover:text-white" onclick="filterSeason('Year-round')">🔄 Year-round</button>
+            </div>
+          </div>
+
+          <!-- Row 2: Country, Sowing Month, Sow-Now Toggle & Sort -->
+          <div class="flex items-center justify-between flex-wrap gap-2.5 pt-1.5 border-t border-slate-800/60">
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Country Filter Dropdown -->
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">🌍 Country:</span>
+                <select id="select-crop-country" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:border-emerald-500" onchange="filterCountry(this.value)">
+                  <option value="all">All Countries</option>
+                </select>
+              </div>
+
+              <!-- Month Filter Dropdown -->
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">📅 Month:</span>
+                <select id="select-crop-month" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:border-emerald-500" onchange="filterMonth(this.value)">
+                  <option value="all">All Months</option>
+                  <option value="1">Jan (1)</option>
+                  <option value="2">Feb (2)</option>
+                  <option value="3">Mar (3)</option>
+                  <option value="4">Apr (4)</option>
+                  <option value="5">May (5)</option>
+                  <option value="6">Jun (6)</option>
+                  <option value="7">Jul (7)</option>
+                  <option value="8">Aug (8)</option>
+                  <option value="9">Sep (9)</option>
+                  <option value="10">Oct (10)</option>
+                  <option value="11">Nov (11)</option>
+                  <option value="12">Dec (12)</option>
+                </select>
+              </div>
+
+              <!-- Sow this month toggle -->
+              <button id="btn-sow-now" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all border border-slate-700 flex items-center gap-1.5" onclick="toggleSowNow()">
+                <span>🌱 Sow This Month</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">Sort:</span>
+              <select id="select-crop-sort" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs" onchange="sortCrops(this.value)">
+                <option value="name">Alphabetical (A - Z)</option>
+                <option value="season">By Season (Kharif/Rabi)</option>
+                <option value="moisture-high">Moisture (High to Low)</option>
+                <option value="moisture-low">Moisture (Low to High)</option>
+                <option value="harvest">Days to Harvest</option>
+                <option value="potassium">Potassium Demand</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Top-of-library Dynamic Sowing Banner (Part 2) -->
+      <div id="banner-sow-now" class="glass-card p-4 rounded-3xl border border-emerald-500/30 flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">🌱</div>
+          <div>
+            <h4 id="banner-sow-title" class="text-xs font-bold text-white">Best to Sow Now (Current Month):</h4>
+            <p class="text-[11px] text-slate-400">Click any crop chip to view agronomic calendar and auto-apply target setpoints.</p>
+          </div>
+        </div>
+        <div id="banner-sow-chips" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Vegetable Cards Grid (Populated dynamically) -->
+      <div id="vegetable-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Injected dynamically -->
+      </div>
+      <!-- PART 4: Load More Pagination Controls -->
+      <div id="container-load-more" class="text-center py-4">
+        <button id="btn-load-more" class="px-6 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 hover:border-emerald-500 text-xs font-bold text-white shadow-lg transition-all min-h-[44px]" onclick="loadMoreCrops()">
+          Load More Crops (Showing 24 of 171)
+        </button>
+      </div>
+
+      <!-- Custom Vegetable Builder -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 sticky top-2 z-20 backdrop-blur-xl shadow-xl">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>🛠️ Custom Vegetable Variety Creator</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">Define your local heirloom variety targets. Persists in local browser storage.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3.5 text-xs">
+          <div>
+            <label class="text-slate-400 block mb-1">Crop Name:</label>
+            <input id="custom-name" type="text" value="Custom Heirloom" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Season:</label>
+            <select id="custom-season" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold">
+              <option value="Kharif">Kharif</option>
+              <option value="Rabi" selected>Rabi</option>
+              <option value="Zaid">Zaid</option>
+              <option value="Year-round">Year-round</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Countries (comma-sep):</label>
+            <input id="custom-countries" type="text" placeholder="India, United States" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Sowing Months (1-12):</label>
+            <input id="custom-sowing" type="text" placeholder="10, 11, 12" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Moisture Target (%):</label>
+            <input id="custom-moisture" type="number" value="60" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">pH Target:</label>
+            <input id="custom-ph" type="number" step="0.1" value="6.5" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Nitrogen (ppm):</label>
+            <input id="custom-n" type="number" value="140" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Phosphorus (ppm):</label>
+            <input id="custom-p" type="number" value="50" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Potassium (ppm):</label>
+            <input id="custom-k" type="number" value="180" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono">
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 transition-all shadow-md shadow-emerald-500/20" onclick="saveCustomVegetable()">
+            Save Custom Crop to Library
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 3: FIELD INPUTS & TEST STUDIO                                    -->
+    <!-- ==================================================================== -->
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 8: CROP GROWTH TRACKER                                    -->
+      <!-- ================================================================= -->
+      <div id="section-growth" class="hidden space-y-6">
+        <div id="growth-tracker-view-container">
+          <!-- Rendered by GrowthTracker.renderTrackerUI() -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 9: SMART WATER INTELLIGENCE                               -->
+      <!-- ================================================================= -->
+      <div id="section-water" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-cyan-950/60 border border-cyan-800/40">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-cyan-500/20 text-cyan-300">
+              Hydro-Telemetry Intelligence
+            </span>
+            <span class="text-xs text-slate-400">Flow Meter & Valve Telemetry</span>
+          </div>
+          <h2 class="text-xl font-bold text-white">Smart Water Intelligence</h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+            Real-time volumetric tracking based on inline Hall-effect pulse flow sensors, pump actuation runtimes, and closed-loop conservation metrics.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Cumulative Irrigation Delivered</span>
+            <strong class="text-2xl text-cyan-400 block mt-1" id="water-cumulative-flow">1.45 Liters</strong>
+            <span class="text-[10px] text-slate-500">Hall-effect pulse sensor validated</span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Pump Run-Time Today</span>
+            <strong class="text-2xl text-white block mt-1">42 seconds</strong>
+            <span class="text-[10px] text-slate-500">9 micro-dosing cycles</span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Estimated Water Conservation</span>
+            <strong class="text-2xl text-emerald-400 block mt-1">~42% vs Flood</strong>
+            <span class="text-[10px] text-slate-500">Targeted root zone delivery</span>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <h3 class="text-sm font-bold text-white">Irrigation Delivery Timeline</h3>
+          <div class="h-64">
+            <canvas id="analytics-water-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 10: FIELD INTELLIGENCE REPORTS                            -->
+      <!-- ================================================================= -->
+      <div id="section-reports" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>📑</span> Field Intelligence Reports
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Comprehensive agronomic health audits, sensor histories, and exportable PDF summaries.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="report-date-range-select" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+              <option value="24 Hours">Last 24 Hours</option>
+              <option value="7 Days">Last 7 Days</option>
+              <option value="30 Days">Last 30 Days</option>
+              <option value="Current Crop Cycle">Full Crop Season</option>
+            </select>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs">
+              🖨️ Print / Save PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <span class="text-xs text-slate-500 block">Executive Agronomic Summary</span>
+              <h3 class="text-base font-bold text-white">Field Health & Resource Efficiency Audit</h3>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium border bg-amber-950/80 border-amber-600/70 text-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>🤖 AI-GENERATED ESTIMATE</span></span>
+          </div>
+
+          <div class="space-y-3 text-xs leading-relaxed text-slate-300">
+            <p>
+              <strong>Active Farm:</strong> Green Horizon Agro Farm (Karnal, Haryana) • <strong>Crop Variety:</strong> Wheat (Kalyan Sona, Cereal).
+            </p>
+            <p>
+              <strong>Soil Health Summary:</strong> Soil moisture has remained consistently stable between 52% and 64% (optimal target: 60%). Soil pH is well-buffered at 6.8 with zero lime lockout incidents in the current monitoring window. Macronutrient nitrogen balance is adequate (140 ppm against 120 ppm target).
+            </p>
+            <p>
+              <strong>Irrigation & Water Efficiency:</strong> Total water volume delivered is 1.45 Liters over 9 micro-dosing pulses. Rain sensor lockout was safely triggered once during a morning precipitation event, automatically protecting the root zone from excess saturation.
+            </p>
+            <p>
+              <strong>Agronomic Recommendations:</strong> Maintain current 3s rapid soak cycle. Ensure secondary fertilizer reserves are replenished before the upcoming flowering stage when potassium assimilation peaks.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 11: PREDICTIVE ANALYTICS                                  -->
+      <!-- ================================================================= -->
+      <div id="section-predictions" class="hidden space-y-6">
+        <div id="predictive-view-container">
+          <!-- Rendered by AgriPredictions.renderPredictiveView() -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 12: WHAT-IF SIMULATOR                                     -->
+      <!-- ================================================================= -->
+      <div id="section-simulator" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-800/40">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-purple-500/20 text-purple-300">
+              Interactive Agronomic Sandbox
+            </span>
+            <span class="text-xs text-slate-400">Isolated from Physical Relays</span>
+          </div>
+          <h2 class="text-xl font-bold text-white">What-If Agricultural Simulator</h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+            Simulate drought scenarios, extreme precipitation, acidic soil shocks, or fertilizer depletion without risking real field crops or hardware.
+          </p>
+        </div>
+
+        <!-- Preserved Field Input Test Controls & 1-Click Scenarios -->
+        <div id="tab-content-field" class="space-y-6">
+
+      <!-- Field Status Notice Banner -->
+      <div id="field-sim-notice-card" class="glass-card border border-amber-500/40 bg-amber-950/20 rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl font-bold">
+            ⚠️
+          </div>
+          <div>
+            <h3 id="field-notice-title" class="text-xs font-bold text-amber-300 uppercase tracking-wide">Simulation Mode is Currently Running</h3>
+            <p id="field-notice-desc" class="text-xs text-slate-300 mt-0.5">
+              Random drift is enabled for testing. Turn OFF simulation to lock your exact manual slider inputs or connect real ESP32 sensors.
+            </p>
+          </div>
+        </div>
+        <button id="btn-field-toggle-sim" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 shadow-md transition-all whitespace-nowrap" onclick="toggleSimulationMode()">
+          ⚡ Turn OFF Simulation (Lock Values)
+        </button>
+      </div>
+
+      <!-- Manual Sensor Sliders Grid -->
+      <div class="glass-card rounded-3xl p-6 space-y-6">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>🎛️ Real-Time Field Sensor Sliders & Telemetry Overrides</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">Adjust sliders to inject test parameters directly into the AI Decision Matrix.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-xs">
+
+          <!-- Soil Moisture Slider -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-cyan-400">💧</span> Soil Moisture:
+              </span>
+              <span id="slider-m-val" class="font-mono text-emerald-400 font-bold text-sm">45.0%</span>
+            </div>
+            <input id="input-m" type="range" min="15" max="95" step="0.5" value="45" class="w-full accent-emerald-500 cursor-pointer" oninput="updateFieldMoisture(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Drought (15%)</span>
+              <span>Field Saturation (95%)</span>
+            </div>
+          </div>
+
+          <!-- Soil pH Slider -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-blue-400">🧪</span> Soil pH:
+              </span>
+              <span id="slider-ph-val" class="font-mono text-blue-400 font-bold text-sm">6.80 pH</span>
+            </div>
+            <input id="input-ph" type="range" min="4.0" max="9.0" step="0.05" value="6.80" class="w-full accent-blue-500 cursor-pointer" oninput="updateFieldPh(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Acidic (4.0)</span>
+              <span>Alkaline (9.0)</span>
+            </div>
+          </div>
+
+          <!-- Ambient Temperature Slider -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-amber-400">🌡️</span> Temperature:
+              </span>
+              <span id="slider-temp-val" class="font-mono text-amber-400 font-bold text-sm">25.4 °C</span>
+            </div>
+            <input id="input-temp" type="range" min="10" max="45" step="0.2" value="25.4" class="w-full accent-amber-500 cursor-pointer" oninput="updateFieldTemp(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Cool (10°C)</span>
+              <span>Heatwave (45°C)</span>
+            </div>
+          </div>
+
+          <!-- RAIN SENSOR SLIDER & PRESETS -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-blue-500/30 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-blue-400">🌧️</span> Rain Sensor Intensity:
+              </span>
+              <span id="slider-rain-val" class="font-mono text-cyan-400 font-bold text-sm">0% (Dry)</span>
+            </div>
+            <input id="input-rain" type="range" min="0" max="100" step="1" value="0" class="w-full accent-cyan-500 cursor-pointer" oninput="updateFieldRain(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Dry (0%)</span>
+              <span>Downpour (100%)</span>
+            </div>
+            <!-- Quick Preset Rain Buttons -->
+            <div class="flex gap-2 pt-1">
+              <button class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-300 hover:text-white" onclick="setRainPreset(0)">Dry (0%)</button>
+              <button class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-cyan-300 hover:text-white" onclick="setRainPreset(25)">Drizzle (25%)</button>
+              <button class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-blue-300 hover:text-white" onclick="setRainPreset(60)">Rain (60%)</button>
+              <button class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-indigo-300 hover:text-white" onclick="setRainPreset(95)">Storm (95%)</button>
+            </div>
+          </div>
+
+          <!-- Nitrogen (N) Slider -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-emerald-400">🌿</span> Nitrogen (N):
+              </span>
+              <span id="slider-n-val" class="font-mono text-emerald-400 font-bold text-sm">120 ppm</span>
+            </div>
+            <input id="input-n" type="range" min="10" max="300" step="5" value="120" class="w-full accent-emerald-500 cursor-pointer" oninput="updateFieldN(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Depleted (10 ppm)</span>
+              <span>Lush (300 ppm)</span>
+            </div>
+          </div>
+
+          <!-- Phosphorus (P) Slider -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-amber-400">🌸</span> Phosphorus (P):
+              </span>
+              <span id="slider-p-val" class="font-mono text-amber-400 font-bold text-sm">45 ppm</span>
+            </div>
+            <input id="input-p" type="range" min="5" max="150" step="2" value="45" class="w-full accent-amber-500 cursor-pointer" oninput="updateFieldP(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Deficient (5 ppm)</span>
+              <span>Abundant (150 ppm)</span>
+            </div>
+          </div>
+
+          <!-- Potassium (K) Slider -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <span class="text-rose-400">🍎</span> Potassium (K):
+              </span>
+              <span id="slider-k-val" class="font-mono text-rose-400 font-bold text-sm">180 ppm</span>
+            </div>
+            <input id="input-k" type="range" min="20" max="350" step="5" value="180" class="w-full accent-rose-500 cursor-pointer" oninput="updateFieldK(this.value)">
+            <div class="flex justify-between text-xs text-slate-500">
+              <span>Low (20 ppm)</span>
+              <span>High (350 ppm)</span>
+            </div>
+          </div>
+
+          <!-- Water Tank Tilt Switch Toggle -->
+          <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 flex flex-col justify-between">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-300 font-semibold">🚰 Water Level Switch (D2):</span>
+              <span id="switch-tank-val" class="font-mono font-bold text-emerald-400 text-xs">NORMAL</span>
+            </div>
+            <p class="text-xs text-slate-400 my-1.5">Simulate supply tank running dry to test automated pump lockout.</p>
+            <button id="btn-toggle-tank-switch" class="w-full py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all" onclick="toggleTankSwitch()">
+              Simulate Empty Tank (Trigger Lockout)
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Agronomic Scenarios (1-Click Presets) -->
+      <div class="glass-card rounded-3xl p-6 space-y-4 sticky top-2 z-20 backdrop-blur-xl shadow-xl">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span>⚡ 1-Click Agronomic Stress & Scenario Tests</span>
+        </h3>
+        <p class="text-xs text-slate-400">Quickly apply edge case conditions to observe the AI system's automated decisions.</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <button class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500/50 text-left transition-all space-y-1.5 glass-card-hover" onclick="applyScenario('drought')">
+            <div class="text-sm font-bold text-white">🏜️ Severe Drought</div>
+            <div class="text-xs text-slate-400">Moisture 25%, Temp 33°C. Triggers Relay 1.</div>
+          </button>
+          <button class="p-4 rounded-2xl bg-slate-900/90 border border-blue-500/30 hover:border-blue-500 text-left transition-all space-y-1.5 glass-card-hover" onclick="applyScenario('rain')">
+            <div class="text-sm font-bold text-blue-300">🌧️ Heavy Downpour</div>
+            <div class="text-xs text-slate-400">Rain 85%. Triggers Rain Lockout.</div>
+          </button>
+          <button class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 text-left transition-all space-y-1.5 glass-card-hover" onclick="applyScenario('acid')">
+            <div class="text-sm font-bold text-purple-300">🧪 Acid Soil Shock</div>
+            <div class="text-xs text-slate-400">pH 5.2. Triggers Lime Valve (Relay 5).</div>
+          </button>
+          <button class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-rose-500/50 text-left transition-all space-y-1.5 glass-card-hover" onclick="applyScenario('k_deficit')">
+            <div class="text-sm font-bold text-rose-300">🍎 Potassium Gap</div>
+            <div class="text-xs text-slate-400">K 80 ppm. Triggers Relay 4.</div>
+          </button>
+          <button class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-amber-500/50 text-left transition-all space-y-1.5 glass-card-hover" onclick="applyScenario('tank_empty')">
+            <div class="text-sm font-bold text-amber-300">🛑 Tank Empty</div>
+            <div class="text-xs text-slate-400">Tilt switch LOW. Lockout all pumps.</div>
+          </button>
+          <button class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500 text-left transition-all space-y-1.5 glass-card-hover" onclick="applyScenario('perfect')">
+            <div class="text-sm font-bold text-emerald-300">✨ Optimal Balance</div>
+            <div class="text-xs text-slate-400">All metrics match crop target setpoints.</div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 4: ESP32 HUB & LIVE SERIAL TERMINAL                              -->
+    <!-- ==================================================================== -->
+
+        <!-- What-If AI Explainer Card -->
+        <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <span class="text-slate-500 text-[11px] block">Predictive System Response</span>
+              <h3 class="text-sm font-bold text-white">Expected Closed-Loop Actuator Decision</h3>
+            </div>
+            <button onclick="AgriPredictions.runWhatIfSimulation()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all shadow flex items-center gap-1.5">
+              <span id="whatif-spinner" class="hidden animate-spin">⏳</span>
+              <span>Evaluate Scenario</span>
+            </button>
+          </div>
+
+          <div class="p-3 bg-slate-950 rounded-xl border border-slate-800">
+            <span class="text-slate-500 text-[10px] block">Controller Decision</span>
+            <strong id="whatif-controller-decision" class="text-sm text-purple-300 font-mono">
+              STANDBY — Normal Baseline Operating State
+            </strong>
+          </div>
+
+          <div id="whatif-explanation-content" class="text-xs text-slate-300 leading-relaxed pt-2">
+            Click 'Evaluate Scenario' to calculate expected priority matrix decisions and agronomic explanations via Gemini.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 13: SUSTAINABILITY                                        -->
+      <!-- ================================================================= -->
+      <div id="section-sustainability" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-950/60 border border-emerald-800/40">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300">
+              Ecological Stewardship Index
+            </span>
+            <span class="text-xs text-slate-400">Documented Metrics</span>
+          </div>
+          <h2 class="text-xl font-bold text-white">Sustainability & Resource Conservation</h2>
+          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
+            Quantifiable resource savings achieved through automated micro-dosing and closed-loop soil monitoring compared with traditional flood irrigation and broadcast fertilizer application.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Overall Sustainability Score</span>
+            <strong class="text-3xl text-emerald-400 block mt-2" id="sustainability-score-display">94/100</strong>
+            <span class="text-[10px] text-slate-500">Based on soil balance & water efficiency</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Conserved Water Volume</span>
+            <strong class="text-3xl text-cyan-400 block mt-2" id="sustainability-water-saved">~18.2 L saved</strong>
+            <span class="text-[10px] text-slate-500">Relative to flood baseline</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+            <span class="text-slate-400 text-xs block">Nutrient Runoff Prevention</span>
+            <strong class="text-3xl text-amber-300 block mt-2" id="sustainability-runoff-prevention">98.4%</strong>
+            <span class="text-[10px] text-slate-500">Micro-pulse root absorption index</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 14: HISTORICAL ANALYTICS                                  -->
+      <!-- ================================================================= -->
+      <div id="section-analytics" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>📉</span> Historical Analytics & Trends
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Time-series telemetry tracking, NPK macronutrient radar, and CSV data export.</p>
+          </div>
+          <button onclick="AgriAnalytics.exportHistoryCSV()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-all flex items-center gap-1.5">
+            <span>📊</span> Export CSV
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white">Soil Moisture & Temperature Curve</h3>
+            <div class="h-64">
+              <canvas id="analytics-moisture-chart"></canvas>
+            </div>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white">NPK Macronutrient Balance Radar</h3>
+            <div class="h-64">
+              <canvas id="analytics-npk-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 15: WEATHER INTELLIGENCE                                  -->
+      <!-- ================================================================= -->
+      <div id="section-weather" class="hidden space-y-6">
+        <div id="weather-full-view-container">
+          <!-- Rendered by WeatherIntelligence.renderWeatherUI() -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 16: SMART ALERT CENTRE                                    -->
+      <!-- ================================================================= -->
+      <div id="section-alerts" class="hidden space-y-6">
+        <div id="alerts-view-container">
+          <!-- Rendered by AlertCenter.renderAlertsUI() -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 17: AGRIBOT CONVERSATIONAL ASSISTANT                      -->
+      <!-- ================================================================= -->
+      <div id="section-agribot" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <span>🤖</span> AgriBot Agricultural Intelligence
+              </h2>
+              <p class="text-xs text-slate-400">Ask questions in English or Hindi about crop sowing, soil conditions, or irrigation.</p>
+            </div>
+            <button onclick="toggleAgriBot(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+              Open Chat Floating Panel
+            </button>
+          </div>
+          <p class="text-xs text-slate-300">
+            AgriBot is integrated directly into the system. Click the floating robot pill on the bottom right or use the Voice Assistant button to interact directly.
+          </p>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 18: HARDWARE & SETTINGS (PRESERVED ORIGINAL TERMINAL)     -->
+      <!-- ================================================================= -->
+      <div id="section-hardware" class="hidden space-y-6">
+        <div id="tab-content-hardware" class="space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Connection Card -->
+        <div class="glass-card rounded-3xl p-6 space-y-4 sticky top-2 z-20 backdrop-blur-xl shadow-xl">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+            <span>ESP32 Gateway & Protocol Hub</span>
+          </h2>
+
+          <div class="space-y-3.5 text-xs">
+            <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-slate-300">Connection State:</span>
+                <span id="hub-conn-status" class="font-mono text-purple-400 font-bold">SIMULATION MODE</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Connect your ESP32 board directly via USB (Chrome / Edge Web Serial) or via WiFi Access Point.
+              </p>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="connectSerial(event)" class="flex-1 flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md active:scale-95">
+                  <span>⚡</span> <span>Connect ESP32 (USB)</span>
+                </button>
+                <button onclick="openWifiModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1">
+                  <span>📶</span> <span>WiFi</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Protocol Reference Card -->
+            <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 space-y-2 text-xs text-slate-300">
+              <div class="font-bold text-white">10-Parameter Telemetry Packet:</div>
+              <code class="block font-mono bg-black/60 p-2.5 rounded-xl text-emerald-400 text-xs overflow-x-auto">
+                DATA,moisture,temp,ph,n,p,k,tankLow,flowMl,rain
+              </code>
+              <p class="text-slate-400 text-xs">
+                Arduino Uno streams every 2 seconds via UART. ESP32 bridges to Web Serial / WebSockets.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 space-y-2 text-xs text-slate-300">
+              <div class="font-bold text-white">Actuator Command Packet:</div>
+              <code class="block font-mono bg-black/60 p-2.5 rounded-xl text-cyan-400 text-xs">
+                PUMP,id,durationMs (e.g. PUMP,0,3000)
+              </code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Serial Monitor / Terminal (2 columns) -->
+        <div class="glass-card rounded-3xl p-6 space-y-4 lg:col-span-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Live Raw Telemetry & Command Terminal</span>
+            </h3>
+            <div class="flex items-center gap-2">
+              <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all" onclick="clearTerminal()">Clear</button>
+              <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 transition-all" onclick="exportTerminalLogs()">Export CSV</button>
+            </div>
+          </div>
+
+          <!-- Terminal Box -->
+          <div id="serial-terminal" class="bg-black/90 font-mono text-xs text-emerald-400 p-4 rounded-2xl border border-slate-800/80 h-72 overflow-y-auto space-y-1.5 shadow-inner select-text">
+            <div>[00:00:00] AgriAI Pro v4.5 Cyber Agronomy OS Initialized.</div>
+            <div>[00:00:01] 121 Vegetable Profiles & Telemetry Interlocks Online. Listening at 9600 Baud.</div>
+          </div>
+
+          <!-- Command Input Box -->
+          <div class="flex gap-2.5 pt-1">
+            <input id="input-serial-cmd" type="text" placeholder="Send command (e.g. PUMP,0,3000 or STATUS or CALIB)..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-emerald-500 shadow-inner">
+            <button class="px-5 py-2.5 rounded-2xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 transition-all shadow-md shadow-emerald-500/20" onclick="sendSerialCommand()">
+              Send
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 19: CUSTOMIZE DASHBOARD                                   -->
+      <!-- ================================================================= -->
+      <div id="section-customization" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>🎨</span> Dashboard Customization Centre
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Reorder widgets, toggle visibility, choose layout presets, and customize theme appearance per farm.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="DashboardCustomizer.resetDefaults()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+              Reset Defaults
+            </button>
+            <button onclick="DashboardCustomizer.saveCurrentLayout()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs shadow">
+              💾 Save Dashboard Layout
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Widget Order & Visibility List -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold text-white">Dashboard Widgets Visibility & Order</h3>
+            <p class="text-xs text-slate-400">Toggle checkboxes to show/hide widgets. Use ▲ and ▼ arrows to re-position cards.</p>
+            
+            <div id="customizer-widget-items" class="space-y-2 mt-3">
+              <!-- Rendered by DashboardCustomizer.renderCustomizerList() -->
+            </div>
+          </div>
+
+          <!-- Layout Presets & Appearance -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-6">
+            
+            <div>
+              <h3 class="text-sm font-bold text-white mb-2">Layout Presets</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button onclick="DashboardCustomizer.applyPreset('professional')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left text-xs">
+                  <strong class="text-white block">Professional</strong>
+                  <span class="text-[10px] text-slate-500">Complete monitoring matrix</span>
+                </button>
+                <button onclick="DashboardCustomizer.applyPreset('minimal')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left text-xs">
+                  <strong class="text-white block">Minimal</strong>
+                  <span class="text-[10px] text-slate-500">Essential moisture & targets</span>
+                </button>
+                <button onclick="DashboardCustomizer.applyPreset('research')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left text-xs">
+                  <strong class="text-white block">Research</strong>
+                  <span class="text-[10px] text-slate-500">NPK & soil chemistry focused</span>
+                </button>
+                <button onclick="DashboardCustomizer.applyPreset('exhibition')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left text-xs">
+                  <strong class="text-white block">Exhibition</strong>
+                  <span class="text-[10px] text-slate-500">Live demonstration layout</span>
+                </button>
+                <button onclick="DashboardCustomizer.applyPreset('beginner')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left text-xs">
+                  <strong class="text-white block">Beginner</strong>
+                  <span class="text-[10px] text-slate-500">Simple guided views</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-800">
+              <h3 class="text-sm font-bold text-white mb-2">Display Density & Theme</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs text-slate-400 block mb-1">Theme</label>
+                  <select onchange="DashboardCustomizer.setTheme(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    <option value="dark">Dark Theme (Default)</option>
+                    <option value="light">Light Theme</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs text-slate-400 block mb-1">Card Spacing Density</label>
+                  <select onchange="DashboardCustomizer.setDensity(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                    <option value="compact">Compact Density</option>
+                    <option value="comfortable" selected>Comfortable Density</option>
+                    <option value="spacious">Spacious Density</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 20: THEMES & TEMPLATE GALLERY                             -->
+      <!-- ================================================================= -->
+      <div id="section-templates" class="hidden space-y-6">
+        
+        <!-- Header Ribbon -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>🎨</span> Dashboard Template Gallery & Visual Customisation
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Browse 19 full-dashboard templates across 5 distinct design categories: Solid Colour, Gradients, Graphic Patterns, Photography, and Premium Dark. Customise tokens in real-time.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="ThemeManager.resetToDefault(ThemeManager.activeTemplateId)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+              ↺ Reset Active Theme
+            </button>
+            <button onclick="ThemeManager.openCustomizer(ThemeManager.activeTemplateId)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs shadow flex items-center gap-1.5">
+              <span>⚙️</span> Open Visual Studio
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-800/80 text-xs">
+          <button onclick="ThemeManager.filterGallery('all')" id="chip-theme-all" class="px-3.5 py-1.5 rounded-xl font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+            All (19)
+          </button>
+          <button onclick="ThemeManager.filterGallery('solid')" id="chip-theme-solid" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 shrink-0">
+            Solid Colour (5)
+          </button>
+          <button onclick="ThemeManager.filterGallery('gradient')" id="chip-theme-gradient" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 shrink-0">
+            Gradients (4)
+          </button>
+          <button onclick="ThemeManager.filterGallery('graphic')" id="chip-theme-graphic" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 shrink-0">
+            Graphic Patterns (3)
+          </button>
+          <button onclick="ThemeManager.filterGallery('photo')" id="chip-theme-photo" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 shrink-0">
+            Photography (4)
+          </button>
+          <button onclick="ThemeManager.filterGallery('dark')" id="chip-theme-dark" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 shrink-0">
+            Premium Dark (3)
+          </button>
+          <button onclick="ThemeManager.filterGallery('custom')" id="chip-theme-custom" class="px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 shrink-0">
+            Custom (0)
+          </button>
+        </div>
+
+        <!-- 19-Card Template Selection Grid -->
+        <div id="theme-gallery-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <!-- Dynamically populated by ThemeManager.renderGalleryUI() -->
+        </div>
+
+        <!-- In-Depth Customizer Studio Dock -->
+        <div id="theme-customizer-drawer" class="glass-card rounded-3xl p-6 border border-slate-800 space-y-6">
+          <div id="theme-customizer-dock">
+            <!-- Dynamically populated by ThemeManager.renderCustomizerUI() -->
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS & OVERLAYS                                                     -->
+  <!-- ===================================================================== -->
+
+  <!-- Preserved WiFi Modal -->
+  <div id="modal-wifi" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full p-6 rounded-3xl space-y-4 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
+          <span>Connect ESP32 via Network (WebSocket)</span>
+        </h3>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-300 font-semibold block mb-1.5">ESP32 IP Address or Hostname:</label>
+          <input id="input-esp-ip" type="text" value="192.168.4.1" placeholder="192.168.4.1 or esp32-agri.local" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500 font-mono shadow-inner">
+        </div>
+        <p class="text-slate-400 text-xs leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+          Connect your device to the ESP32 WiFi network <strong>"AgriAI-ESP32"</strong> (Password: <code>agri1234</code>) and connect to <code>192.168.4.1</code>.
+        </p>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-cancel-wifi" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">Cancel</button>
+        <button id="btn-confirm-wifi" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 shadow-md">Connect WebSocket</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Preserved Crop Guide Modal -->
+  <div id="modal-crop-guide" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card max-w-2xl w-full p-6 rounded-3xl space-y-5 shadow-2xl border border-slate-700 overflow-y-auto max-h-[90vh]">
+      <div class="flex items-start justify-between pb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            </div>
+            <div>
+              <h3 id="guide-modal-title" class="text-base font-bold text-white">Crop Agronomic Profile</h3>
+              <p id="guide-modal-scientific" class="text-xs text-emerald-400 italic font-mono">Scientific Name</p>
+            </div>
+          </div>
+        </div>
+        <button id="btn-close-guide" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+      </div>
+      
+      <!-- Key Targets Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-xs">
+        <div>
+          <span class="text-slate-400 block text-xs">Target Moisture</span>
+          <span id="guide-modal-moisture" class="font-extrabold text-emerald-400 text-sm">60%</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-xs">Target pH</span>
+          <span id="guide-modal-ph" class="font-extrabold text-blue-400 text-sm">6.5</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-xs">NPK (ppm)</span>
+          <span id="guide-modal-npk" class="font-extrabold text-purple-400 text-sm">150-50-200</span>
+        </div>
+        <div>
+          <span class="text-slate-400 block text-xs">Harvest Cycle</span>
+          <span id="guide-modal-harvest" class="font-extrabold text-amber-400 text-sm">75 days</span>
+        </div>
+      </div>
+
+      <!-- Deep Agronomic Guidelines -->
+      <div class="space-y-3.5 text-xs text-slate-300">
+        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+          <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+            <span class="text-amber-400">🪴</span> Soil Preparation & Texture
+          </h4>
+          <p id="guide-modal-soil" class="text-slate-400 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+            <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+              <span class="text-yellow-400">☀️</span> Sunlight Exposure
+            </h4>
+            <p id="guide-modal-sun" class="text-slate-400"></p>
+          </div>
+          <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+            <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+              <span class="text-emerald-400">🌱</span> Germination & Sowing
+            </h4>
+            <p id="guide-modal-germination" class="text-slate-400"></p>
+          </div>
+        </div>
+        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+          <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+            <span class="text-cyan-400">💧</span> Irrigation Strategy
+          </h4>
+          <p id="guide-modal-irrigation" class="text-slate-400 leading-relaxed"></p>
+        </div>
+        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+          <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+            <span class="text-purple-400">⚡</span> Nutrient & Fertilizer Schedule
+          </h4>
+          <p id="guide-modal-feeding" class="text-slate-400 leading-relaxed"></p>
+        </div>
+        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+          <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+            <span class="text-rose-400">🛡️</span> Pest Protection & Organic Remedies
+          </h4>
+          <p id="guide-modal-pests" class="text-slate-400 leading-relaxed"></p>
+        </div>
+        <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+          <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+            <span class="text-teal-400">🤝</span> Best Companion Plants
+          </h4>
+          <p id="guide-modal-companions" class="text-emerald-300 leading-relaxed"></p>
+        </div>
+
+        <!-- PART 1 & 2: WHERE & WHEN TO GROW SECTION -->
+        <div class="bg-slate-900/70 p-4 rounded-2xl border border-emerald-500/30 space-y-3.5">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h4 class="font-bold text-white flex items-center gap-2 text-xs">
+              <span class="text-emerald-400 text-sm">🌍</span> Where & When to Grow (Global & Regional Calendar)
+            </h4>
+            <span id="guide-modal-season-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Rabi</span>
+          </div>
+
+          <!-- 12-Month Sowing & Harvest Strip -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span>Annual Agronomic Calendar (Months 1 - 12):</span>
+              <div class="flex items-center gap-2 text-[10px]">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Sowing</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400 inline-block"></span> Harvest</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-800 inline-block"></span> Off-Season</span>
+              </div>
+            </div>
+            <div id="guide-modal-calendar" class="grid grid-cols-12 gap-1 text-center font-mono text-[10px]">
+              <!-- 12 month boxes injected dynamically -->
+            </div>
+          </div>
+
+          <!-- Geographic Distribution -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+              <span class="text-slate-400 block text-[11px] font-semibold mb-1">Top Producing Countries:</span>
+              <div id="guide-modal-countries" class="flex items-center gap-1.5 flex-wrap text-white font-medium"></div>
+            </div>
+            <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+              <span class="text-slate-400 block text-[11px] font-semibold mb-1">Notable Growing Regions / States:</span>
+              <p id="guide-modal-regions" class="text-slate-300 leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Climate & Regional Notes -->
+          <div class="space-y-1.5 text-xs">
+            <div>
+              <span class="text-slate-400 font-semibold">Climate & Temperature: </span>
+              <span id="guide-modal-climate" class="text-slate-300"></span>
+            </div>
+            <div>
+              <span class="text-slate-400 font-semibold">Regional Timing & Hemispheric Difference: </span>
+              <span id="guide-modal-regional-note" class="text-slate-300 italic"></span>
+            </div>
+            <div>
+              <span class="text-emerald-400 font-semibold">Critical Growth & Irrigation Stages: </span>
+              <span id="guide-modal-critical-stages" class="text-slate-200"></span>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500 pt-1 border-t border-slate-800 italic">
+            Note: Country and season data is general guidance. Sowing windows vary by variety, altitude and local climate. Confirm with your local agricultural university / KVK.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-3 border-t border-slate-800">
+        <span class="text-xs text-slate-500">AgriAI Dynamic Agronomic Protocol Engine</span>
+        <div class="flex gap-2">
+          <button id="btn-guide-close-bottom" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">Close</button>
+          <button id="btn-guide-apply-ai" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 shadow-md flex items-center gap-1.5">
+            <span>⚡ Apply to AI System</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Farm Create/Edit Modal -->
+  <div id="farm-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 max-w-lg w-full p-6 rounded-3xl space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 id="farm-modal-title" class="text-base font-bold text-white">Create New Farm</h3>
+        <button onclick="FarmManager.closeModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <form id="farm-form" onsubmit="FarmManager.handleFormSubmit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="farm-modal-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-400 font-bold block mb-1">Farm Name</label>
+            <input type="text" id="farm-name-input" required placeholder="e.g. Green Valley Plot 2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-slate-400 font-bold block mb-1">Location / Coordinates</label>
+            <input type="text" id="farm-loc-input" placeholder="e.g. Punjab, India" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-400 font-bold block mb-1">Area Size</label>
+            <input type="number" step="0.1" id="farm-area-input" value="10" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="text-slate-400 font-bold block mb-1">Unit</label>
+            <select id="farm-unit-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+              <option value="Acres">Acres</option>
+              <option value="Hectares">Hectares</option>
+              <option value="Bigha">Bigha</option>
+              <option value="Sq.m">Square Meters</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-slate-400 font-bold block mb-1">Soil Type</label>
+            <select id="farm-soil-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+              <option value="Alluvial Loam">Alluvial Loam</option>
+              <option value="Sandy Loam">Sandy Loam</option>
+              <option value="Black Cotton Clay">Black Cotton Clay</option>
+              <option value="Red Laterite">Red Laterite</option>
+              <option value="Silty Clay">Silty Clay</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 font-bold block mb-1">Irrigation Method</label>
+            <select id="farm-irrigation-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+              <option value="Automated Drip System">Automated Drip System</option>
+              <option value="Sprinkler System">Sprinkler System</option>
+              <option value="Center Pivot">Center Pivot</option>
+              <option value="Micro-Spray">Micro-Spray</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-bold block mb-1">Farm Category</label>
+          <select id="farm-type-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            <option value="Commercial Open Field">Commercial Open Field</option>
+            <option value="Polyhouse / Greenhouse">Polyhouse / Greenhouse</option>
+            <option value="Hydroponic Vertical Facility">Hydroponic Vertical Facility</option>
+            <option value="Orchard & Plantation">Orchard & Plantation</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-bold block mb-1">Primary Crops (comma separated)</label>
+          <input type="text" id="farm-crops-input" placeholder="e.g. wheat, mustard, chickpea" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white" />
+        </div>
+
+        <div>
+          <label class="text-slate-400 font-bold block mb-1">Description</label>
+          <textarea id="farm-desc-input" rows="2" placeholder="Agronomic notes, field history..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+          <button type="button" onclick="FarmManager.closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold shadow">Save Farm Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Farm Studio 3D Plot Inspector Drawer -->
+  <div id="plot-inspector-drawer" class="hidden fixed bottom-6 right-6 z-50 max-w-sm w-full bg-slate-900/95 border border-slate-800 rounded-3xl p-5 shadow-2xl backdrop-blur-xl">
+    <div class="flex items-center justify-between pb-2 border-b border-slate-800 mb-3">
+      <span class="text-xs font-bold text-emerald-400">Plot Inspector</span>
+      <button onclick="document.getElementById('plot-inspector-drawer').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs">✕</button>
+    </div>
+    <div id="plot-inspector-content">
+      <!-- Injected by FarmStudio.inspectPlot() -->
+    </div>
+  </div>
+
+  <!-- Preserved Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Preserved Floating AgriBot Panel -->
+  <!-- Floating Chat Button (Bottom-Right) -->
+  <button id="btn-open-agribot" onclick="toggleAgriBot(true)" class="fixed right-5 bottom-16 sm:bottom-5 z-50 p-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-black shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5 font-bold text-xs border border-emerald-300/40 glow-emerald" aria-label="Open AgriBot Agronomic Assistant">
+    <div class="relative">
+      <span class="text-xl">🤖</span>
+      <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
+      <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+    </div>
+    <span class="hidden sm:inline font-mono tracking-tight font-extrabold">AgriBot AI</span>
+  </button>
+
+  <!-- Floating Chat Window / Mobile Bottom Sheet -->
+  <div id="agribot-panel" class="hidden fixed z-50 transition-all duration-300 flex flex-col bg-slate-950/95 backdrop-blur-xl border border-slate-700/80 shadow-2xl overflow-hidden
+    bottom-0 right-0 w-full h-[92vh] sm:bottom-5 sm:right-5 sm:w-[400px] sm:h-[620px] sm:rounded-3xl sm:border sm:border-emerald-500/30">
+    
+    <!-- Chat Header -->
+    <div class="p-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-black text-base font-bold shadow-md">
+          🤖
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h3 class="text-xs font-bold text-white tracking-wide">AgriBot Assistant</h3>
+            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Local Engine</span>
+          </div>
+          <p class="text-[10px] text-slate-400">English • हिन्दी • Hinglish Agronomy</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <!-- Settings Gear for Optional LLM Mode -->
+        <button id="btn-agribot-settings" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-xs" title="LLM Settings (In-Memory)">
+          ⚙️
+        </button>
+        <!-- Clear Chat -->
+        <button id="btn-agribot-clear" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-xs" title="Clear Chat History">
+          🧹
+        </button>
+        <!-- Close Window -->
+        <button id="btn-agribot-close" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-all text-sm font-bold ml-1" aria-label="Close Chat">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Optional LLM Mode In-Memory Settings Drawer -->
+    <div id="agribot-settings-drawer" class="hidden p-3 bg-slate-900 border-b border-slate-800 text-xs space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-white text-[11px]">Optional Cloud LLM Mode (BYOK)</span>
+        <button id="btn-close-settings-drawer" class="text-slate-400 hover:text-white text-xs">✕</button>
+      </div>
+      <p class="text-[10px] text-slate-400">Keys are stored in volatile RAM only (never saved to localStorage or disk). Visible to anyone using this browser session.</p>
+      <div>
+        <label class="block text-[10px] text-slate-400 mb-0.5">API Endpoint (OpenAI/Gemini/Custom):</label>
+        <input id="input-llm-endpoint" type="text" placeholder="https://api.openai.com/v1/chat/completions" class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white text-[11px]">
+      </div>
+      <div>
+        <label class="block text-[10px] text-slate-400 mb-0.5">API Key:</label>
+        <input id="input-llm-key" type="password" placeholder="sk-..." class="w-full px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white text-[11px]">
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-disable-llm" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px]">Use Local Rule Engine</button>
+        <button id="btn-save-llm" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold text-[11px]">Set in Memory</button>
+      </div>
+    </div>
+
+    <!-- Quick Reply Chips -->
+    <div class="px-3 py-2 bg-slate-900/40 border-b border-slate-800/60 flex items-center gap-1.5 overflow-x-auto text-[11px] whitespace-nowrap scrollbar-none">
+      <button class="agribot-quick-chip px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all" onclick="sendAgriBotMessage('Soil status')">📊 Soil status</button>
+      <button class="agribot-quick-chip px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all" onclick="sendAgriBotMessage('What to do now?')">💡 What to do now?</button>
+      <button class="agribot-quick-chip px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all" onclick="sendAgriBotMessage('What to sow now?')">🌱 What to sow now?</button>
+      <button class="agribot-quick-chip px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all" onclick="sendAgriBotMessage('Irrigation advice')">💧 Irrigation advice</button>
+      <button class="agribot-quick-chip px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all" onclick="sendAgriBotMessage('Where is wheat grown?')">🌾 Where is wheat grown?</button>
+      <button class="agribot-quick-chip px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 border border-slate-700 transition-all" onclick="sendAgriBotMessage('jau kab boyein?')">🇮🇳 jau kab boyein?</button>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="agribot-messages" class="flex-1 p-3.5 overflow-y-auto space-y-3 font-sans text-xs select-text">
+      <!-- Injected messages -->
+    </div>
+
+    <!-- Confirmation Modal / Banner for Actuator Trigger Actions -->
+    <div id="agribot-confirm-box" class="hidden p-3 bg-amber-950/80 border-t border-amber-500/40 text-xs space-y-2">
+      <div class="flex items-center gap-2 text-amber-300 font-bold">
+        <span>⚠️</span>
+        <span id="agribot-confirm-text">Confirm hardware actuator trigger?</span>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-agribot-confirm-no" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Cancel</button>
+        <button id="btn-agribot-confirm-yes" class="px-3 py-1 rounded-lg bg-amber-500 text-black font-bold hover:bg-amber-400">Yes, Execute</button>
+      </div>
+    </div>
+
+    <!-- Chat Input Form -->
+    <div class="p-3 bg-slate-900/90 border-t border-slate-800">
+      <form id="agribot-form" onsubmit="handleAgriBotSubmit(event)" class="flex items-center gap-2">
+        <button id="btn-agribot-mic" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition-all text-xs" title="Speech to Text (English/Hindi)">
+          🎤
+        </button>
+        <input id="input-agribot-msg" type="text" placeholder="Ask in English or Hindi (e.g. jau kab boyein, is soil ok)..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-emerald-500 placeholder-slate-500">
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all flex items-center justify-center shadow-md shadow-emerald-500/20">
+          ➤
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- PART 4: MOBILE BOTTOM NAVIGATION BAR (ONE-HANDED FIELD USE)           -->
+  <!-- ===================================================================== -->
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM BAR NAVIGATION                                          -->
+  <!-- ===================================================================== -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 flex items-center justify-around py-1.5 px-2">
+    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-emerald-400 font-bold text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-dashboard')">
+      <span class="text-base">📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-farms')">
+      <span class="text-base">🚜</span>
+      <span>My Farms</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-farm-studio')">
+      <span class="text-base">🏗️</span>
+      <span>3D Farm</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="AgriNav.navigateTo('section-crop-doctor')">
+      <span class="text-base">🔬</span>
+      <span>AI Doctor</span>
+    </button>
+    <button class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white font-medium text-[10px] min-h-[44px]" onclick="toggleAgriBot(true)">
+      <span class="text-base">🤖</span>
+      <span>AgriBot</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODULAR JAVASCRIPT ARCHITECTURE                                       -->
+  <!-- ===================================================================== -->
+  <script src="js/data-integrity.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/crop-database.js"></script>
+  <script src="js/sensors.js"></script>
+  <script src="js/esp32.js"></script>
+  <script src="js/irrigation.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/farm-manager.js"></script>
+  <script src="js/disease-detection.js"></script>
+  <script src="js/farm-3d.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/dashboard-customization.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/predictions.js"></script>
+  <script src="js/growth-tracker.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/voice-assistant.js"></script>
+  <script src="js/agri-bot.js"></script>
+  <script src="js/theme-gallery.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+/**
+ * AgriAI Pro v4.5 - Responsive Layout & Drawer Styles
+ */
+
+@media (max-width: 768px) {
+  #app-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+  }
+
+  main {
+    padding-bottom: 5rem !important;
+  }
+}
