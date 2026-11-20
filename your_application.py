@@ -6,6 +6,8 @@ import os
 import sys
 import json
 import mimetypes
+import logging
+import traceback
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
@@ -13,10 +15,10 @@ if BASE_DIR not in sys.path:
 
 from server.server import (
     call_gemini,
+    get_sanitized_gemini_config,
     SYSTEM_INSTRUCTION,
-    GEMINI_MODEL,
-    GEMINI_API_KEY,
-    STATIC_ROOT
+    STATIC_ROOT,
+    logger
 )
 
 mimetypes.add_type('application/manifest+json', '.webmanifest')
@@ -41,11 +43,10 @@ def application(environ, start_response):
 
     # Health / Status check
     if path in ('/api/status', '/health'):
-        api_key = os.environ.get('GEMINI_API_KEY', '').strip()
-        model_name = os.environ.get('GEMINI_MODEL', 'gemini-3.1-flash-lite').strip()
+        clean_key, model_name = get_sanitized_gemini_config()
         status = {
             "status": "online",
-            "geminiConfigured": bool(api_key and api_key != 'your_gemini_api_key_here'),
+            "geminiConfigured": bool(clean_key and clean_key != 'your_gemini_api_key_here'),
             "model": model_name,
             "version": "4.5.0",
             "mode": "hybrid"
@@ -68,35 +69,63 @@ def application(environ, start_response):
 
         post_body = environ['wsgi.input'].read(content_length) if content_length > 0 else b'{}'
         try:
-            req_data = json.loads(post_body.decode('utf-8'))
-        except Exception:
-            req_data = {}
+            req_data = json.loads(post_body.decode('utf-8')) if post_body else {}
+        except Exception as e:
+            logger.warning("[WSGI POST] Failed to parse JSON body: %s", type(e).__name__)
+            body = json.dumps({"error": "Invalid JSON in request body", "code": "BAD_REQUEST"}).encode('utf-8')
+            start_response('400 Bad Request', base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
+            return [body]
+
+        if not isinstance(req_data, dict):
+            body = json.dumps({"error": "Request body must be a JSON object", "code": "BAD_REQUEST"}).encode('utf-8')
+            start_response('400 Bad Request', base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
+            return [body]
 
         if path == '/api/chat':
-            user_msg = req_data.get('message', '')
-            history = req_data.get('history', [])
-            farm_ctx = req_data.get('farmContext', '')
-            lang = req_data.get('language', 'en')
+            try:
+                user_msg = req_data.get('message', '')
+                history = req_data.get('history', [])
+                farm_ctx = req_data.get('farmContext', '')
+                lang = req_data.get('language', 'en')
 
-            prompt_text = f"Context:\n{farm_ctx}\n\n"
-            if lang == 'hi':
-                prompt_text += "User preferred language: Hindi / Hinglish. Respond in appropriate Hindi/Hinglish.\n\n"
+                if not isinstance(user_msg, str) or not user_msg.strip():
+                    logger.warning("[WSGI /api/chat] Missing or empty message in request body")
+                    body = json.dumps({"error": "Message is required", "code": "INVALID_REQUEST"}).encode('utf-8')
+                    start_response('400 Bad Request', base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
+                    return [body]
 
-            contents = []
-            for h in history[-8:]:
-                role = "user" if h.get('role') == 'user' else "model"
-                contents.append({"role": role, "parts": [{"text": h.get('content', '')}]})
-            contents.append({"role": "user", "parts": [{"text": f"{prompt_text}User Request: {user_msg}"}]})
+                prompt_text = f"Context:\n{farm_ctx}\n\n"
+                if lang == 'hi':
+                    prompt_text += "User preferred language: Hindi / Hinglish. Respond in appropriate Hindi/Hinglish.\n\n"
 
-            result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            status_code = '200 OK' if 'reply' in result else '500 Internal Server Error'
-            body = json.dumps(result).encode('utf-8')
-            headers = base_headers + [
-                ('Content-Type', 'application/json'),
-                ('Content-Length', str(len(body)))
-            ]
-            start_response(status_code, headers)
-            return [body]
+                contents = []
+                if isinstance(history, list):
+                    for h in history[-8:]:
+                        if isinstance(h, dict) and 'content' in h:
+                            role = "user" if h.get('role') == 'user' else "model"
+                            contents.append({"role": role, "parts": [{"text": str(h.get('content', ''))}]})
+                contents.append({"role": "user", "parts": [{"text": f"{prompt_text}User Request: {user_msg}"}]})
+
+                result = call_gemini(contents, SYSTEM_INSTRUCTION)
+                if 'reply' in result:
+                    status_code = '200 OK'
+                else:
+                    up_code = result.get('statusCode', 502)
+                    status_code = f"{up_code} Error" if up_code in (400, 401, 403, 404, 429, 502, 503, 504) else '502 Bad Gateway'
+                    logger.error("[WSGI /api/chat] Returning %s: %s", status_code, result.get('error', 'Unknown error'))
+
+                body = json.dumps(result).encode('utf-8')
+                headers = base_headers + [
+                    ('Content-Type', 'application/json'),
+                    ('Content-Length', str(len(body)))
+                ]
+                start_response(status_code, headers)
+                return [body]
+            except Exception as e:
+                logger.error("[WSGI /api/chat] Unhandled exception: %s\n%s", type(e).__name__, traceback.format_exc())
+                body = json.dumps({"error": "Internal server error processing chat request.", "code": "SERVER_ERROR"}).encode('utf-8')
+                start_response('500 Internal Server Error', base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
+                return [body]
 
         elif path == '/api/diagnose':
             image_b64 = req_data.get('imageBase64', '')
@@ -130,7 +159,7 @@ def application(environ, start_response):
 
             contents = [{"parts": [{"inlineData": {"mimeType": mime_type, "data": image_b64}}, {"text": prompt_text}]}]
             result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            status_code = '200 OK' if 'reply' in result else '500 Internal Server Error'
+            status_code = '200 OK' if 'reply' in result else (f"{result.get('statusCode', 502)} Error" if result.get('statusCode') in (400, 401, 403, 404, 429, 502, 503, 504) else '502 Bad Gateway')
             body = json.dumps(result).encode('utf-8')
             start_response(status_code, base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
             return [body]
@@ -145,7 +174,7 @@ def application(environ, start_response):
             )
             contents = [{"parts": [{"text": prompt_text}]}]
             result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            status_code = '200 OK' if 'reply' in result else '500 Internal Server Error'
+            status_code = '200 OK' if 'reply' in result else (f"{result.get('statusCode', 502)} Error" if result.get('statusCode') in (400, 401, 403, 404, 429, 502, 503, 504) else '502 Bad Gateway')
             body = json.dumps(result).encode('utf-8')
             start_response(status_code, base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
             return [body]
@@ -162,7 +191,7 @@ def application(environ, start_response):
             )
             contents = [{"parts": [{"text": prompt_text}]}]
             result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            status_code = '200 OK' if 'reply' in result else '500 Internal Server Error'
+            status_code = '200 OK' if 'reply' in result else (f"{result.get('statusCode', 502)} Error" if result.get('statusCode') in (400, 401, 403, 404, 429, 502, 503, 504) else '502 Bad Gateway')
             body = json.dumps(result).encode('utf-8')
             start_response(status_code, base_headers + [('Content-Type', 'application/json'), ('Content-Length', str(len(body)))])
             return [body]

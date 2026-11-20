@@ -9,12 +9,22 @@ import sys
 import json
 import mimetypes
 import socket
+import logging
+import traceback
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 import requests
 
 # Ensure .webmanifest files are served with the correct MIME type
 mimetypes.add_type('application/manifest+json', '.webmanifest')
+
+# Safe structured logger
+logger = logging.getLogger("agriai")
+if not logger.handlers:
+    _h = logging.StreamHandler(sys.stdout)
+    _h.setFormatter(logging.Formatter('%(asctime)s [%(levelname)s] %(message)s', datefmt='%Y-%m-%d %H:%M:%S'))
+    logger.addHandler(_h)
+    logger.setLevel(logging.INFO)
 
 
 def get_lan_ip():
@@ -56,13 +66,52 @@ SYSTEM_INSTRUCTION = (
     "Never operate physical hardware or bypass safety systems. Be concise, practical, and agronomy-focused."
 )
 
-def call_gemini(contents, system_prompt=None):
-    api_key = os.environ.get('GEMINI_API_KEY', GEMINI_API_KEY).strip()
-    model = os.environ.get('GEMINI_MODEL', GEMINI_MODEL).strip()
-    if not api_key or api_key == 'your_gemini_api_key_here':
-        return {"error": "Gemini API key is not configured. Please add your key to .env file or environment variables."}
+def get_sanitized_gemini_config():
+    """
+    Safely retrieves and sanitizes Gemini API key and model name.
+    Strips surrounding whitespace, quotes, and accidental variable prefixes.
+    NEVER logs or exposes the key value.
+    """
+    if 'GEMINI_API_KEY' in os.environ:
+        raw_key = os.environ.get('GEMINI_API_KEY', '').strip()
+    else:
+        raw_key = GEMINI_API_KEY.strip() if GEMINI_API_KEY else ''
     
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    # Strip variable assignment prefix if user pasted 'GEMINI_API_KEY=...'
+    if raw_key.startswith('GEMINI_API_KEY='):
+        raw_key = raw_key.split('=', 1)[1].strip()
+    
+    clean_key = raw_key.strip('"').strip("'").strip()
+
+    if 'GEMINI_MODEL' in os.environ:
+        raw_model = os.environ.get('GEMINI_MODEL', '').strip()
+    else:
+        raw_model = GEMINI_MODEL.strip() if GEMINI_MODEL else 'gemini-3.1-flash-lite'
+
+    if raw_model.startswith('GEMINI_MODEL='):
+        raw_model = raw_model.split('=', 1)[1].strip()
+    clean_model = raw_model.strip('"').strip("'").strip() or 'gemini-3.1-flash-lite'
+
+    return clean_key, clean_model
+
+
+def call_gemini(contents, system_prompt=None):
+    clean_key, model = get_sanitized_gemini_config()
+    
+    if not clean_key or clean_key == 'your_gemini_api_key_here':
+        logger.warning("[call_gemini] GEMINI_API_KEY is not configured or is placeholder.")
+        return {
+            "error": "Gemini API key is not configured. Please add your key to environment variables.",
+            "code": "API_KEY_NOT_CONFIGURED",
+            "statusCode": 503
+        }
+
+    # Pass key in header (x-goog-api-key) so key NEVER appears in URLs, query strings, or tracebacks
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": clean_key
+    }
     payload = {
         "contents": contents,
         "generationConfig": {
@@ -72,29 +121,62 @@ def call_gemini(contents, system_prompt=None):
     }
     if system_prompt:
         payload["systemInstruction"] = {"parts": [{"text": system_prompt}]}
-    
+
     try:
-        r = requests.post(url, json=payload, timeout=40)
+        r = requests.post(url, headers=headers, json=payload, timeout=40)
         if r.status_code == 200:
             res_data = r.json()
             candidates = res_data.get('candidates', [])
             if candidates and 'content' in candidates[0]:
                 parts = candidates[0]['content'].get('parts', [])
                 reply_text = "".join(p.get('text', '') for p in parts)
-                return {"reply": reply_text, "model": GEMINI_MODEL, "status": "ok"}
-            return {"error": "Empty response received from Gemini API."}
+                return {"reply": reply_text, "model": model, "status": "ok"}
+            
+            logger.warning("[call_gemini] 200 OK received but candidate content is empty. FinishReason: %s",
+                           candidates[0].get('finishReason', 'UNKNOWN') if candidates else 'NO_CANDIDATES')
+            return {
+                "error": "Empty response received from Gemini API.",
+                "code": "EMPTY_RESPONSE",
+                "statusCode": 502
+            }
         else:
-            err_msg = f"Gemini API error ({r.status_code})"
+            err_detail = "Unknown upstream error"
             try:
                 err_detail = r.json().get('error', {}).get('message', r.text[:200])
-                err_msg += f": {err_detail}"
             except Exception:
-                err_msg += f": {r.text[:200]}"
-            return {"error": err_msg, "statusCode": r.status_code}
+                err_detail = r.text[:200]
+            
+            logger.error("[call_gemini] Upstream Gemini error HTTP %d for model '%s': %s",
+                         r.status_code, model, err_detail)
+            
+            return {
+                "error": f"Gemini API error ({r.status_code}): {err_detail}",
+                "code": "UPSTREAM_API_ERROR",
+                "statusCode": r.status_code
+            }
     except requests.exceptions.Timeout:
-        return {"error": "Gemini API request timed out after 40 seconds. Please try again."}
+        logger.error("[call_gemini] Request timed out after 40 seconds for model '%s'", model)
+        return {
+            "error": "Gemini API request timed out after 40 seconds. Please try again.",
+            "code": "TIMEOUT",
+            "statusCode": 504
+        }
+    except requests.exceptions.RequestException as e:
+        logger.error("[call_gemini] Network/HTTP exception contacting Gemini: %s: %s",
+                     type(e).__name__, str(e))
+        return {
+            "error": f"Network error contacting Gemini API: {type(e).__name__}",
+            "code": "NETWORK_ERROR",
+            "statusCode": 502
+        }
     except Exception as e:
-        return {"error": f"Network error contacting Gemini API: {str(e)}"}
+        logger.error("[call_gemini] Unexpected internal exception: %s\n%s",
+                     type(e).__name__, traceback.format_exc())
+        return {
+            "error": "Internal server error while communicating with AI service.",
+            "code": "INTERNAL_ERROR",
+            "statusCode": 500
+        }
 
 class AgriServerHandler(BaseHTTPRequestHandler):
     def address_string(self):
@@ -129,10 +211,11 @@ class AgriServerHandler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == '/api/status' or path == '/health':
+            clean_key, model_name = get_sanitized_gemini_config()
             status = {
                 "status": "online",
-                "geminiConfigured": bool(GEMINI_API_KEY and GEMINI_API_KEY != 'your_gemini_api_key_here'),
-                "model": GEMINI_MODEL,
+                "geminiConfigured": bool(clean_key and clean_key != 'your_gemini_api_key_here'),
+                "model": model_name,
                 "version": "4.5.0",
                 "mode": "hybrid"
             }
@@ -196,29 +279,53 @@ class AgriServerHandler(BaseHTTPRequestHandler):
         post_body = self.rfile.read(content_len)
         try:
             req_data = json.loads(post_body.decode('utf-8')) if post_body else {}
-        except Exception:
-            req_data = {}
+        except Exception as e:
+            logger.warning("[do_POST] Failed to decode JSON payload: %s", type(e).__name__)
+            self.send_json(400, {"error": "Invalid JSON in request body", "code": "BAD_REQUEST"})
+            return
+
+        if not isinstance(req_data, dict):
+            self.send_json(400, {"error": "Request body must be a JSON object", "code": "BAD_REQUEST"})
+            return
 
         if path == '/api/chat':
-            user_msg = req_data.get('message', '')
-            history = req_data.get('history', [])
-            farm_ctx = req_data.get('farmContext', '')
-            lang = req_data.get('language', 'en')
+            try:
+                user_msg = req_data.get('message', '')
+                history = req_data.get('history', [])
+                farm_ctx = req_data.get('farmContext', '')
+                lang = req_data.get('language', 'en')
 
-            prompt_text = f"Context:\n{farm_ctx}\n\n"
-            if lang == 'hi':
-                prompt_text += "User preferred language: Hindi / Hinglish. Respond in appropriate Hindi/Hinglish.\n\n"
-            
-            # Format contents
-            contents = []
-            for h in history[-8:]:
-                role = "user" if h.get('role') == 'user' else "model"
-                contents.append({"role": role, "parts": [{"text": h.get('content', '')}]})
-            
-            contents.append({"role": "user", "parts": [{"text": f"{prompt_text}User Request: {user_msg}"}]})
+                if not isinstance(user_msg, str) or not user_msg.strip():
+                    logger.warning("[/api/chat] Rejected request with empty or missing message")
+                    self.send_json(400, {"error": "Message is required", "code": "INVALID_REQUEST"})
+                    return
 
-            result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            self.send_json(200 if 'reply' in result else 500, result)
+                prompt_text = f"Context:\n{farm_ctx}\n\n"
+                if lang == 'hi':
+                    prompt_text += "User preferred language: Hindi / Hinglish. Respond in appropriate Hindi/Hinglish.\n\n"
+                
+                # Format contents safely
+                contents = []
+                if isinstance(history, list):
+                    for h in history[-8:]:
+                        if isinstance(h, dict) and 'content' in h:
+                            role = "user" if h.get('role') == 'user' else "model"
+                            contents.append({"role": role, "parts": [{"text": str(h.get('content', ''))}]})
+                
+                contents.append({"role": "user", "parts": [{"text": f"{prompt_text}User Request: {user_msg}"}]})
+
+                result = call_gemini(contents, SYSTEM_INSTRUCTION)
+                if 'reply' in result:
+                    self.send_json(200, result)
+                else:
+                    upstream_status = result.get('statusCode', 502)
+                    http_status = upstream_status if upstream_status in (400, 401, 403, 404, 429, 502, 503, 504) else 502
+                    logger.error("[/api/chat] Returning HTTP %d: %s", http_status, result.get('error', 'Unknown error'))
+                    self.send_json(http_status, result)
+            except Exception as e:
+                logger.error("[/api/chat] Unhandled exception processing chat request: %s\n%s",
+                             type(e).__name__, traceback.format_exc())
+                self.send_json(500, {"error": "Internal server error processing chat request.", "code": "SERVER_ERROR"})
             return
 
         elif path == '/api/diagnose':
@@ -259,7 +366,7 @@ class AgriServerHandler(BaseHTTPRequestHandler):
             }]
 
             result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            self.send_json(200 if 'reply' in result else 500, result)
+            self.send_json(200 if 'reply' in result else result.get('statusCode', 502), result)
             return
 
         elif path == '/api/report':
@@ -276,7 +383,7 @@ class AgriServerHandler(BaseHTTPRequestHandler):
 
             contents = [{"parts": [{"text": prompt_text}]}]
             result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            self.send_json(200 if 'reply' in result else 500, result)
+            self.send_json(200 if 'reply' in result else result.get('statusCode', 502), result)
             return
 
         elif path == '/api/explain':
@@ -295,7 +402,7 @@ class AgriServerHandler(BaseHTTPRequestHandler):
 
             contents = [{"parts": [{"text": prompt_text}]}]
             result = call_gemini(contents, SYSTEM_INSTRUCTION)
-            self.send_json(200 if 'reply' in result else 500, result)
+            self.send_json(200 if 'reply' in result else result.get('statusCode', 502), result)
             return
 
         else:
@@ -305,6 +412,8 @@ def run_server():
     server_address = ('', PORT)
     httpd = ThreadingHTTPServer(server_address, AgriServerHandler)
     lan_ip = get_lan_ip()
+    clean_key, model = get_sanitized_gemini_config()
+    key_configured = bool(clean_key and clean_key != 'your_gemini_api_key_here')
     print(f"============================================================")
     print(f"  AgriAI Pro v4.5 — Server Ready")
     print(f"------------------------------------------------------------")
@@ -312,13 +421,14 @@ def run_server():
     print(f"  LAN Wi-Fi:       http://{lan_ip}:{PORT}")
     print(f"  (open on phone on the same Wi-Fi network)")
     print(f"------------------------------------------------------------")
-    print(f"  Gemini Model:    {GEMINI_MODEL}")
-    print(f"  Gemini Key:      {'✓ configured' if (GEMINI_API_KEY and GEMINI_API_KEY != 'your_gemini_api_key_here') else '✗ MISSING — add to .env'}")
+    print(f"  Gemini Model:    {model}")
+    print(f"  Gemini Key:      {'✓ configured' if key_configured else '✗ MISSING — add to .env'}")
     print(f"  Static Root:     {STATIC_ROOT}")
     print(f"------------------------------------------------------------")
     print(f"  ⚠  Web Serial API: localhost only (requires HTTPS on LAN)")
     print(f"  ⚠  PWA install:    requires HTTPS in production")
     print(f"============================================================")
+    logger.info("Server started on port %d (model: %s, gemini configured: %s)", PORT, model, key_configured)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
