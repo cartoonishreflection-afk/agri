@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgriAI Pro v4.5 — Autonomous Agronomic OS & Digital Twin</title>
+  <title>AgriAI Pro v4.6 — Enterprise Agronomic OS & Digital Twin</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -58,7 +58,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
 </head>
-<body class="bg-[#090d14] text-slate-100 antialiased min-h-screen flex flex-col">
+<body class="bg-[#050d09] text-slate-100 antialiased min-h-screen flex flex-col">
 
   <!-- Dynamic Theme Background Wallpaper & Contrast Overlay -->
   <div id="app-theme-wallpaper"></div>
@@ -67,7 +67,7 @@
   <!-- ===================================================================== -->
   <!-- TOP PLATFORM HEADER & TELEMETRY CONTROLS                             -->
   <!-- ===================================================================== -->
-  <header id="app-top-header" class="border-b border-slate-800/80 bg-[#0d131f]/95 sticky top-0 z-50 backdrop-blur-xl">
+  <header id="app-top-header" class="border-b border-emerald-950/70 bg-[#0a1912]/95 sticky top-0 z-50 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
       
       <!-- Top Navigation Row: Responsive Mobile & Desktop Layout -->
@@ -76,7 +76,7 @@
         <!-- Left: Logo, Menu Toggle & Dynamic Active Page Title -->
         <div class="flex items-center gap-2 sm:gap-3">
           <!-- Mobile Menu Drawer Toggle (Min 44x44px Touch Target) -->
-          <button id="btn-open-mobile-sidebar" class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl bg-slate-800/90 text-slate-200 hover:text-white hover:bg-slate-700 active:scale-95 text-lg transition-all" aria-label="Open Navigation Menu" title="Toggle Navigation Menu">
+          <button id="btn-open-mobile-sidebar" class="md:hidden w-11 h-11 flex items-center justify-center rounded-xl bg-emerald-950/40 text-slate-200 hover:text-white hover:bg-emerald-900/40 border border-emerald-900/30 active:scale-95 text-lg transition-all" aria-label="Open Navigation Menu" title="Toggle Navigation Menu">
             ☰
           </button>
 
@@ -86,9 +86,9 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <span class="font-extrabold text-white text-sm sm:text-base tracking-tight">AgriAI Pro</span>
-                <span class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v4.5</span>
+                <span class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">v4.6</span>
               </div>
-              <p class="text-[10px] text-slate-400 hidden lg:block">Autonomous Agronomic OS & Digital Twin</p>
+              <p class="text-[10px] text-slate-400 hidden lg:block">Enterprise Agronomic OS & Digital Twin</p>
             </div>
           </div>
 
@@ -230,10 +230,10 @@
     <div id="app-sidebar-backdrop" onclick="AgriNav.closeMobileSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden transition-opacity duration-300 md:hidden"></div>
     
     <!-- Collapsible Sidebar Navigation Drawer -->
-    <aside id="app-sidebar" class="w-64 bg-[#0d131f] border-r border-slate-800/80 flex flex-col shrink-0 transition-all duration-300 z-50 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0">
+    <aside id="app-sidebar" class="w-64 bg-[#081710] border-r border-emerald-950/70 flex flex-col shrink-0 transition-all duration-300 z-50 fixed md:static inset-y-0 left-0 -translate-x-full md:translate-x-0">
       
       <!-- Sidebar Header -->
-      <div class="p-3.5 border-b border-slate-800/80 flex items-center justify-between">
+      <div class="p-3.5 border-b border-emerald-950/70 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-lg">🌾</span>
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300 sidebar-text">Agronomic Modules</span>
@@ -879,17 +879,23 @@
             </h2>
             <p class="text-xs text-slate-400 mt-0.5">Interactive WebGL farm model connected to live sensor telemetry, pipe flows, and plot moisture heatmaps.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="FarmStudio.setCameraPreset('iso')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
-              Isometric View
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="FarmStudio.setCameraMode('free')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-emerald-950/60 text-xs font-bold" title="Free 3D Orbit Camera">
+              📐 Free Orbit
             </button>
-            <button onclick="FarmStudio.setCameraPreset('top')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
-              Top-Down (Map)
+            <button onclick="FarmStudio.setCameraMode('top')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-emerald-950/60 text-xs font-bold" title="Top-Down Bird's Eye Map">
+              🗺️ Top-Down Map
             </button>
-            <button onclick="FarmStudio.setCameraPreset('ground')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
-              Ground Level
+            <button onclick="FarmStudio.setCameraMode('field')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-emerald-950/60 text-xs font-bold" title="First-Person Field View">
+              👁️ Field Level
             </button>
-            <button onclick="FarmStudio.saveCurrentLayout()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold shadow">
+            <button onclick="FarmStudio.setCameraMode('tour')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 text-xs font-bold" title="Automated Cinematic Flyover">
+              🎥 Auto Tour
+            </button>
+            <button onclick="FarmStudio.toggleFullscreen()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-emerald-950/60 text-xs font-bold" title="Toggle Fullscreen Canvas">
+              ⛶ Fullscreen
+            </button>
+            <button onclick="FarmStudio.saveActiveFarmLayout()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold shadow" title="Persist 3D Layout">
               💾 Save 3D Layout
             </button>
           </div>
@@ -1814,7 +1820,7 @@
 
           <!-- Terminal Box -->
           <div id="serial-terminal" class="bg-black/90 font-mono text-xs text-emerald-400 p-4 rounded-2xl border border-slate-800/80 h-72 overflow-y-auto space-y-1.5 shadow-inner select-text">
-            <div>[00:00:00] AgriAI Pro v4.5 Cyber Agronomy OS Initialized.</div>
+            <div>[00:00:00] AgriAI Pro v4.6 Enterprise Agronomic OS Initialized.</div>
             <div>[00:00:01] 121 Vegetable Profiles & Telemetry Interlocks Online. Listening at 9600 Baud.</div>
           </div>
 

@@ -1,25 +1,87 @@
 /**
- * AgriAI Pro v4.5 - Base Style & Design System
- * Premium Agronomic OS styling with refined greens, deep neutrals and smooth transitions.
+ * AgriAI Pro v4.6 - Enterprise Agronomic Design System
+ * Visual Direction: Forest Green Foundation, Emerald Accents, Crisp Typography & Tabular Telemetry
  */
 
 :root {
+  /* Brand Foundations: Forest Green Palette */
+  --color-bg-dark: #050d09;
+  --color-surface-dark: #0a1912;
+  --color-card-dark: #0e241a;
+  --color-card-elevated: #132f22;
+  --color-border-dark: rgba(16, 185, 129, 0.15);
+  --color-border-hover: rgba(16, 185, 129, 0.35);
+  
+  /* Primary & Emerald Accents */
   --color-primary: #10b981;
+  --color-primary-light: #34d399;
   --color-primary-dark: #059669;
-  --color-bg-dark: #090d14;
-  --color-card-dark: #0f172a;
-  --color-border-dark: #1e293b;
-  --color-text-main: #f8fafc;
-  --color-text-muted: #94a3b8;
+  --color-primary-glow: rgba(16, 185, 129, 0.22);
+  
+  /* Status Colors */
+  --color-status-optimal: #10b981;
+  --color-status-warning: #f59e0b;
+  --color-status-danger: #f43f5e;
+  --color-status-info: #06b6d4;
+
+  /* Typography Colors */
+  --color-text-main: #f0fdf4;
+  --color-text-muted: #8faea0;
+  --color-text-subtle: #577869;
+
+  /* Elevation Shadows */
+  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(16, 185, 129, 0.12);
+  --shadow-card-hover: 0 16px 36px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(16, 185, 129, 0.32), 0 0 20px -5px rgba(16, 185, 129, 0.2);
+  --shadow-modal: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(16, 185, 129, 0.25);
+}
+
+/* Base Document Setup */
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background-color: var(--color-bg-dark);
   color: var(--color-text-main);
   overflow-x: hidden;
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular Numerics for Real-Time Streaming Telemetry */
+.tabular-nums,
+.font-mono,
+.telemetry-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Premium Forest Glass Cards */
+.glass-card {
+  background: linear-gradient(145deg, rgba(14, 36, 26, 0.78) 0%, rgba(8, 22, 16, 0.9) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--color-border-dark);
+  box-shadow: var(--shadow-card);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.glass-card-elevated {
+  background: linear-gradient(145deg, rgba(19, 47, 34, 0.85) 0%, rgba(11, 28, 20, 0.95) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  box-shadow: var(--shadow-card);
 }
 
 /* Custom Scrollbars */
@@ -29,36 +91,90 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(5, 13, 9, 0.8);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #1e3a2b;
   border-radius: 9999px;
+  border: 1px solid rgba(16, 185, 129, 0.1);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #2d5a42;
 }
 
-/* Light Theme Overrides */
+/* Skeleton Loading Shimmer */
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(16, 36, 26, 0.5) 0%, rgba(22, 53, 38, 0.8) 50%, rgba(16, 36, 26, 0.5) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite ease-in-out;
+  border-radius: 0.75rem;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Subtle Pulse Glow Animation */
+@keyframes subtlePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.82; transform: scale(1.02); }
+}
+
+.animate-subtle-pulse {
+  animation: subtlePulse 3s infinite ease-in-out;
+}
+
+/* Clean Data Tables */
+.agri-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.agri-table th {
+  background: rgba(10, 25, 18, 0.9);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+.agri-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.08);
+  color: var(--color-text-main);
+  font-size: 0.8125rem;
+}
+
+.agri-table tr:hover td {
+  background: rgba(16, 185, 129, 0.04);
+}
+
+/* Light Theme Overrides (Maintains Accessibility) */
 body.theme-light {
-  --color-bg-dark: #f8fafc;
+  --color-bg-dark: #f0fdf4;
+  --color-surface-dark: #ffffff;
   --color-card-dark: #ffffff;
-  --color-border-dark: #e2e8f0;
+  --color-card-elevated: #f8fafc;
+  --color-border-dark: #cbd5e1;
+  --color-border-hover: #10b981;
   --color-text-main: #0f172a;
-  --color-text-muted: #64748b;
-  background-color: #f1f5f9 !important;
+  --color-text-muted: #475569;
+  --color-text-subtle: #94a3b8;
+  background-color: #f8fafc !important;
   color: #0f172a !important;
 }
 
-body.theme-light .bg-slate-900,
-body.theme-light .bg-slate-900\/90,
-body.theme-light .bg-slate-950,
-body.theme-light .bg-slate-950\/60 {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
+body.theme-light .glass-card {
+  background: #ffffff !important;
   border-color: #e2e8f0 !important;
+  box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.07) !important;
 }
 
 body.theme-light .text-white {

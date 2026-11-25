@@ -1,31 +1,36 @@
 /**
- * AgriAI Pro v4.5 - Dashboard Stylesheet
- * Sensor telemetry cards, live gauges, relay statuses, and sparkline animations.
+ * AgriAI Pro v4.6 - Dashboard Stylesheet
+ * Enterprise Sensor Telemetry Cards, Gauges, Relay Indicators & Sparklines
  */
 
 .sensor-card {
   position: relative;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(145deg, rgba(14, 36, 26, 0.75) 0%, rgba(8, 22, 16, 0.88) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.16);
+  border-radius: 1.25rem;
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.55);
 }
 
 .sensor-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(16, 185, 129, 0.4);
+  border-color: rgba(16, 185, 129, 0.38);
+  box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.65), 0 0 15px -2px rgba(16, 185, 129, 0.18);
 }
 
 /* Relay Board Indicators */
 .relay-indicator {
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .relay-indicator.active {
   background-color: #10b981;
-  box-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.7);
 }
 
 .relay-indicator.locked {
-  background-color: #ef4444;
-  box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+  background-color: #f43f5e;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.7);
 }
 
 /* Circular Gauge Ring */
@@ -35,7 +40,7 @@
 
 .gauge-circle-bg {
   fill: none;
-  stroke: rgba(51, 65, 85, 0.5);
+  stroke: rgba(16, 185, 129, 0.12);
   stroke-width: 8;
 }
 
@@ -43,5 +48,18 @@
   fill: none;
   stroke-width: 8;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.6s ease;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Weather & Quick Status Dashboard Cards */
+.weather-quick-card {
+  background: linear-gradient(135deg, rgba(16, 42, 30, 0.8) 0%, rgba(7, 18, 13, 0.92) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* High-Precision Telemetry Sparkline Canvas */
+.telemetry-sparkline {
+  filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.3));
 }
