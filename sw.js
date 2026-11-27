@@ -1,8 +1,8 @@
-// AgriAI Pro — Service Worker v1
+// AgriAI Pro — Service Worker v2 (Rural Intelligence Expansion)
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
-// Only caches same-origin static shell assets.
+// Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v1';
+const CACHE_NAME = 'agriAI-static-v2';
 
 const SHELL_URLS = [
   '/',
@@ -39,6 +39,12 @@ const SHELL_URLS = [
   '/js/esp32.js',
   '/js/growth-tracker.js',
   '/js/voice-assistant.js',
+  '/js/village-command.js',
+  '/js/animal-safety.js',
+  '/js/solar-energy.js',
+  '/js/village-security.js',
+  '/js/hydroponics.js',
+  '/js/agri-mat.js',
   '/js/pwa.js',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
@@ -100,13 +106,18 @@ self.addEventListener('fetch', event => {
   // 4. NEVER cache POST/PUT/DELETE/PATCH — only GET
   if (req.method !== 'GET') return;
 
-  // 5. Navigation requests: serve index.html from cache (SPA shell)
+  // 5. Navigation requests: Network-First with fallback to cached SPA shell
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('/index.html')
-        .then(cached => cached ||
-          fetch(req).catch(() => caches.match('/index.html'))
-        )
+      fetch(req)
+        .then(response => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put('/index.html', clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match('/index.html'))
     );
     return;
   }
