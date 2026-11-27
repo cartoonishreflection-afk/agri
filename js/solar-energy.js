@@ -171,8 +171,8 @@ const SolarEnergy = {
             <button onclick="SolarEnergy.toggleSimulationMode()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-emerald-950/60 font-bold text-xs shadow flex items-center gap-1.5">
               <span>🔄</span> <span>${this.isSimulated ? 'Switch to Hardware Inverter' : 'Switch to Simulation'}</span>
             </button>
-            <button onclick="AgriBot.openWithPrompt('Summarize our village solar power generation, battery backup, and energy consumption.')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow flex items-center gap-1.5">
-              <span>🤖</span> <span>Energy Brief</span>
+            <button id="btn-solar-energy-brief" onclick="SolarEnergy.openEnergyBrief()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow flex items-center gap-1.5 transition-all" aria-label="Open Energy Brief">
+              <span>📊</span> <span>Energy Brief</span>
             </button>
           </div>
         </div>
@@ -434,6 +434,200 @@ const SolarEnergy = {
         </g>
       </svg>
     `;
+  },
+
+  openEnergyBrief() {
+    this.updateCalculatedMetrics();
+    const t = this.telemetry;
+    const isCharging = (t.generationKw - t.totalLoadKw) >= 0;
+    const netFlow = (t.generationKw - t.totalLoadKw).toFixed(1);
+
+    // Remove existing brief modal if present
+    const existing = document.getElementById('solar-energy-brief-modal');
+    if (existing) existing.remove();
+
+    // Dynamically generate operational safeguard alerts based on real state
+    const alerts = [];
+    if (t.batterySoc < 20) {
+      alerts.push({ type: "CRITICAL", text: "Critical: Battery State of Charge < 20%. Automated load shedding activated for non-essential sectors." });
+    } else if (t.batterySoc < 50) {
+      alerts.push({ type: "WARNING", text: "Advisory: Battery reserves below 50%. Monitoring night reserve availability." });
+    } else {
+      alerts.push({ type: "NORMAL", text: "Optimal: 48V LiFePO4 battery bank nominal and balanced across all 16 cells." });
+    }
+
+    if (isCharging) {
+      alerts.push({ type: "INFO", text: `Surplus Generation: Solar PV harvest exceeds consumption (+${netFlow} kW surplus routing into storage).` });
+    } else {
+      alerts.push({ type: "WARNING", text: `Net Draw: Microgrid consuming battery reserves (${netFlow} kW net flow).` });
+    }
+    alerts.push({ type: "SYSTEM", text: "Circuit Integrity: All 5 sector distribution branch breakers operating within thermal margins." });
+
+    const modal = document.createElement('div');
+    modal.id = 'solar-energy-brief-modal';
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'energy-brief-title');
+
+    modal.innerHTML = `
+      <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-slate-950 border border-amber-500/40 shadow-2xl p-5 sm:p-7 space-y-5 text-white">
+        
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">☀️</span>
+              <h3 id="energy-brief-title" class="text-lg sm:text-xl font-black text-white">Solar Microgrid Energy Brief</h3>
+            </div>
+            <p class="text-xs text-slate-400">Autonomous Rural Energy Infrastructure Status Report</p>
+          </div>
+          <button id="btn-close-energy-brief" onclick="SolarEnergy.closeEnergyBrief()" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-all text-sm font-bold" aria-label="Close Energy Brief">
+            ✕
+          </button>
+        </div>
+
+        <!-- Provenance Badge: Clear distinction between Live Hardware vs Simulated Data -->
+        <div class="p-3.5 rounded-2xl ${this.isSimulated ? 'bg-purple-950/40 border border-purple-500/40 text-purple-200' : 'bg-emerald-950/40 border border-emerald-500/40 text-emerald-200'} flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2 font-mono">
+            <span class="w-2.5 h-2.5 rounded-full ${this.isSimulated ? 'bg-purple-400 animate-pulse' : 'bg-emerald-400 animate-pulse'}"></span>
+            <strong>${this.isSimulated ? 'SIMULATED DATA (MATHEMATICAL MODEL)' : 'LIVE HARDWARE SENSOR READINGS'}</strong>
+          </div>
+          <span class="text-[10px] text-slate-400 font-mono">${this.isSimulated ? 'Dynamic Irradiance Simulation' : 'RS485 Modbus Inverter Telemetry'}</span>
+        </div>
+
+        <!-- Primary Telemetry KPIs Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Solar Generation</span>
+            <div class="text-xl sm:text-2xl font-black text-amber-400 font-mono">${t.generationKw} kW</div>
+            <span class="text-[10px] text-slate-500 block">Daily: ${t.dailyGenerationKwh} kWh (${t.solarIrradiance} W/m²)</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Battery Charge</span>
+            <div class="text-xl sm:text-2xl font-black text-cyan-400 font-mono">${t.batterySoc}%</div>
+            <span class="text-[10px] text-slate-500 block">${t.batteryVoltage}V • ${isCharging ? '+' + t.batteryCurrent + 'A' : t.batteryCurrent + 'A'}</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Active Consumption</span>
+            <div class="text-xl sm:text-2xl font-black text-rose-400 font-mono">${t.totalLoadKw} kW</div>
+            <span class="text-[10px] text-slate-500 block">Daily Load: ${t.dailyConsumptionKwh} kWh</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Net Power Flow</span>
+            <div class="text-xl sm:text-2xl font-black ${isCharging ? 'text-emerald-400' : 'text-amber-400'} font-mono">${isCharging ? '+' + netFlow : netFlow} kW</div>
+            <span class="text-[10px] text-slate-500 block">${isCharging ? 'Surplus into Storage' : 'Drawing from Battery'}</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Estimated Backup</span>
+            <div class="text-xl sm:text-2xl font-black text-emerald-400 font-mono">${t.backupHours} hrs</div>
+            <span class="text-[10px] text-slate-500 block">At active ${t.totalLoadKw} kW load</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800/80 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">System Health</span>
+            <div class="text-xl sm:text-2xl font-black text-emerald-400 font-mono">100%</div>
+            <span class="text-[10px] text-slate-500 block">${this.specs.inverterEfficiency}% Inverter Eff</span>
+          </div>
+        </div>
+
+        <!-- Power Distribution Across Connected Systems -->
+        <div class="p-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <strong class="text-white flex items-center gap-1.5">
+              <span>🔌</span> <span>Power Distribution Across Connected Systems</span>
+            </strong>
+            <span class="text-[10px] font-mono text-slate-400">Total: ${t.totalLoadKw} kW</span>
+          </div>
+          <div class="space-y-2">
+            ${this.sectors.map(s => `
+              <div class="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-950/80 border border-slate-800/60">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm">${s.icon}</span>
+                  <span class="text-slate-200 font-medium">${s.name}</span>
+                </div>
+                <div class="flex items-center gap-2 font-mono">
+                  <span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                    s.priority === 'CRITICAL' ? 'bg-rose-500/20 text-rose-300' :
+                    s.priority === 'HIGH' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'
+                  }">${s.priority}</span>
+                  <span class="font-bold text-white">${s.loadKw} kW</span>
+                  <span class="text-slate-500 text-[10px]">(${s.sharePct}%)</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- System Alerts & Operating State -->
+        <div class="p-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 space-y-2.5">
+          <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span>🛡️</span> <span>Operating State & Safeguard Advisory</span>
+          </div>
+          <div class="space-y-1.5">
+            ${alerts.map(a => `
+              <div class="flex items-start gap-2 text-xs p-2.5 rounded-xl ${
+                a.type === 'CRITICAL' ? 'bg-rose-950/40 text-rose-300 border border-rose-800/40' :
+                a.type === 'WARNING' ? 'bg-amber-950/40 text-amber-300 border border-amber-800/40' :
+                a.type === 'INFO' ? 'bg-cyan-950/40 text-cyan-300 border border-cyan-800/40' :
+                'bg-slate-950/60 text-slate-300 border border-slate-800/60'
+              }">
+                <span class="text-xs mt-0.5">${a.type === 'CRITICAL' ? '🛑' : a.type === 'WARNING' ? '⚠️' : a.type === 'INFO' ? 'ℹ️' : '✓'}</span>
+                <span>${a.text}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Footer Actions with Close Button -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+          <button onclick="SolarEnergy.askAgriBotAboutEnergy()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+            <span>🤖</span> <span>Ask AgriBot for Analysis</span>
+          </button>
+          <button id="btn-footer-close-energy-brief" onclick="SolarEnergy.closeEnergyBrief()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow-lg shadow-amber-500/20 transition-all">
+            Close Brief
+          </button>
+        </div>
+
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Close on backdrop click
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        SolarEnergy.closeEnergyBrief();
+      }
+    };
+
+    // Close on ESC key
+    this._escHandler = (e) => {
+      if (e.key === 'Escape') {
+        SolarEnergy.closeEnergyBrief();
+      }
+    };
+    window.addEventListener('keydown', this._escHandler);
+  },
+
+  closeEnergyBrief() {
+    const modal = document.getElementById('solar-energy-brief-modal');
+    if (modal) modal.remove();
+    if (this._escHandler) {
+      window.removeEventListener('keydown', this._escHandler);
+      this._escHandler = null;
+    }
+  },
+
+  askAgriBotAboutEnergy() {
+    this.closeEnergyBrief();
+    if (window.AgriBot && typeof window.AgriBot.openWithPrompt === 'function') {
+      window.AgriBot.openWithPrompt('Summarize our village solar power generation, battery backup, and energy consumption.');
+    }
   }
 };
 

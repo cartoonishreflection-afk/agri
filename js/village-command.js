@@ -115,7 +115,7 @@ const VillageCommand = {
               </span>
               <p class="text-[11px] text-slate-400">All 6 Sub-systems Telemetry Verified</p>
             </div>
-            <button onclick="AgriBot.openWithPrompt('Generate a comprehensive Village Health and Safety Report.')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition-all">
+            <button id="btn-village-ask-agribot" onclick="AgriBot.open()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition-all" aria-label="Open AgriBot Assistant">
               <span>🤖</span> <span>Ask AgriBot</span>
             </button>
           </div>

@@ -1,8 +1,8 @@
-// AgriAI Pro — Service Worker v4 (Refined Scientific AGRI-MAT Module)
+// AgriAI Pro — Service Worker v5 (Repaired AgriBot & Dynamic Energy Brief Modal)
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
 // Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v4';
+const CACHE_NAME = 'agriAI-static-v5';
 
 const SHELL_URLS = [
   '/',
