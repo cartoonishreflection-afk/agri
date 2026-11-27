@@ -195,7 +195,7 @@ const VillageSecurity = {
   // UI RENDERERS
   // =========================================================================
   render() {
-    const container = document.getElementById("village-security-container");
+    const container = document.getElementById("village-security-container") || document.getElementById("village-security-root") || document.getElementById("section-village-security");
     if (!container) return;
 
     const isNight = this.ambientLux < this.luxThreshold;

@@ -1,8 +1,8 @@
-// AgriAI Pro — Service Worker v2 (Rural Intelligence Expansion)
+// AgriAI Pro — Service Worker v3 (Rural Intelligence Expansion & DOM Root Fix)
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
 // Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v2';
+const CACHE_NAME = 'agriAI-static-v3';
 
 const SHELL_URLS = [
   '/',

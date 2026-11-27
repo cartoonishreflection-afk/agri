@@ -230,7 +230,7 @@ const AnimalSafety = {
   // UI RENDERERS
   // =========================================================================
   render() {
-    const container = document.getElementById("animal-safety-container");
+    const container = document.getElementById("animal-safety-container") || document.getElementById("animal-safety-root") || document.getElementById("section-animal-safety");
     if (!container) return;
 
     const isCrit = this.emergencyState === "CRITICAL";

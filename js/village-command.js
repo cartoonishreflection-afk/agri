@@ -70,7 +70,7 @@ const VillageCommand = {
   },
 
   render() {
-    const container = document.getElementById("village-command-container");
+    const container = document.getElementById("village-command-container") || document.getElementById("village-command-root") || document.getElementById("section-village-command");
     if (!container) return;
 
     const data = this.getSystemStatus();

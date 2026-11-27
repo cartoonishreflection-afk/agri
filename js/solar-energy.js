@@ -137,7 +137,7 @@ const SolarEnergy = {
   // UI RENDERERS
   // =========================================================================
   render() {
-    const container = document.getElementById("solar-energy-container");
+    const container = document.getElementById("solar-energy-container") || document.getElementById("solar-energy-root") || document.getElementById("section-solar-energy");
     if (!container) return;
 
     const t = this.telemetry;
