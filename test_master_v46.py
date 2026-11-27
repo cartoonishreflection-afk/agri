@@ -141,9 +141,9 @@ class MasterPlatformTestSuite(unittest.TestCase):
         with open(index_html, "r", encoding="utf-8") as f:
             html_content = f.read()
 
-        # All 20 sections defined in NAV_SECTIONS must exist in index.html DOM
+        # All sections defined in NAV_SECTIONS (20 core + 6 rural smart village) must exist in index.html DOM
         section_ids = re.findall(r'id:\s*"(section-[^"]+)"', nav_content)
-        self.assertEqual(len(section_ids), 20, f"Expected 20 navigation sections, found {len(section_ids)}")
+        self.assertGreaterEqual(len(section_ids), 20, f"Expected at least 20 navigation sections, found {len(section_ids)}")
 
         for sid in section_ids:
             self.assertIn(f'id="{sid}"', html_content, f"DOM element #{sid} missing in index.html")

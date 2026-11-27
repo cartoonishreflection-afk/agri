@@ -157,6 +157,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("AgriBot init error:", err);
   }
 
+  // 11B. Initialize Smart Village & Rural Intelligence Subsystems
+  try {
+    if (typeof VillageCommand !== "undefined" && VillageCommand.init) VillageCommand.init();
+    if (typeof AnimalSafety !== "undefined" && AnimalSafety.init) AnimalSafety.init();
+    if (typeof SolarEnergy !== "undefined" && SolarEnergy.init) SolarEnergy.init();
+    if (typeof VillageSecurity !== "undefined" && VillageSecurity.init) VillageSecurity.init();
+    if (typeof HydroponicsManager !== "undefined" && HydroponicsManager.init) HydroponicsManager.init();
+    if (typeof AgriMat !== "undefined" && AgriMat.init) AgriMat.init();
+    console.log("🏘️ Smart Village Intelligence Subsystems operational.");
+  } catch (err) {
+    console.error("Smart Village modules init error:", err);
+  }
+
   // 12. Evaluate Alerts
   try {
     AlertCenter.init();

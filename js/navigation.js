@@ -24,7 +24,13 @@ const NAV_SECTIONS = [
   { id: "section-agribot", name: "AgriBot Assistant", icon: "🤖" },
   { id: "section-hardware", name: "Hardware & Settings", icon: "📟" },
   { id: "section-templates", name: "Themes & Templates", icon: "🎨" },
-  { id: "section-customization", name: "Widget Layout", icon: "🧩" }
+  { id: "section-customization", name: "Widget Layout", icon: "🧩" },
+  { id: "section-village-command", name: "Village Command Hub", icon: "🏘️" },
+  { id: "section-animal-safety", name: "Animal Safety & Barns", icon: "🐄" },
+  { id: "section-solar-energy", name: "Solar Microgrid OS", icon: "☀️" },
+  { id: "section-village-security", name: "Village Security & LDR", icon: "🛡️" },
+  { id: "section-hydroponics", name: "Hydroponics Precision", icon: "💧" },
+  { id: "section-agri-mat", name: "AGRI-MAT Bio-Materials", icon: "🧱" }
 ];
 
 const NAV_CATEGORIES = [
@@ -32,6 +38,18 @@ const NAV_CATEGORIES = [
     title: "Core Operations",
     icon: "🌾",
     sectionIds: ["section-overview", "section-dashboard", "section-autopilot", "section-farms"]
+  },
+  {
+    title: "Smart Village & Rural OS",
+    icon: "🏘️",
+    sectionIds: [
+      "section-village-command",
+      "section-animal-safety",
+      "section-solar-energy",
+      "section-village-security",
+      "section-hydroponics",
+      "section-agri-mat"
+    ]
   },
   {
     title: "Digital Twin & 3D",
@@ -232,6 +250,14 @@ const AgriNav = {
     if (target) {
       target.classList.remove("hidden");
     }
+
+    // Refresh dynamic module rendering on navigation
+    if (sectionId === "section-village-command" && window.VillageCommand && window.VillageCommand.render) window.VillageCommand.render();
+    if (sectionId === "section-animal-safety" && window.AnimalSafety && window.AnimalSafety.render) window.AnimalSafety.render();
+    if (sectionId === "section-solar-energy" && window.SolarEnergy && window.SolarEnergy.render) window.SolarEnergy.render();
+    if (sectionId === "section-village-security" && window.VillageSecurity && window.VillageSecurity.render) window.VillageSecurity.render();
+    if (sectionId === "section-hydroponics" && window.HydroponicsManager && window.HydroponicsManager.render) window.HydroponicsManager.render();
+    if (sectionId === "section-agri-mat" && window.AgriMat && window.AgriMat.render) window.AgriMat.render();
 
     // Highlight nav button in drawer/sidebar
     const activeBtn = document.getElementById(`nav-btn-${sectionId}`);

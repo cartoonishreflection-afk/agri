@@ -372,6 +372,163 @@ Ask me anything in English, हिन्दी, or Hinglish:
         }
       }
 
+      // 4B. RURAL VILLAGE INTELLIGENCE EXPANSION INTENTS
+      // ========================================================================
+
+      // Intent: Village Master Health Report
+      if (/\b(village health report|village report|village status|village command|smart village|gaon ki report|gaon status)\b/i.test(query)) {
+        let rep = `🏘️ **Smart Village Integrated Command & Health Report**\n\n`;
+        rep += `• **Agricultural Crops:** ${appState.cropProfile ? appState.cropProfile.name : 'Wheat'} (Moisture: ${appState.telemetry.moisture.toFixed(1)}%, pH: ${appState.telemetry.ph.toFixed(2)})\n`;
+        
+        if (window.AnimalSafety) {
+          const as = window.AnimalSafety;
+          rep += `• **Livestock & Shelter:** ${as.summary.totalAnimals} head across 4 shelters • Status: **${as.alarmState}** (Max Barn Temp: ${as.summary.maxTemp}°C)\n`;
+        }
+        if (window.SolarEnergy) {
+          const se = window.SolarEnergy;
+          rep += `• **Solar Microgrid (15 kWp):** Generating **${se.telemetry.generationKw} kW** • Battery: **${se.telemetry.batterySoc}%** (${se.telemetry.batteryVoltage}V) • Backup: **${se.telemetry.backupHours} hrs**\n`;
+        }
+        if (window.VillageSecurity) {
+          const vs = window.VillageSecurity;
+          rep += `• **Perimeter Security:** North Highway Gate active • Ambient: **${vs.sensors.ldrAmbientLux} Lux** (${vs.sensors.lightingRelayState}) • Transits: **${vs.sensors.beamBreakCountToday}**\n`;
+        }
+        if (window.HydroponicsManager) {
+          const hm = window.HydroponicsManager;
+          rep += `• **Hydroponics OS:** Reservoir **${hm.reservoir.currentVolumeLiters} L** (${hm.reservoir.volumePct}%) • pH **${hm.reservoir.ph.toFixed(2)}** • EC **${hm.reservoir.ecMscm.toFixed(2)} mS/cm** • Pump: **${hm.reservoir.circulationPump.status}**\n`;
+        }
+        if (window.AgriMat) {
+          const am = window.AgriMat;
+          rep += `• **AGRI-MAT Bio-Composites:** **${am.impactLedger.residueDivertedTons} Tons** stubble diverted • **${am.impactLedger.co2AvoidedTons} Tons CO₂e** saved • ASTM 38.5 MPa (Class A1 Fireproof)\n`;
+        }
+        rep += `\n*All subsystems operating autonomously with local MCU fail-safe latching.*`;
+        appendBotBubble(rep, [
+          { label: "⚡ View Solar Grid", query: "solar status" },
+          { label: "🐄 Livestock Status", query: "animal safety" },
+          { label: "💧 Hydroponics Info", query: "hydroponics status" },
+          { label: "🧱 AGRI-MAT Specs", query: "agri-mat materials" }
+        ]);
+        return;
+      }
+
+      // Intent: Animal Safety & Barn Thermal Management
+      if (/\b(animal safety|livestock|barn temp|barn temperature|fire alert|evacuation|pashu suraksha|cattle|poultry|shelter status)\b/i.test(query)) {
+        if (window.AnimalSafety) {
+          const as = window.AnimalSafety;
+          let ans = `🐄 **Animal Safety & Shelter Environmental Status:**\n\n`;
+          ans += `• Overall Safety Status: **${as.alarmState}**\n`;
+          ans += `• Monitored Shelters: **${as.shelters.length} facilities** (Cattle Barn, Poultry Brooder, Sheep/Goat Enclosure, Feed Silo)\n`;
+          as.shelters.forEach(s => {
+            ans += `  - **${s.name}:** ${s.currentTempC}°C | ${s.rhPct}% RH | Smoke: ${s.smokeLevelPpm} ppm (${s.status})\n`;
+          });
+          ans += `• Emergency Exits & Escape Corridors: **CLEAR & UNLATCHED**\n`;
+          ans += `• Local Hardware Independence: Direct dry-contact MCU relays prevent dependence on cloud connectivity.\n\n`;
+          if (as.alarmState === "CRITICAL") {
+            ans += `🚨 **WARNING: Active Fire/Thermal Emergency in progress! Evacuate livestock immediately along North Corridor.**`;
+          } else {
+            ans += `✅ All animal shelters are operating within benign physiological thermal limits.`;
+          }
+          appendBotBubble(ans, [
+            { label: "Simulate Fire Alert", query: "simulate fire" },
+            { label: "Village Report", query: "village health report" }
+          ]);
+          return;
+        }
+      }
+
+      // Intent: Solar Energy & Microgrid Management
+      if (/\b(solar energy|solar power|battery soc|battery voltage|backup hours|microgrid|bijli|solar panel|inverter|energy consumption|solar status)\b/i.test(query)) {
+        if (window.SolarEnergy) {
+          const se = window.SolarEnergy;
+          const t = se.telemetry;
+          let ans = `☀️ **Solar-Powered Village Microgrid Telemetry (15.0 kWp):**\n\n`;
+          ans += `• **Current Solar Generation:** ${t.generationKw} kW (Daily: ${t.dailyGenerationKwh} kWh)\n`;
+          ans += `• **LiFePO4 Storage Bank (48V 300Ah):** ${t.batterySoc}% SoC | ${t.batteryVoltage} V | Current: ${t.batteryCurrent} A\n`;
+          ans += `• **Active Load Consumption:** ${t.totalLoadKw} kW across 5 community microgrid sectors\n`;
+          ans += `• **Estimated Autonomy Backup:** **${t.backupHours} hours** under current load\n`;
+          ans += `• **Operating State:** ${t.gridStatus}\n\n`;
+          ans += `**Microgrid Sector Demand:**\n`;
+          se.sectors.forEach(s => {
+            ans += `• ${s.icon} ${s.name}: **${s.loadKw} kW** (${s.sharePct}%)\n`;
+          });
+          appendBotBubble(ans, [
+            { label: "Village Report", query: "village health report" },
+            { label: "💧 Hydroponics Info", query: "hydroponics status" }
+          ]);
+          return;
+        }
+      }
+
+      // Intent: Village Security & Perimeter Entrance
+      if (/\b(village security|entrance gate|ldr|street light|perimeter security|beam break|suraksha|gate transit|security status)\b/i.test(query)) {
+        if (window.VillageSecurity) {
+          const vs = window.VillageSecurity;
+          const s = vs.sensors;
+          let ans = `🛡️ **Smart Village Security & Perimeter Entrance Monitoring:**\n\n`;
+          ans += `• **Highway Entrance 1:** ${s.gateStatus} (Passage Clear)\n`;
+          ans += `• **LDR Ambient Sensor:** ${s.ldrAmbientLux} Lux (${s.dayNightMode})\n`;
+          ans += `• **Street Lighting Relay:** ${s.lightingRelayState} ${s.ldrAmbientLux < 50 ? '(Auto-illuminated: Lux < 50)' : '(Daytime standby)'}\n`;
+          ans += `• **Optical Beam-Break Transit Counter:** ${s.beamBreakCountToday} logged passages today\n`;
+          ans += `• **Security Posture:** ${s.threatLevel}\n\n`;
+          ans += `*Notice: Optical LDR sensors automate roadway illumination and vehicle transit logging; they do not replace perimeter biometric verification.*`;
+          appendBotBubble(ans, [
+            { label: "Simulate Night Mode", query: "toggle night" },
+            { label: "Village Report", query: "village health report" }
+          ]);
+          return;
+        }
+      }
+
+      // Intent: Hydroponics & Soilless Cultivation
+      if (/\b(hydroponic|soilless|nft|dwc|dutch bucket|nutrient solution|reservoir level|water ph|ec strength|dissolved oxygen|hydroponics status)\b/i.test(query)) {
+        if (window.HydroponicsManager) {
+          const hm = window.HydroponicsManager;
+          const r = hm.reservoir;
+          let ans = `💧 **Hydroponic & Soilless Cultivation Telemetry:**\n\n`;
+          ans += `• **Central Nutrient Reservoir:** ${r.currentVolumeLiters} L / ${r.capacityLiters} L (${r.volumePct}% capacity)\n`;
+          ans += `• **Solution pH:** **${r.ph.toFixed(2)}** (Optimal target: 5.5 – 6.5)\n`;
+          ans += `• **Electrical Conductivity (EC):** **${r.ecMscm.toFixed(2)} mS/cm** (${r.tdsPpm} ppm TDS)\n`;
+          ans += `• **Water Temperature:** ${r.waterTempC.toFixed(1)} °C (Optimal: 18 – 22 °C)\n`;
+          ans += `• **Dissolved Oxygen:** ${r.dissolvedOxygenMgL.toFixed(1)} mg/L (Continuous venturi aeration)\n`;
+          ans += `• **Circulation Flow:** ${r.circulationPump.flowRateLpm} L/min @ ${r.circulationPump.pressureBar} bar (${r.circulationPump.status})\n\n`;
+          ans += `**Active Cultivars in Recirculation:**\n`;
+          hm.systems.forEach(sys => {
+            ans += `• ${sys.technique}: **${sys.cropName}** (${sys.stage}, Health: ${sys.healthScore}%)\n`;
+          });
+          appendBotBubble(ans, [
+            { label: "Dose Nutrients", query: "dose nutrients" },
+            { label: "Top-Up Reservoir", query: "top up reservoir" }
+          ]);
+          return;
+        }
+      }
+
+      // Intent: AGRI-MAT Sustainable Bio-Composites
+      if (/\b(agri-mat|agrimat|moc cement|magnesium oxychloride|bio-composite|stubble burning|crop residue|metakaolin|mycelium|gypsum board|drywall|agri-mat materials)\b/i.test(query)) {
+        if (window.AgriMat) {
+          const am = window.AgriMat;
+          const leg = am.impactLedger;
+          let ans = `🧱 **AGRI-MAT: Sustainable Agricultural Bio-Composite Engineering:**\n\n`;
+          ans += `• **Chemical Matrix:** Magnesium Oxychloride Cement (MOC 5:1:8 molar stoichiometry) yielding Phase 5 needle crystals ($5Mg(OH)₂·MgCl₂·8H₂O$).\n`;
+          ans += `• **Water-Resistant Passivation:** 10% Calcined Metakaolin pozzolan eliminates water leaching and achieves exterior grade.\n`;
+          ans += `• **Residues Repurposed:** Rice husk, wheat straw, sugarcane bagasse, and coconut coir.\n`;
+          ans += `• **Regional Environmental Impact:**\n`;
+          ans += `  - ${leg.residueDivertedTons} Tons crop stubble diverted from open burning\n`;
+          ans += `  - ${leg.co2AvoidedTons} Tons CO₂e emissions prevented\n`;
+          ans += `  - ${leg.pm25AvoidedKg} kg toxic PM₂.₅ particulate avoided\n`;
+          ans += `  - Farmer Supplemental Payout: ₹${(leg.farmerSupplementalIncomeInr / 1000).toFixed(1)}k\n`;
+          ans += `• **ASTM Laboratory Certified Benchmarks:**\n`;
+          ans += `  - Compressive Strength (ASTM C109): **38.5 MPa** [Lab Measured]\n`;
+          ans += `  - Flexural Strength (ASTM C348): **14.8 MPa** [Lab Measured]\n`;
+          ans += `  - Fire Behavior (ASTM E84): **Class A1 Non-Combustible** (Zero smoke, zero flame spread)\n`;
+          ans += `  - Cost: **₹320 / m²** (57% cheaper than Mycelium and 33% cheaper than Gypsum)\n`;
+          appendBotBubble(ans, [
+            { label: "Village Report", query: "village health report" },
+            { label: "Compare vs Mycelium", query: "mycelium comparison" }
+          ]);
+          return;
+        }
+      }
+
       // 5. LIVE STATUS: Soil moisture, pH, tank, rain, AI decision
       if (/\b(soil|moisture|ph|tank|rain|status|kaisa hai|what to do now|why is the pump off|why is irrigation paused|kya karein)\b/i.test(query)) {
         const t = appState.telemetry;
@@ -677,6 +834,38 @@ async function sendAgriBotMessageToAI(userText) {
   farmContextParts.push(
     `Current Telemetry (${isSim ? 'SIMULATED DATA' : 'REAL HARDWARE DATA'}): Moisture: ${t.moisture}%, Temp: ${t.temp}°C, pH: ${t.ph}, N: ${t.n}ppm, P: ${t.p}ppm, K: ${t.k}ppm, Tank: ${t.tankLow ? 'LOW/EMPTY' : 'NORMAL'}, Rain: ${t.rain ? t.rain + '%' : '0%'}`
   );
+
+  // Enrich context with Smart Village Rural Intelligence Subsystems
+  if (window.AnimalSafety) {
+    const as = window.AnimalSafety;
+    farmContextParts.push(
+      `Animal Safety & Barn Status: Alarm: ${as.alarmState}, Total Livestock: ${as.summary.totalAnimals}, Max Barn Temp: ${as.summary.maxTemp}°C, Smoke/Flame: ${as.summary.smokeDetected ? 'ALERT' : 'CLEAR'}`
+    );
+  }
+  if (window.SolarEnergy) {
+    const se = window.SolarEnergy;
+    farmContextParts.push(
+      `Solar Microgrid (15 kWp): Generation: ${se.telemetry.generationKw} kW, Battery SoC: ${se.telemetry.batterySoc}%, Voltage: ${se.telemetry.batteryVoltage}V, Total Load: ${se.telemetry.totalLoadKw} kW, Backup: ${se.telemetry.backupHours} hrs`
+    );
+  }
+  if (window.VillageSecurity) {
+    const vs = window.VillageSecurity;
+    farmContextParts.push(
+      `Village Security: Ambient Light: ${vs.sensors.ldrAmbientLux} Lux (${vs.sensors.lightingRelayState}), Transits Today: ${vs.sensors.beamBreakCountToday}, Threat Level: ${vs.sensors.threatLevel}`
+    );
+  }
+  if (window.HydroponicsManager) {
+    const hm = window.HydroponicsManager;
+    farmContextParts.push(
+      `Hydroponics Soilless OS: Reservoir: ${hm.reservoir.currentVolumeLiters}L (${hm.reservoir.volumePct}%), pH: ${hm.reservoir.ph.toFixed(2)}, EC: ${hm.reservoir.ecMscm.toFixed(2)} mS/cm, Temp: ${hm.reservoir.waterTempC.toFixed(1)}°C, DO: ${hm.reservoir.dissolvedOxygenMgL} mg/L, Pump: ${hm.reservoir.circulationPump.status}`
+    );
+  }
+  if (window.AgriMat) {
+    const am = window.AgriMat;
+    farmContextParts.push(
+      `AGRI-MAT Bio-Composites: MOC 5:1:8 + 10% Metakaolin, Stubble Diverted: ${am.impactLedger.residueDivertedTons} Tons, CO2 Avoided: ${am.impactLedger.co2AvoidedTons} Tons, ASTM Compressive: 38.5 MPa, Flexural: 14.8 MPa, Fire: Class A1 Non-Combustible`
+    );
+  }
 
   const farmContext = farmContextParts.join('\n');
 
