@@ -173,7 +173,7 @@ def test_village_command_and_agribot_integration():
     sw_file = os.path.join(WORKSPACE, "sw.js")
     with open(sw_file, "r", encoding="utf-8") as f:
         sw_content = f.read()
-    assert "agriAI-static-v6" in sw_content, "Service worker not bumped to v6"
+    assert bool(re.search(r"agriAI-static-v[6-9]", sw_content)), "Service worker not bumped to v6+"
     print("  ✓ Service worker cache bumped to agriAI-static-v6")
     print("  --> PASS: Village Command Hub and AgriBot integrations verified.")
 

@@ -165,7 +165,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (typeof VillageSecurity !== "undefined" && VillageSecurity.init) VillageSecurity.init();
     if (typeof HydroponicsManager !== "undefined" && HydroponicsManager.init) HydroponicsManager.init();
     if (typeof AgriMat !== "undefined" && AgriMat.init) AgriMat.init();
-    console.log("🏘️ Smart Village Intelligence Subsystems operational.");
+
+    // Advanced Village Intelligence & Decision Ecosystem
+    if (typeof ExplainableAI !== "undefined" && ExplainableAI.init) ExplainableAI.init();
+    if (typeof VillageResources !== "undefined" && VillageResources.init) VillageResources.init();
+    if (typeof PredictiveMaintenance !== "undefined" && PredictiveMaintenance.init) PredictiveMaintenance.init();
+    if (typeof CircularEconomy !== "undefined" && CircularEconomy.init) CircularEconomy.init();
+    if (typeof SustainabilityScore !== "undefined" && SustainabilityScore.init) SustainabilityScore.init();
+    if (typeof AgriSoil !== "undefined" && AgriSoil.init) AgriSoil.init();
+    if (typeof VillageSimulator !== "undefined" && VillageSimulator.init) VillageSimulator.init();
+    if (typeof VillageCore !== "undefined" && VillageCore.init) VillageCore.init();
+
+    console.log("🏘️ Smart Village Intelligence Ecosystem (13 modules) fully operational.");
   } catch (err) {
     console.error("Smart Village modules init error:", err);
   }

@@ -1,8 +1,8 @@
-// AgriAI Pro — Service Worker v6 (AgriHydro Kratky Passive Hydroponics Upgrade)
+// AgriAI Pro — Service Worker v7 (Master Village Ecosystem Upgrade) (AgriHydro Kratky Passive Hydroponics Upgrade)
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
 // Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v6';
+const CACHE_NAME = 'agriAI-static-v7';
 
 const SHELL_URLS = [
   '/',
@@ -45,6 +45,14 @@ const SHELL_URLS = [
   '/js/village-security.js',
   '/js/hydroponics.js',
   '/js/agri-mat.js',
+  '/js/explainable-ai.js',
+  '/js/resource-intelligence.js',
+  '/js/predictive-maintenance.js',
+  '/js/circular-economy.js',
+  '/js/sustainability-score.js',
+  '/js/agri-soil.js',
+  '/js/village-simulator.js',
+  '/js/village-core.js',
   '/js/pwa.js',
   '/manifest.webmanifest',
   '/icons/icon-192.png',

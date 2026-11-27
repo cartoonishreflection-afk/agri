@@ -30,7 +30,8 @@ const NAV_SECTIONS = [
   { id: "section-solar-energy", name: "Solar Microgrid OS", icon: "☀️" },
   { id: "section-village-security", name: "Village Security & LDR", icon: "🛡️" },
   { id: "section-hydroponics", name: "AgriHydro (Kratky)", icon: "💧" },
-  { id: "section-agri-mat", name: "AGRI-MAT Bio-Materials", icon: "🧱" }
+  { id: "section-agri-mat", name: "AGRI-MAT Bio-Materials", icon: "🧱" },
+  { id: "section-agrisoil", name: "AgriSoil Health Advisor", icon: "🌱" }
 ];
 
 const NAV_CATEGORIES = [
@@ -44,6 +45,7 @@ const NAV_CATEGORIES = [
     icon: "🏘️",
     sectionIds: [
       "section-village-command",
+      "section-agrisoil",
       "section-animal-safety",
       "section-solar-energy",
       "section-village-security",
@@ -74,6 +76,9 @@ const NAV_CATEGORIES = [
 ];
 
 const AgriNav = {
+  switchSection(sectionId) {
+    this.navigateTo(sectionId);
+  },
   activeSection: "section-dashboard",
   sidebarCollapsed: false,
 
@@ -252,7 +257,19 @@ const AgriNav = {
     }
 
     // Refresh dynamic module rendering on navigation
-    if (sectionId === "section-village-command" && window.VillageCommand && window.VillageCommand.render) window.VillageCommand.render();
+    if (sectionId === "section-village-command") {
+      if (window.VillageCore && window.VillageCore.init) window.VillageCore.init();
+      else if (window.VillageCommand && window.VillageCommand.render) window.VillageCommand.render();
+    }
+    if (sectionId === "section-agrisoil" && window.AgriSoil && window.AgriSoil.renderDashboard) {
+      window.AgriSoil.renderDashboard('agrisoil-container');
+    }
+    if (sectionId === "section-simulator" && window.VillageSimulator && window.VillageSimulator.init) {
+      window.VillageSimulator.init();
+    }
+    if (sectionId === "section-sustainability" && window.SustainabilityScore && window.SustainabilityScore.renderDashboard) {
+      window.SustainabilityScore.renderDashboard('sustainability-dashboard-container');
+    }
     if (sectionId === "section-animal-safety" && window.AnimalSafety && window.AnimalSafety.render) window.AnimalSafety.render();
     if (sectionId === "section-solar-energy" && window.SolarEnergy && window.SolarEnergy.render) window.SolarEnergy.render();
     if (sectionId === "section-village-security" && window.VillageSecurity && window.VillageSecurity.render) window.VillageSecurity.render();
@@ -384,3 +401,5 @@ window.switchTab = function(tabName) {
 };
 
 window.AgriNav = AgriNav;
+
+window.AgriNavigation = AgriNav;
