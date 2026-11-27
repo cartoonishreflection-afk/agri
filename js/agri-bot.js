@@ -805,14 +805,14 @@ Ask me anything in English, हिन्दी, or Hinglish:
         const as = window.AnimalSafety ? window.AnimalSafety.summary : { totalAnimals: 88, maxTemp: 24.2, smokeDetected: false };
         const se = window.SolarEnergy ? window.SolarEnergy.telemetry : { generationKw: 11.4, batterySoc: 86, backupHours: 14.2 };
         const vs = window.VillageSecurity ? window.VillageSecurity.sensors : { ldrAmbientLux: 820, threatLevel: "LOW" };
-        const hm = window.HydroponicsManager ? window.HydroponicsManager.reservoir : { currentVolumeLiters: 480, ph: 6.2, ecMscm: 1.85 };
+        const hm = window.HydroponicsManager ? (window.HydroponicsManager.getSummary ? window.HydroponicsManager.getSummary() : {}) : { avgPh: 5.92, avgEc: 1.48, waterLevelPct: 40, airGapHeightCm: 19.2 };
 
         let ans = `🏘️ **Village Health & Multi-Sector Safety Intelligence Report**\n\n`;
         ans += `• **Agricultural Crops**: Active crop is **${crop.name}** with Soil Moisture at **${t.moisture}%** (pH ${t.ph}). Irrigation controls are nominal.\n`;
         ans += `• **Animal Shelters (4 Barns)**: **${as.totalAnimals}** livestock present. Max barn temp: **${as.maxTemp}°C**. Fire detectors report **${as.smokeDetected ? 'ALERT' : 'ALL CLEAR'}**.\n`;
         ans += `• **Solar Microgrid (15 kWp)**: Generating **${se.generationKw} kW** (${se.batterySoc}% LiFePO4 SoC). Autonomy: **${se.backupHours} hrs**.\n`;
         ans += `• **Village Perimeter**: Gate ambient light is **${vs.ldrAmbientLux} Lux**. Threat level: **${vs.threatLevel}**.\n`;
-        ans += `• **Hydroponic Facility**: Reservoir at **${hm.currentVolumeLiters}L** (pH ${hm.ph}, EC ${hm.ecMscm} mS/cm).\n\n`;
+        ans += `• **AgriHydro Kratky Unit**: Passive non-circulating reservoir at **${hm.waterLevelPct}%** (Air Gap: **${hm.airGapHeightCm || 19.2} cm**, pH ${hm.avgPh}, EC ${hm.avgEc} mS/cm). Zero electric power consumed.\n\n`;
         ans += `*Overall Status: 100% OPERATIONAL & VERIFIED.*`;
 
         appendBotBubble(ans, [
@@ -864,20 +864,24 @@ Ask me anything in English, हिन्दी, or Hinglish:
         return;
       }
 
-      // 17. Hydroponics Management
-      if (/\b(hydroponic|soilless|nutrient attention|reservoir level|ph attention)\b/i.test(query)) {
+      // 17. Hydroponics Management (Kratky Passive Architecture)
+      if (/\b(hydroponic|kratky|soilless|air gap|air roots|nutrient attention|reservoir level|ph attention)\b/i.test(query)) {
         const hm = window.HydroponicsManager ? window.HydroponicsManager : null;
-        let ans = `💧 **Hydroponic Farming Management OS:**\n\n`;
+        let ans = `💧 **AgriHydro — Kratky Passive Non-Circulating Hydroponics OS:**\n\n`;
         if (hm) {
-          const r = hm.reservoir;
-          ans += `• **Main Reservoir**: **${r.currentVolumeLiters} Liters** (${r.volumePct}% capacity)\n`;
-          ans += `• **Water Temperature**: **${r.waterTempC.toFixed(1)}°C**\n`;
-          ans += `• **Nutrient Solution pH**: **${r.ph.toFixed(2)}** (Optimal range: 5.8 - 6.5)\n`;
-          ans += `• **Electrical Conductivity (EC)**: **${r.ecMscm.toFixed(2)} mS/cm**\n`;
-          ans += `• **Dissolved Oxygen**: **${r.dissolvedOxygenMgL.toFixed(1)} mg/L**\n`;
-          ans += `• **Circulation Pump**: **${r.circulationPump.status}**\n`;
+          const s = hm.getSummary();
+          const t = hm.telemetry;
+          const st = hm.stages[hm.selectedStageIndex];
+          ans += `• **Active Crop**: **${s.cropName}** (${st.name})\n`;
+          ans += `• **Reservoir Level**: **${st.waterLevelPct}%** (${st.volumeLiters.toFixed(1)}L remaining / 20L bucket)\n`;
+          ans += `• **Humid O₂ Air Gap**: **${st.airGapHeightCm.toFixed(1)} cm** (Allows adventitious air roots to breathe atmospheric O₂)\n`;
+          ans += `• **Nutrient Solution pH**: **${t.ph.toFixed(2)}** (Target: 5.8 – 6.2 for optimal cation/anion bioavailability)\n`;
+          ans += `• **Electrical Conductivity (EC)**: **${t.ecMscm.toFixed(2)} mS/cm** (${t.tdsPpm} ppm TDS)\n`;
+          ans += `• **Water Temperature**: **${t.waterTempC.toFixed(1)}°C** (Nominal <23°C to prevent root pathogens)\n`;
+          ans += `• **Electric Grid Draw**: **0.00 Watts** (100% passive, no pumps or airstones)\n\n`;
+          ans += `*CRITICAL KRATKY RULE*: NEVER refill the reservoir back to the top, as submerging the upper air roots will cause oxygen deprivation and root rot!`;
         } else {
-          ans += `• Soilless nutrient loop balanced: pH 6.2, EC 1.85 mS/cm, dissolved oxygen 7.2 mg/L.\n`;
+          ans += `• Non-circulating Kratky unit: pH 5.92, EC 1.48 mS/cm, air gap 19.2 cm, 0W grid power draw.\n`;
         }
         appendBotBubble(ans);
         return;
@@ -1014,8 +1018,10 @@ async function sendAgriBotMessageToAI(userText) {
   }
   if (window.HydroponicsManager) {
     const hm = window.HydroponicsManager;
+    const summary = (hm.getSummary) ? hm.getSummary() : {};
+    const st = (hm.stages && hm.selectedStageIndex !== undefined) ? hm.stages[hm.selectedStageIndex] : { waterLevelPct: 40, airGapHeightCm: 19.2 };
     farmContextParts.push(
-      `Hydroponics Soilless OS: Reservoir: ${hm.reservoir.currentVolumeLiters}L (${hm.reservoir.volumePct}%), pH: ${hm.reservoir.ph.toFixed(2)}, EC: ${hm.reservoir.ecMscm.toFixed(2)} mS/cm, Temp: ${hm.reservoir.waterTempC.toFixed(1)}°C, DO: ${hm.reservoir.dissolvedOxygenMgL} mg/L, Pump: ${hm.reservoir.circulationPump.status}`
+      `AgriHydro Kratky Passive OS (0W Power): Crop: ${summary.cropName || 'Butterhead Lettuce'}, Level: ${st.waterLevelPct}%, Air Gap: ${st.airGapHeightCm} cm (Oxygen Zone), pH: ${hm.telemetry.ph.toFixed(2)}, EC: ${hm.telemetry.ecMscm.toFixed(2)} mS/cm, Water Temp: ${hm.telemetry.waterTempC.toFixed(1)}°C, Method: Non-circulating passive (zero pumps)`
     );
   }
   if (window.AgriMat) {

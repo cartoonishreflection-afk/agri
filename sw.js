@@ -1,8 +1,8 @@
-// AgriAI Pro — Service Worker v5 (Repaired AgriBot & Dynamic Energy Brief Modal)
+// AgriAI Pro — Service Worker v6 (AgriHydro Kratky Passive Hydroponics Upgrade)
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
 // Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v5';
+const CACHE_NAME = 'agriAI-static-v6';
 
 const SHELL_URLS = [
   '/',

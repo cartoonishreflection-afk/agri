@@ -29,7 +29,7 @@ const NAV_SECTIONS = [
   { id: "section-animal-safety", name: "Animal Safety & Barns", icon: "🐄" },
   { id: "section-solar-energy", name: "Solar Microgrid OS", icon: "☀️" },
   { id: "section-village-security", name: "Village Security & LDR", icon: "🛡️" },
-  { id: "section-hydroponics", name: "Hydroponics Precision", icon: "💧" },
+  { id: "section-hydroponics", name: "AgriHydro (Kratky)", icon: "💧" },
   { id: "section-agri-mat", name: "AGRI-MAT Bio-Materials", icon: "🧱" }
 ];
 

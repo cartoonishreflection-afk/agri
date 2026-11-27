@@ -183,17 +183,17 @@ const VillageCommand = {
           </div>
 
           <!-- Pillar 5: Hydroponics -->
-          <div onclick="AgriNav.navigateTo('section-hydroponics')" class="p-4 rounded-2xl glass-card cursor-pointer hover:border-emerald-500/50 transition-all space-y-1">
+          <div onclick="AgriNav.navigateTo('section-hydroponics')" class="p-4 rounded-2xl glass-card cursor-pointer hover:border-teal-500/50 transition-all space-y-1">
             <div class="flex items-center justify-between">
               <span class="text-xl">💧</span>
-              <span class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400">HYDRO</span>
+              <span class="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded bg-teal-950 text-teal-400">KRATKY PASSIVE</span>
             </div>
-            <strong class="text-sm font-bold text-white block truncate">${data.hydroState.activeSystems} Beds Active</strong>
+            <strong class="text-sm font-bold text-white block truncate">${data.hydroState.cropName || 'Kratky Lettuce'}</strong>
             <div class="flex items-center justify-between text-[11px] pt-1">
               <span class="text-slate-400">pH / EC:</span>
-              <span class="text-emerald-400 font-bold font-mono">${data.hydroState.avgPh} / ${data.hydroState.avgEc}</span>
+              <span class="text-teal-400 font-bold font-mono">${data.hydroState.avgPh} / ${data.hydroState.avgEc}</span>
             </div>
-            <span class="text-[10px] text-slate-500 block font-mono">Reservoir: ${data.hydroState.waterLevelPct}%</span>
+            <span class="text-[10px] text-slate-500 block font-mono">0W Draw • Res: ${data.hydroState.waterLevelPct}%</span>
           </div>
 
           <!-- Pillar 6: AGRI-MAT -->
@@ -349,7 +349,7 @@ const VillageCommand = {
         <g onclick="AgriNav.navigateTo('section-hydroponics')" class="cursor-pointer group">
           <rect x="710" y="70" width="140" height="90" rx="14" fill="#0e241b" stroke="#10b981" stroke-width="2" class="group-hover:stroke-emerald-400 transition-all"/>
           <text x="780" y="105" text-anchor="middle" font-size="22">💧</text>
-          <text x="780" y="125" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Hydroponics Shed</text>
+          <text x="780" y="125" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">AgriHydro (Kratky)</text>
           <text x="780" y="142" text-anchor="middle" fill="#06b6d4" font-size="9" font-family="monospace">pH ${data.hydroState.avgPh} • EC ${data.hydroState.avgEc}</text>
         </g>
 
@@ -375,7 +375,7 @@ const VillageCommand = {
   renderRecentEventsList() {
     const events = [
       { time: "Just now", type: "SOLAR", text: "Solar PV generation steady at 11.4 kW; battery bank charging at +32A.", badge: "bg-cyan-500/20 text-cyan-300" },
-      { time: "12m ago", type: "HYDRO", text: "Hydroponics System A (NFT Lettuce): automatic nutrient recirculation cycle completed.", badge: "bg-emerald-500/20 text-emerald-300" },
+      { time: "12m ago", type: "HYDRO", text: "AgriHydro (Kratky Lettuce): Passive air gap expanded to 19.2 cm; root O₂ absorption nominal (0W grid draw).", badge: "bg-teal-500/20 text-teal-300" },
       { time: "28m ago", type: "SECURITY", text: "Main North Entrance: Agricultural tractor transit logged by optical beam break.", badge: "bg-slate-800 text-slate-300" },
       { time: "1h 10m ago", type: "AGRI-MAT", text: "Batch MOC-518 completed 28-day cure testing: Compressive strength 38.5 MPa (ASTM C109).", badge: "bg-emerald-500/20 text-emerald-300" },
       { time: "2h 45m ago", type: "LIVESTOCK", text: "Barn Alpha (Cattle): automated cross-ventilation fans cycled; thermal comfort normal (21.8°C).", badge: "bg-emerald-500/20 text-emerald-300" }

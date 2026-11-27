@@ -98,8 +98,8 @@ def test_service_worker():
     sw_file = os.path.join(WORKSPACE, "sw.js")
     with open(sw_file, "r", encoding="utf-8") as f:
         sw = f.read()
-    assert "agriAI-static-v5" in sw, "Cache name not bumped to agriAI-static-v5"
-    print("  ✓ sw.js cache bumped to agriAI-static-v5")
+    assert re.search(r"agriAI-static-v[5-9]", sw), "Cache name not bumped to v5+"
+    print("  ✓ sw.js cache bumped to modern version")
     print("  --> PASS: Service Worker verified.")
 
 def main():
