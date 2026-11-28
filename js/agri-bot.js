@@ -556,6 +556,72 @@ Ask me anything in English, हिन्दी, or Hinglish:
       }
       // ========================================================================
 
+      // ========================================================================
+      // Intent: Raspberry Pi 4 Central Intelligence Architecture & Hardware Controllers
+      if (/\b(raspberry pi|rpi|rpi4|pi hub|hardware architecture|controllers|arduino mega|arduino uno|usb hub|mega command|hardware status)\b/i.test(query)) {
+        const hub = window.PiHub ? window.PiHub.getHubStatus() : null;
+        let ans = `🍓 **Raspberry Pi 4 Central Intelligence Architecture**\n\n`;
+        ans += `The platform operates on a hierarchical edge-computing topology where the **Raspberry Pi 4** acts as the central decision-making brain, SQLite database host, and communication server, while microcontrollers execute deterministic physical actions:\n\n`;
+        ans += `1. **Arduino Mega 2560 (Soil Maintenance):**\n`;
+        ans += `   • Port: \`/dev/ttyACM0\` • Protocol: 3-Phase Command & Confirmation (\`DISPATCHED\` -> \`ACKNOWLEDGED\` -> \`CONFIRMED\`)\n`;
+        ans += `   • Hardware: D4–D8 5-Relay Array (Water Drip, Nitrogen, Phosphorus, Potassium, Lime neutralization)\n`;
+        ans += `   • Pi analyzes sensor data, computes optimal dosage, and commands the Mega. Mega executes and returns physical confirmation.\n\n`;
+        ans += `2. **3 Arduino Uno Boards (Powered USB Hub):**\n`;
+        ans += `   • **Uno 1 (Animal Rescue):** Port \`/dev/ttyUSB0\` | IR sensors, 2 Servos, 16x2 LCD, DHT11, MQ-2 Smoke sensor\n`;
+        ans += `   • **Uno 2 (Farm Security):** Port \`/dev/ttyUSB1\` | PIR Motion detector, LDR Lux sensor, ISD1820 Voice module, 220V Bulb\n`;
+        ans += `   • **Uno 3 (Solar Microgrid OS):** Port \`/dev/ttyUSB2\` | 15.0 kWp PV array telemetry, INA219 Shunt, LiFePO4 BMS Modbus\n\n`;
+        ans += `3. **AgriHydro Native Interface (Raspberry Pi 4 Direct):**\n`;
+        ans += `   • ADS1115 I2C ADC (pH/EC probes), DS18B20 1-Wire (water temperature), digital float switch. Passive Kratky method (0W continuous power).\n\n`;
+        ans += `*All sensor readings enforce strict Data Provenance tags: LIVE SENSOR, USER ENTERED, SIMULATED, CALCULATED.*`;
+
+        appendBotBubble(ans, [
+          { label: "🍓 Open Pi Diagnostics", query: "diagnostics modal" },
+          { label: "⚡ Trigger Mega Dosing", query: "add nitrogen" },
+          { label: "🗄️ SQLite DB Stats", query: "database stats" },
+          { label: "🏘️ Village Report", query: "village health report" }
+        ]);
+        return;
+      }
+
+      // Intent: SQLite Database & Historical Analytics
+      if (/\b(database|sqlite|history data|export data|telemetry records|db stats|audit log)\b/i.test(query)) {
+        let ans = `🗄️ **Raspberry Pi 4 Persistent SQLite Database (agriai_village.db)**\n\n`;
+        ans += `• **Engine:** SQLite 3.x with WAL (Write-Ahead Logging) for atomic crash resilience on SD card/NVMe.\n`;
+        ans += `• **Tables:**\n`;
+        ans += `  - \`telemetry_history\`: Multi-subsystem time-series sensor telemetry with provenance tags\n`;
+        ans += `  - \`soil_measurements\`: Verified Soil Lab chemical assays & ICAR/KVK certifications\n`;
+        ans += `  - \`hydroponic_history\`: Kratky passive hydroponics pH, EC, water temperature records\n`;
+        ans += `  - \`solar_energy_history\`: 24-hour PV generation curves and battery SoC benchmarks\n`;
+        ans += `  - \`mega_command_audit\`: 3-phase command execution log with transaction IDs and latency\n`;
+        ans += `• **Data Integrity Policy:** Complete audit trails differentiate \`LIVE SENSOR\` readings from \`USER ENTERED\` lab assays and \`SIMULATED\` benchmarks.\n`;
+        ans += `• **Exporting:** 1-click export to CSV & JSON available in the Historical Analytics panel.\n`;
+
+        appendBotBubble(ans, [
+          { label: "📊 Open Analytics View", query: "open analytics" },
+          { label: "📥 Export Telemetry CSV", action: "export_csv" },
+          { label: "🍓 Pi Architecture", query: "raspberry pi" }
+        ]);
+        return;
+      }
+
+      // Intent: Open Pi Diagnostics Modal
+      if (/\b(diagnostics modal|open pi diagnostics|pi status|pi diagnostics)\b/i.test(query)) {
+        if (window.PiHub && window.PiHub.openDiagnosticsModal) {
+          window.PiHub.openDiagnosticsModal();
+          appendBotBubble("🍓 Opened **Raspberry Pi 4 Central Gateway Diagnostics Panel**.");
+          return;
+        }
+      }
+
+      // Intent: Open Analytics View
+      if (/\b(open analytics|show analytics|historical analytics)\b/i.test(query)) {
+        if (window.AgriNav && window.AgriNav.navigateTo) {
+          window.AgriNav.navigateTo("section-analytics");
+          appendBotBubble("📊 Navigated to **Historical Analytics & SQLite Database**.");
+          return;
+        }
+      }
+
       // Intent: Village Master Health Report
       if (/\b(village health report|village report|village status|village command|smart village|gaon ki report|gaon status)\b/i.test(query)) {
         let rep = `🏘️ **Smart Village Integrated Command & Health Report**\n\n`;

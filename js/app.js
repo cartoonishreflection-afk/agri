@@ -176,7 +176,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (typeof VillageSimulator !== "undefined" && VillageSimulator.init) VillageSimulator.init();
     if (typeof VillageCore !== "undefined" && VillageCore.init) VillageCore.init();
 
-    console.log("🏘️ Smart Village Intelligence Ecosystem (13 modules) fully operational.");
+    // 11C. Raspberry Pi 4 Central Gateway & Persistent SQLite Database
+    if (typeof PiHub !== "undefined" && PiHub.init) PiHub.init();
+    if (typeof HistoricalDB !== "undefined" && HistoricalDB.init) HistoricalDB.init();
+
+    console.log("🏘️ Smart Village Intelligence Ecosystem (13 modules + Pi 4 Hardware Hub) fully operational.");
   } catch (err) {
     console.error("Smart Village modules init error:", err);
   }

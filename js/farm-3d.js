@@ -1838,7 +1838,14 @@ const FarmStudio = {
         <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-amber-500/40">
           <div class="flex items-center justify-between text-[11px]">
             <span class="text-amber-400 font-bold uppercase tracking-wider">Solar Microgrid Telemetry</span>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300">15.0 kWp PV</span>
+            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300">
+              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
+            </span>
+          </div>
+          <!-- Controller Hardware Provenance -->
+          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
+            <span class="text-slate-400">Hardware Controller:</span>
+            <span class="text-amber-400 font-bold">Arduino Uno 3 (USB2)</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-slate-950">
@@ -1850,19 +1857,26 @@ const FarmStudio = {
               <strong class="text-emerald-400 font-mono text-sm">${(window.SolarEnergy && window.SolarEnergy.data && window.SolarEnergy.data.batterySoC) || 84}%</strong>
             </div>
           </div>
-          <button onclick="AgriNavigation.switchSection('section-solar-energy')" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow transition-all">
+          <button onclick="AgriNav.navigateTo('section-solar-energy')" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow transition-all">
             ⚡ Open Solar Microgrid OS
           </button>
         </div>
       ` : obj.type === 'kratky_polyhouse' ? `
         <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-cyan-500/40">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-cyan-400 font-bold uppercase tracking-wider">Kratky Hydroponics Telemetry</span>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300">PASSIVE METHOD</span>
+            <span class="text-cyan-400 font-bold uppercase tracking-wider">AgriHydro (Kratky Method)</span>
+            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-cyan-500/20 text-cyan-300">
+              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
+            </span>
+          </div>
+          <!-- Controller Hardware Provenance -->
+          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
+            <span class="text-slate-400">Hardware Controller:</span>
+            <span class="text-cyan-300 font-bold">Raspberry Pi 4 (ADS1115 I2C)</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Oxygen Air-Gap</span>
+              <span class="text-slate-400 text-[10px] block">Air-Gap Oxygen</span>
               <strong class="text-cyan-300 font-mono text-sm">4.5 cm</strong>
             </div>
             <div class="p-2 rounded-lg bg-slate-950">
@@ -1870,58 +1884,78 @@ const FarmStudio = {
               <strong class="text-emerald-400 font-mono text-sm">1.8 mS/cm</strong>
             </div>
           </div>
-          <p class="text-[10px] text-slate-400">Zero continuous pump energy consumed. 40L non-circulating reservoir buffer.</p>
-          <button onclick="AgriNavigation.switchSection('section-hydroponics')" class="w-full py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow transition-all">
-            🥬 Open AgriHydro (Kratky)
+          <p class="text-[10px] text-slate-400">Zero continuous pumping energy. Passive root absorption into 40L reservoir.</p>
+          <button onclick="AgriNav.navigateTo('section-hydroponics')" class="w-full py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow transition-all">
+            🥬 Open AgriHydro Dashboard
           </button>
         </div>
       ` : obj.type === 'agri_mat_shed' ? `
         <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-amber-600/40">
           <div class="flex items-center justify-between text-[11px]">
             <span class="text-amber-300 font-bold uppercase tracking-wider">AGRI-MAT Bio-Composite R&D</span>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300">MOC MATRIX</span>
+            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300">
+              CALCULATED
+            </span>
+          </div>
+          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
+            <span class="text-slate-400">Matrix Chemistry:</span>
+            <span class="text-amber-300 font-bold">MgO + MgCl₂ + Metakaolin</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Baled Stubble</span>
+              <span class="text-slate-400 text-[10px] block">Stubble Diverted</span>
               <strong class="text-amber-300 font-mono text-sm">${(window.CircularEconomy && window.CircularEconomy.getBalances().baledInventoryTons) || 8.4} T</strong>
             </div>
             <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Boards Cured</span>
+              <span class="text-slate-400 text-[10px] block">Boards Formed</span>
               <strong class="text-emerald-400 font-mono text-sm">50/wk</strong>
             </div>
           </div>
-          <p class="text-[10px] text-slate-400">Agricultural waste composite formulated with MgO + MgCl2 + Metakaolin.</p>
-          <button onclick="AgriNavigation.switchSection('section-agri-mat')" class="w-full py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow transition-all">
-            🧱 Open AGRI-MAT Platform
+          <p class="text-[10px] text-slate-400">Waste-to-resource circular economy material science initiative.</p>
+          <button onclick="AgriNav.navigateTo('section-agri-mat')" class="w-full py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow transition-all">
+            🧱 Open AGRI-MAT Lab
           </button>
         </div>
       ` : obj.type === 'animal_barn' ? `
         <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-rose-500/40">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-rose-400 font-bold uppercase tracking-wider">Animal Safety & Thermal Barn</span>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400">NORMAL</span>
+            <span class="text-rose-400 font-bold uppercase tracking-wider">Animal Rescue & Shelter</span>
+            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-400">
+              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
+            </span>
+          </div>
+          <!-- Controller Hardware Provenance -->
+          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
+            <span class="text-slate-400">Hardware Controller:</span>
+            <span class="text-rose-400 font-bold">Arduino Uno 1 (USB0)</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Barn Temp</span>
+              <span class="text-slate-400 text-[10px] block">Shelter Temp</span>
               <strong class="text-emerald-400 font-mono text-sm">24.5°C</strong>
             </div>
             <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Fire Alarm</span>
+              <span class="text-slate-400 text-[10px] block">MQ-2 Smoke Sensor</span>
               <strong class="text-emerald-400 font-mono text-sm">SECURE</strong>
             </div>
           </div>
-          <p class="text-[10px] text-emerald-400 font-semibold">Evacuation Route: Green illuminated pathway leading to North Pasture.</p>
-          <button onclick="AgriNavigation.switchSection('section-animal-safety')" class="w-full py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow transition-all">
+          <p class="text-[10px] text-emerald-400 font-semibold">Emergency Route: Automated servo doors linked to North Pasture.</p>
+          <button onclick="AgriNav.navigateTo('section-animal-safety')" class="w-full py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow transition-all">
             🐄 Open Animal Safety Hub
           </button>
         </div>
       ` : obj.type === 'security_gate' ? `
         <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-blue-500/40">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="text-blue-400 font-bold uppercase tracking-wider">Perimeter Security & LDR Gate</span>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/20 text-blue-300">ACTIVE</span>
+            <span class="text-blue-400 font-bold uppercase tracking-wider">Farm Security & LDR Gate</span>
+            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-500/20 text-blue-300">
+              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
+            </span>
+          </div>
+          <!-- Controller Hardware Provenance -->
+          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
+            <span class="text-slate-400">Hardware Controller:</span>
+            <span class="text-blue-400 font-bold">Arduino Uno 2 (USB1)</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-slate-950">
@@ -1929,11 +1963,11 @@ const FarmStudio = {
               <strong class="text-amber-300 font-mono text-sm">340 Lux</strong>
             </div>
             <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Transit Counter</span>
-              <strong class="text-blue-400 font-mono text-sm">14 passes</strong>
+              <span class="text-slate-400 text-[10px] block">PIR Intruder Log</span>
+              <strong class="text-blue-400 font-mono text-sm">SECURE (0 active)</strong>
             </div>
           </div>
-          <button onclick="AgriNavigation.switchSection('section-village-security')" class="w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow transition-all">
+          <button onclick="AgriNav.navigateTo('section-village-security')" class="w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow transition-all">
             🛡️ Open Village Security
           </button>
         </div>
@@ -1942,9 +1976,15 @@ const FarmStudio = {
       <div class="space-y-2 p-3 rounded-xl bg-slate-900/80 border border-emerald-950/60">`}
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-slate-400 font-bold uppercase tracking-wider">Agronomic Telemetry</span>
-          <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${window.appState && window.appState.connected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-purple-500/20 text-purple-300'}">
-            ${window.appState && window.appState.connected ? 'REAL SENSOR' : 'SIMULATED DATA'}
+          <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold ${window.appState && window.appState.connected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-purple-500/20 text-purple-300'}">
+            ${window.appState && window.appState.connected ? 'LIVE SENSOR' : 'SIMULATED'}
           </span>
+        </div>
+
+        <!-- Arduino Mega Hardware Controller Provenance -->
+        <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
+          <span class="text-slate-400">Execution Hardware:</span>
+          <span class="text-emerald-400 font-bold">Arduino Mega (D4-D8 Relays)</span>
         </div>
 
         <!-- Moisture vs Target Comparison -->
@@ -1977,9 +2017,14 @@ const FarmStudio = {
           </div>
         </div>
 
-        <button onclick="FarmStudio.pulseZoneIrrigation('${obj.id}')" class="w-full py-1.5 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-bold text-xs flex items-center justify-center gap-1 shadow">
-          <span>💧</span> <span>Pulse 10s Drip Zone</span>
-        </button>
+        <div class="flex items-center gap-1.5 pt-1">
+          <button onclick="FarmStudio.pulseZoneIrrigation('${obj.id}')" class="flex-1 py-1.5 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-bold text-xs flex items-center justify-center gap-1 shadow">
+            <span>💧</span> <span>Pulse Drip</span>
+          </button>
+          <button onclick="if(window.PiHub) PiHub.dispatchMegaCommand(0, 3000, '3D Twin Zone Dosing')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-bold text-xs flex items-center justify-center gap-1 shadow">
+            <span>⚡</span> <span>Mega Dosing</span>
+          </button>
+        </div>
       </div>
       ` : ''}
 

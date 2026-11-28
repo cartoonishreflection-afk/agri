@@ -14,6 +14,7 @@ import traceback
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 import requests
+from urllib.parse import parse_qs
 
 # Ensure .webmanifest files are served with the correct MIME type
 mimetypes.add_type('application/manifest+json', '.webmanifest')
@@ -25,6 +26,20 @@ if not logger.handlers:
     _h.setFormatter(logging.Formatter('%(asctime)s [%(levelname)s] %(message)s', datefmt='%Y-%m-%d %H:%M:%S'))
     logger.addHandler(_h)
     logger.setLevel(logging.INFO)
+
+SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
+if SERVER_DIR not in sys.path:
+    sys.path.insert(0, SERVER_DIR)
+
+try:
+    import pi_hub
+    hub_instance = pi_hub.hub_instance
+    import database
+    logger.info("[server] Raspberry Pi Central Hub & SQLite Database modules loaded successfully.")
+except Exception as e:
+    hub_instance = None
+    database = None
+    logger.warning("[server] Failed to load pi_hub or database: %s", e)
 
 
 def get_lan_ip():
@@ -216,16 +231,84 @@ class AgriServerHandler(BaseHTTPRequestHandler):
                 "status": "online",
                 "geminiConfigured": bool(clean_key and clean_key != 'your_gemini_api_key_here'),
                 "model": model_name,
-                "version": "4.5.0",
-                "mode": "hybrid"
+                "version": "4.6.0",
+                "mode": "pi4_central_intelligence"
             }
-            body = json.dumps(status).encode('utf-8')
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Content-Length', str(len(body)))
-            self.send_header('Cache-Control', 'no-cache')
-            self.end_headers()
-            self.wfile.write(body)
+            self.send_json(200, status)
+            return
+
+        # Raspberry Pi Central Hub Status
+        if path == '/api/pi/status':
+            if hub_instance:
+                self.send_json(200, hub_instance.get_status())
+            else:
+                self.send_json(200, {"status": "STANDALONE_WEB", "hardware_mode": "SIMULATION"})
+            return
+
+        # Unified Multi-Controller Telemetry
+        if path == '/api/pi/telemetry':
+            if hub_instance:
+                self.send_json(200, hub_instance.get_unified_telemetry())
+            else:
+                self.send_json(200, {"error": "Hub not initialized"})
+            return
+
+        # Arduino Mega Command Status Query
+        if path.startswith('/api/pi/command/'):
+            tx_id = path.replace('/api/pi/command/', '').strip()
+            if hub_instance:
+                self.send_json(200, hub_instance.get_transaction_status(tx_id))
+            else:
+                self.send_json(404, {"error": "Not found"})
+            return
+
+        # Database History Query
+        if path == '/api/db/history':
+            if database:
+                qs = parse_qs(parsed.query)
+                subsystem = qs.get('subsystem', [None])[0]
+                metric = qs.get('metric', [None])[0]
+                limit = int(qs.get('limit', [100])[0])
+                start_date = qs.get('start_date', [None])[0]
+                end_date = qs.get('end_date', [None])[0]
+                data = database.query_history(subsystem, metric, start_date, end_date, limit)
+                self.send_json(200, {"count": len(data), "history": data})
+            else:
+                self.send_json(200, {"count": 0, "history": []})
+            return
+
+        # Database Stats
+        if path == '/api/db/stats':
+            if database:
+                self.send_json(200, database.get_db_stats())
+            else:
+                self.send_json(200, {"status": "in_memory"})
+            return
+
+        # Soil Samples List
+        if path == '/api/db/soil':
+            if database:
+                samples = database.get_soil_samples()
+                self.send_json(200, {"samples": samples})
+            else:
+                self.send_json(200, {"samples": []})
+            return
+
+        # Database Export (CSV)
+        if path == '/api/db/export':
+            if database:
+                qs = parse_qs(parsed.query)
+                table = qs.get('table', ['telemetry_history'])[0]
+                csv_data = database.export_table_csv(table)
+                body = csv_data.encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/csv')
+                self.send_header('Content-Disposition', f'attachment; filename="agriai_{table}_export.csv"')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_json(500, {"error": "Database not available"})
             return
 
         # Serve static file with SPA Fallback
@@ -286,6 +369,39 @@ class AgriServerHandler(BaseHTTPRequestHandler):
 
         if not isinstance(req_data, dict):
             self.send_json(400, {"error": "Request body must be a JSON object", "code": "BAD_REQUEST"})
+            return
+
+        # Raspberry Pi to Arduino Mega Command Dispatch
+        if path == '/api/pi/command':
+            if hub_instance:
+                pump_index = req_data.get('pump_index', 0)
+                duration_ms = req_data.get('duration_ms', 3000)
+                rationale = req_data.get('rationale', 'Agronomic Soil Maintenance Actuation')
+                tx = hub_instance.dispatch_mega_command(pump_index, duration_ms, rationale)
+                self.send_json(200, {"success": True, "transaction": tx})
+            else:
+                self.send_json(503, {"error": "Pi Hub service unavailable"})
+            return
+
+        # Microcontroller Telemetry Ingestion Gateway
+        if path == '/api/pi/ingest':
+            if hub_instance:
+                cid = req_data.get('controller_id', 'unknown')
+                subsystem = req_data.get('subsystem', 'agriculture')
+                readings = req_data.get('readings', {})
+                res = hub_instance.ingest_telemetry_packet(cid, subsystem, readings)
+                self.send_json(200, res)
+            else:
+                self.send_json(503, {"error": "Pi Hub service unavailable"})
+            return
+
+        # Soil Lab Sample Persistence
+        if path == '/api/db/soil':
+            if database:
+                database.save_soil_sample(req_data)
+                self.send_json(200, {"success": True, "message": "Soil assay persisted to SQLite"})
+            else:
+                self.send_json(200, {"success": True, "message": "Saved to memory"})
             return
 
         if path == '/api/chat':

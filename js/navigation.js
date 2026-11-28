@@ -316,8 +316,14 @@ const AgriNav = {
     try {
       if (sectionId === "section-farm-studio" && window.FarmStudio) {
         setTimeout(() => window.FarmStudio.init("farm-3d-viewport"), 50);
-      } else if (sectionId === "section-analytics" && window.AgriAnalytics) {
-        setTimeout(() => window.AgriAnalytics.init(), 50);
+      } else if (sectionId === "section-analytics") {
+        if (window.AgriAnalytics) setTimeout(() => window.AgriAnalytics.init(), 50);
+        if (window.HistoricalDB) setTimeout(() => window.HistoricalDB.render(), 70);
+      } else if (sectionId === "section-hardware" && window.PiHub) {
+        setTimeout(() => window.PiHub.renderDiagnosticsPanel("pi-hub-diagnostics-container"), 50);
+      } else if (sectionId === "section-village-command") {
+        if (window.VillageCommand) window.VillageCommand.render();
+        if (window.PiHub) setTimeout(() => window.PiHub.renderDiagnosticsPanel("pi-hub-status-container"), 50);
       } else if (sectionId === "section-weather" && window.WeatherIntelligence) {
         window.WeatherIntelligence.init();
       } else if (sectionId === "section-growth" && window.GrowthTracker) {
