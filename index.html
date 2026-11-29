@@ -142,9 +142,9 @@
           <!-- Raspberry Pi 4 / Arduino Hardware Connect Dropdown/Buttons -->
           <div class="flex items-center gap-1.5">
             <!-- Web Serial Direct USB Connect Button -->
-            <button id="btn-connect-serial" onclick="connectSerial(event)" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/25 active:scale-95" title="Connect Arduino Uno / Mega via Web Serial (USB)">
+            <button id="btn-connect-serial" onclick="connectSerial(event)" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/25 active:scale-95" title="Connect Pi 4 via Web Serial (USB)">
               <span>⚡</span>
-              <span id="btn-connect-serial-text">Connect Arduino (USB)</span>
+              <span id="btn-connect-serial-text">Pi 4 (USB)</span>
             </button>
             <!-- Pi 4 Gateway Network Connect Button -->
             <button id="btn-connect-wifi" onclick="openWifiModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1" title="Connect Raspberry Pi 4 Gateway via WebSocket">
@@ -1862,7 +1862,7 @@
               </p>
               <div class="flex items-center gap-2 pt-1">
                 <button onclick="connectSerial(event)" class="flex-1 flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md active:scale-95">
-                  <span>⚡</span> <span>Connect Arduino (USB)</span>
+                  <span>⚡</span> <span>Pi 4 (USB)</span>
                 </button>
                 <button onclick="openWifiModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1">
                   <span>📶</span> <span>Pi 4</span>
@@ -2153,7 +2153,7 @@
           <input id="input-esp-ip" type="text" value="raspberrypi.local:3000" placeholder="raspberrypi.local:3000 or 192.168.1.50:3000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500 font-mono shadow-inner">
         </div>
         <p class="text-slate-400 text-xs leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-          Connect to your Raspberry Pi 4 local network gateway (e.g. <code>raspberrypi.local:3000</code>) or use <strong>Connect Arduino (USB)</strong> for direct Web Serial access.
+          Connect to your Raspberry Pi 4 local network gateway (e.g. <code>raspberrypi.local:3000</code>) or use <strong>Pi 4 (USB)</strong> for direct Web Serial access.
         </p>
       </div>
       <div class="flex justify-end gap-2.5 pt-2">

@@ -211,7 +211,7 @@ function updateSerialButtonState(status) {
       btn.innerHTML = `<span>⏳</span><span>Selecting Port...</span>`;
     } else if (status === "connected") {
       btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-400 text-black flex items-center gap-1.5 shadow-md shadow-emerald-500/30";
-      btn.innerHTML = `<span>✓</span><span>Arduino Connected (USB)</span>`;
+      btn.innerHTML = `<span>✓</span><span>Pi 4 Connected (USB)</span>`;
       if (hubStatus) {
         hubStatus.textContent = "CONNECTED (USB SERIAL)";
         hubStatus.className = "font-mono text-emerald-400 font-bold";
@@ -219,7 +219,7 @@ function updateSerialButtonState(status) {
       if (alertBanner) alertBanner.classList.add('hidden');
     } else {
       btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-1.5";
-      btn.innerHTML = `<span>⚡</span><span id="btn-connect-serial-text">Connect Arduino (USB)</span>`;
+      btn.innerHTML = `<span>⚡</span><span id="btn-connect-serial-text">Pi 4 (USB)</span>`;
       if (hubStatus) {
         hubStatus.textContent = (typeof appState !== 'undefined' && appState.simulationMode) ? "SIMULATION MODE" : "HARDWARE OFFLINE";
         hubStatus.className = (typeof appState !== 'undefined' && appState.simulationMode) ? "font-mono text-purple-400 font-bold" : "font-mono text-rose-400 font-bold";
