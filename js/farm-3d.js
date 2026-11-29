@@ -69,6 +69,88 @@ const FarmStudio = {
   // Performance Controls
   shadowsEnabled: true,
   lastFrameTime: 0,
+  textures: {},
+  _nightEmissives: [],
+
+  getProceduralTexture(kind) {
+    if (this.textures[kind]) return this.textures[kind];
+    if (typeof document === "undefined") return null;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+
+    if (kind === "grass") {
+      ctx.fillStyle = "#162d1e";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        const x = (i * 73) % 256;
+        const y = (i * 137) % 256;
+        ctx.fillStyle = i % 3 === 0 ? "#1f422b" : i % 2 === 0 ? "#112418" : "#285134";
+        ctx.fillRect(x, y, 2, 3);
+      }
+    } else if (kind === "road") {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1500; i++) {
+        const x = (i * 97) % 256;
+        const y = (i * 53) % 256;
+        ctx.fillStyle = i % 2 === 0 ? "#273549" : "#151f2e";
+        ctx.fillRect(x, y, 2, 2);
+      }
+      // Dashed center line
+      ctx.fillStyle = "#e2e8f0";
+      for (let y = 16; y < 256; y += 64) {
+        ctx.fillRect(124, y, 8, 34);
+      }
+    } else if (kind === "terracotta") {
+      ctx.fillStyle = "#9a3412";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 16) {
+        ctx.fillStyle = "#7c2d12";
+        ctx.fillRect(0, y, 256, 3);
+        for (let x = (y % 32 === 0 ? 0 : 12); x < 256; x += 24) {
+          ctx.fillStyle = "#c2410c";
+          ctx.fillRect(x + 2, y + 3, 18, 11);
+        }
+      }
+    } else if (kind === "plaster") {
+      ctx.fillStyle = "#f1e8d6";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 900; i++) {
+        const x = (i * 67) % 256;
+        const y = (i * 113) % 256;
+        ctx.fillStyle = i % 2 === 0 ? "#e7dcc4" : "#f7f1e5";
+        ctx.fillRect(x, y, 3, 2);
+      }
+    } else if (kind === "solar") {
+      ctx.fillStyle = "#0b193d";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= 256; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+      }
+      for (let y = 0; y <= 256; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+      }
+    } else if (kind === "soil") {
+      ctx.fillStyle = "#3b2314";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y += 24) {
+        ctx.fillStyle = "#2b180d";
+        ctx.fillRect(0, y, 256, 6);
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    if (kind === "grass") tex.repeat.set(16, 16);
+    this.textures[kind] = tex;
+    return tex;
+  },
   targetFps: 60,
 
   // Object Type Definitions & Metadata
@@ -114,7 +196,16 @@ const FarmStudio = {
     kratky_polyhouse: { name: "Kratky Hydroponics Polyhouse", category: "structures", icon: "🥬", width: 9, length: 6, height: 3.8, desc: "Passive Kratky hydroponic polyhouse with visible roots and nutrient buffer" },
     agri_mat_shed: { name: "AGRI-MAT Bio-Composite Facility", category: "structures", icon: "🧱", width: 9, length: 7, height: 4.2, desc: "Crop stubble processing shed with MOC matrix composite cold-press" },
     animal_barn: { name: "Livestock Shelter & Thermal Barn", category: "structures", icon: "🐄", width: 9, length: 7, height: 4.5, desc: "Thermal monitored livestock barn with fire sensors and illuminated evacuation route" },
-    security_gate: { name: "Smart Village Perimeter Gate", category: "sensors", icon: "🛡️", width: 6, length: 1.5, height: 3.6, desc: "Perimeter gate with LDR day/night lighting and vehicle/pedestrian transit counter" }
+    security_gate: { name: "Smart Village Perimeter Gate", category: "sensors", icon: "🛡️", width: 6, length: 1.5, height: 3.6, desc: "Perimeter gate with LDR day/night lighting and vehicle/pedestrian transit counter" },
+
+    // 7. VILLAGE ARCHITECTURE, ROADS & INFRASTRUCTURE
+    village_house: { name: "Smart Village Cottage", category: "village", icon: "🏡", width: 7, length: 6, height: 4.6, desc: "Eco-plaster village home with terracotta roof, veranda & rooftop solar heater" },
+    panchayat_hall: { name: "Village Panchayat & Command Hall", category: "village", icon: "🏛️", width: 12, length: 8, height: 5.5, desc: "Central village civic center housing the Raspberry Pi 4 Gateway & telemetry hub" },
+    village_road: { name: "Paved Village Road & Lamp", category: "village", icon: "🛣️", width: 6, length: 12, height: 4.2, desc: "Asphalt village avenue with concrete curbs, lane markings & solar LED streetlamp" },
+    village_water_tower: { name: "Elevated Village Water Tower", category: "irrigation", icon: "🗼", width: 5, length: 5, height: 11.5, level: 82, capacity: 50000, desc: "50,000 L elevated municipal reservoir with ultrasonic level gauge" },
+    banyan_tree: { name: "Village Banyan Shade Tree", category: "crops", icon: "🌳", width: 6, length: 6, height: 7.5, desc: "Mature multi-canopy village community shade tree with stone plinth" },
+    security_post: { name: "Village CCTV & PIR Sentry Tower", category: "sensors", icon: "📹", width: 2.5, length: 2.5, height: 6.0, desc: "Solar-powered perimeter security tower with dual PTZ cameras & PIR sensor" },
+    livestock_pasture: { name: "Fenced Livestock Pasture", category: "village", icon: "🐑", width: 10, length: 8, height: 1.8, desc: "Open-air grazing paddock with galvanized water trough, hay bales & shade" }
   },
 
   init(containerId = "farm-3d-viewport") {
@@ -224,13 +315,15 @@ const FarmStudio = {
   },
 
   createWorkplane() {
-    const size = 120;
+    const size = 140;
 
-    // 1. Base Agricultural Soil Material
+    // 1. Base Village Terrain Material with procedural grass texture
+    const grassTex = this.getProceduralTexture("grass");
     this.defaultGroundMaterial = new THREE.MeshStandardMaterial({
-      color: 0x111c15,
+      color: grassTex ? 0xffffff : 0x111c15,
+      map: grassTex || null,
       roughness: 0.95,
-      metalness: 0.05
+      metalness: 0.04
     });
 
     // 2. Heatmap Material (Used when data layer is active)
@@ -251,16 +344,20 @@ const FarmStudio = {
     this.overlayGroup = new THREE.Group();
     this.scene.add(this.overlayGroup);
 
-    // Visual Snap Grid
+    // Visual Snap Grid (subtle)
     this.gridHelper = new THREE.GridHelper(size, size / (this.gridSnap || 2), 0x10b981, 0x143324);
-    this.gridHelper.position.y = 0.02;
+    this.gridHelper.position.y = 0.015;
+    if (this.gridHelper.material) {
+      this.gridHelper.material.transparent = true;
+      this.gridHelper.material.opacity = 0.28;
+    }
     this.scene.add(this.gridHelper);
 
-    // Boundary Frame with Corner Beacons
-    const borderGeo = new THREE.BoxGeometry(size, 0.4, size);
-    const borderMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true });
+    // Boundary Frame
+    const borderGeo = new THREE.BoxGeometry(size, 0.3, size);
+    const borderMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true, transparent: true, opacity: 0.35 });
     const border = new THREE.Mesh(borderGeo, borderMat);
-    border.position.y = 0.2;
+    border.position.y = 0.15;
     this.scene.add(border);
   },
 
@@ -271,7 +368,7 @@ const FarmStudio = {
     this.cameraMode = mode;
 
     if (mode === "free" || mode === "iso") {
-      this.camera.position.set(45, 65, 75);
+      this.camera.position.set(54, 68, 84);
       if (this.controls) {
         this.controls.target.set(0, 0, 0);
         this.controls.maxPolarAngle = Math.PI / 2.05;
@@ -279,7 +376,7 @@ const FarmStudio = {
         this.controls.update();
       }
     } else if (mode === "top") {
-      this.camera.position.set(0, 105, 0.1);
+      this.camera.position.set(0, 125, 0.1);
       if (this.controls) {
         this.controls.target.set(0, 0, 0);
         this.controls.maxPolarAngle = 0.05;
@@ -287,9 +384,9 @@ const FarmStudio = {
         this.controls.update();
       }
     } else if (mode === "field") {
-      this.camera.position.set(0, 1.8, 38);
+      this.camera.position.set(0, 2.2, 46);
       if (this.controls) {
-        this.controls.target.set(0, 1.8, -10);
+        this.controls.target.set(0, 2.2, -10);
         this.controls.maxPolarAngle = Math.PI / 2.02;
         this.controls.minPolarAngle = 0.2;
         this.controls.update();
@@ -298,7 +395,7 @@ const FarmStudio = {
       this.tourTime = 0;
       this.tourIndex = 0;
       if (window.showToast) {
-        window.showToast("🎥 Cinematic Automated Farm Tour started. Drag or click to exit.");
+        window.showToast("🎥 Cinematic Automated Village Tour started. Drag or click to exit.");
       }
     }
 
@@ -308,13 +405,16 @@ const FarmStudio = {
   setCameraPreset(preset) {
     if (!this.camera || !this.controls) return;
     const presets = {
-      overview: { pos: [0, 68, 72], target: [0, 0, 0] },
-      crops:    { pos: [-8, 16, 18], target: [-8, 0, -4] },
-      solar:    { pos: [24, 15, -8], target: [24, 1, -22] },
-      kratky:   { pos: [18, 12, 10], target: [18, 2, -6] },
-      agrimat:  { pos: [22, 14, 28], target: [22, 2, 12] },
-      barn:     { pos: [-20, 15, 30], target: [-20, 2, 14] },
-      gate:     { pos: [0, 10, 44], target: [0, 2, 26] }
+      overview: { pos: [0, 74, 86], target: [0, 0, 0] },
+      village:  { pos: [-56, 36, 48], target: [-22, 2, 12] },
+      homes:    { pos: [-52, 22, 34], target: [-30, 2, 10] },
+      crops:    { pos: [-8, 18, 12], target: [-8, 0, -14] },
+      water:    { pos: [-38, 22, -6], target: [-34, 4, -26] },
+      solar:    { pos: [30, 16, -8], target: [28, 1, -26] },
+      kratky:   { pos: [24, 14, 10], target: [24, 2, -6] },
+      agrimat:  { pos: [28, 15, 28], target: [26, 2, 14] },
+      barn:     { pos: [-22, 16, 44], target: [-22, 2, 26] },
+      gate:     { pos: [0, 12, 54], target: [0, 2, 36] }
     };
 
     if (presets[preset]) {
@@ -334,19 +434,25 @@ const FarmStudio = {
     if (this.scene) {
       if (this.isNightMode) {
         this.scene.background = new THREE.Color(0x020617);
-        this.scene.fog = new THREE.FogExp2(0x020617, 0.005);
+        this.scene.fog = new THREE.FogExp2(0x020617, 0.0045);
         if (this.sunLight) {
           this.sunLight.color.setHex(0x38bdf8);
           this.sunLight.intensity = 0.25;
         }
-        if (window.showToast) window.showToast("🌙 3D Night Mode: LDR Streetlights & Barn Beacons Activated");
+        this._nightEmissives.forEach(mat => {
+          if (mat && mat.emissive) mat.emissiveIntensity = 1.4;
+        });
+        if (window.showToast) window.showToast("🌙 3D Night Mode: Village Streetlights & Home Windows Illuminated");
       } else {
         this.scene.background = new THREE.Color(0x06140e);
-        this.scene.fog = new THREE.FogExp2(0x06140e, 0.0035);
+        this.scene.fog = new THREE.FogExp2(0x06140e, 0.003);
         if (this.sunLight) {
           this.sunLight.color.setHex(0xfff8e7);
           this.sunLight.intensity = 1.15;
         }
+        this._nightEmissives.forEach(mat => {
+          if (mat && mat.emissive) mat.emissiveIntensity = 0.25;
+        });
         if (window.showToast) window.showToast("☀️ 3D Day Mode: Solar Irradiance Active");
       }
     }
@@ -1100,7 +1206,12 @@ const FarmStudio = {
     } else if (type === "solar_array") {
       // 15 kWp PV Array: 6 tilted panels on steel frame + micro-inverter
       const rackMat = getMat(0x64748b, { metalness: 0.8, roughness: 0.3 });
-      const panelMat = getMat(0x0f172a, { roughness: 0.2, metalness: 0.85 });
+      const solarTex = this.getProceduralTexture("solar");
+      const panelMat = getMat(solarTex ? 0xffffff : 0x0f172a, {
+        map: solarTex || null,
+        roughness: 0.2,
+        metalness: 0.75
+      });
       const busbarMat = getMat(0x94a3b8, { roughness: 0.1, metalness: 0.95 });
 
       // Support legs
@@ -1343,6 +1454,383 @@ const FarmStudio = {
       const counterBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.3), boxMat);
       counterBox.position.set(2.4, 1.8, 0.5);
       group.add(counterBox);
+
+    } else if (type === "village_house") {
+      // Detailed Smart Village Cottage (Plinth, Plaster Walls, Pitched Terracotta Roof, Veranda, Solar Heater)
+      const plinthMat = getMat(0x475569, { roughness: 0.85 });
+      const plasterTex = this.getProceduralTexture("plaster");
+      const wallMat = getMat(plasterTex ? 0xffffff : 0xf1e8d6, { map: plasterTex || null, roughness: 0.85 });
+      const roofTex = this.getProceduralTexture("terracotta");
+      const roofMat = getMat(roofTex ? 0xffffff : 0x9a3412, { map: roofTex || null, roughness: 0.7 });
+      const timberMat = getMat(0x5c3a21, { roughness: 0.8 });
+      const winMat = new THREE.MeshStandardMaterial({
+        color: 0xfef3c7,
+        emissive: 0xf59e0b,
+        emissiveIntensity: this.isNightMode ? 1.4 : 0.25,
+        roughness: 0.2
+      });
+      if (!isGhost) this._nightEmissives.push(winMat);
+
+      // Stone plinth foundation
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 5.8), plinthMat);
+      plinth.position.y = 0.175;
+      plinth.receiveShadow = true;
+      group.add(plinth);
+
+      // Main Cottage Body
+      const body = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.5, 4.4), wallMat);
+      body.position.set(0, 1.6, -0.3);
+      body.castShadow = !isGhost && this.shadowsEnabled;
+      body.receiveShadow = true;
+      group.add(body);
+
+      // Pitched Terracotta Roof (2 sloped planes + gable prism)
+      const roofSlope1 = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 3.1), roofMat);
+      roofSlope1.position.set(0, 3.35, -1.35);
+      roofSlope1.rotation.x = Math.PI / 5.5;
+      roofSlope1.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(roofSlope1);
+
+      const roofSlope2 = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 3.4), roofMat);
+      roofSlope2.position.set(0, 3.3, 1.05);
+      roofSlope2.rotation.x = -Math.PI / 5.5;
+      roofSlope2.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(roofSlope2);
+
+      // Ridge Cap Beam
+      const ridge = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 6.5, 8), roofMat);
+      ridge.rotation.z = Math.PI / 2;
+      ridge.position.set(0, 4.05, -0.2);
+      group.add(ridge);
+
+      // Front Veranda Pillars
+      [-2.3, -0.8, 0.8, 2.3].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 2.3, 8), timberMat);
+        post.position.set(px, 1.45, 2.35);
+        post.castShadow = !isGhost && this.shadowsEnabled;
+        group.add(post);
+      });
+
+      // Timber Door
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.9, 0.1), timberMat);
+      door.position.set(0, 1.3, 1.92);
+      group.add(door);
+
+      // Framed Windows (front + sides)
+      [[-1.6, 1.65, 1.92, 0], [1.6, 1.65, 1.92, 0], [-2.82, 1.65, -0.3, Math.PI/2], [2.82, 1.65, -0.3, Math.PI/2]].forEach(([wx, wy, wz, ry]) => {
+        const wFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.1), timberMat);
+        wFrame.position.set(wx, wy, wz);
+        wFrame.rotation.y = ry;
+        group.add(wFrame);
+        const wGlass = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.12), winMat);
+        wGlass.position.set(wx, wy, wz);
+        wGlass.rotation.y = ry;
+        group.add(wGlass);
+      });
+
+      // Rooftop Solar Water Heater Tank + Collector
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.3, 12), getMat(0xe2e8f0, { metalness: 0.7 }));
+      tank.rotation.z = Math.PI / 2;
+      tank.position.set(1.4, 3.85, 0.4);
+      group.add(tank);
+
+      const solarTex = this.getProceduralTexture("solar");
+      const heaterPanel = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 1.0), getMat(0xffffff, { map: solarTex || null, metalness: 0.6 }));
+      heaterPanel.position.set(1.4, 3.45, 1.1);
+      heaterPanel.rotation.x = -Math.PI / 4;
+      group.add(heaterPanel);
+
+    } else if (type === "panchayat_hall") {
+      // Village Panchayat & Central Smart Hub Facility
+      const plinthMat = getMat(0x334155, { roughness: 0.8 });
+      const plasterTex = this.getProceduralTexture("plaster");
+      const wallMat = getMat(plasterTex ? 0xf8fafc : 0xe2e8f0, { map: plasterTex || null, roughness: 0.75 });
+      const accentMat = getMat(0x047857, { roughness: 0.6 });
+      const roofTex = this.getProceduralTexture("terracotta");
+      const roofMat = getMat(roofTex ? 0xffffff : 0x7c2d12, { map: roofTex || null, roughness: 0.7 });
+      const winMat = new THREE.MeshStandardMaterial({
+        color: 0xe0f2fe,
+        emissive: 0x38bdf8,
+        emissiveIntensity: this.isNightMode ? 1.3 : 0.25,
+        roughness: 0.15
+      });
+      if (!isGhost) this._nightEmissives.push(winMat);
+
+      // Stepped Plinth
+      const step1 = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.3, 7.6), plinthMat);
+      step1.position.y = 0.15;
+      group.add(step1);
+
+      // Main Hall Building
+      const hall = new THREE.Mesh(new THREE.BoxGeometry(10.6, 3.2, 6.4), wallMat);
+      hall.position.y = 1.9;
+      hall.castShadow = !isGhost && this.shadowsEnabled;
+      hall.receiveShadow = true;
+      group.add(hall);
+
+      // Emerald Institutional Trim Band
+      const band = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.35, 6.5), accentMat);
+      band.position.y = 3.35;
+      group.add(band);
+
+      // Entrance Portico & Columns
+      const porticoRoof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.25, 2.2), accentMat);
+      porticoRoof.position.set(0, 2.9, 3.6);
+      group.add(porticoRoof);
+      [-1.5, 1.5].forEach(px => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 2.6, 12), wallMat);
+        col.position.set(px, 1.5, 4.3);
+        group.add(col);
+      });
+
+      // Pitched Roof
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.18, 4.2), roofMat);
+      r1.position.set(0, 4.25, -1.7);
+      r1.rotation.x = Math.PI / 6;
+      r1.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(r1);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.18, 4.2), roofMat);
+      r2.position.set(0, 4.25, 1.7);
+      r2.rotation.x = -Math.PI / 6;
+      r2.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(r2);
+
+      // Front & Side Windows
+      [-3.4, -1.8, 1.8, 3.4].forEach(wx => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.12), winMat);
+        w.position.set(wx, 2.0, 3.22);
+        group.add(w);
+      });
+
+      // Rooftop Gateway Comms Mast + Beacon
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 8), getMat(0x94a3b8, { metalness: 0.8 }));
+      mast.position.set(0, 5.4, 0);
+      group.add(mast);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      beacon.position.set(0, 6.55, 0);
+      group.add(beacon);
+
+    } else if (type === "village_road") {
+      // Paved Village Road Segment with Concrete Curbs & Solar Streetlamp
+      const roadTex = this.getProceduralTexture("road");
+      const roadMat = getMat(roadTex ? 0xffffff : 0x1e293b, { map: roadTex || null, roughness: 0.9 });
+      const curbMat = getMat(0x94a3b8, { roughness: 0.8 });
+
+      const asphalt = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 12), roadMat);
+      asphalt.position.y = 0.04;
+      asphalt.receiveShadow = true;
+      group.add(asphalt);
+
+      // Left & Right Concrete Curbs
+      [-2.9, 2.9].forEach(cx => {
+        const curb = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.18, 12), curbMat);
+        curb.position.set(cx, 0.09, 0);
+        curb.receiveShadow = true;
+        group.add(curb);
+      });
+
+      // Integrated Solar LED Streetlamp Post
+      const poleMat = getMat(0x334155, { metalness: 0.7, roughness: 0.4 });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.8, 8), poleMat);
+      pole.position.set(2.9, 1.9, 0);
+      pole.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(pole);
+
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), poleMat);
+      arm.position.set(2.5, 3.75, 0);
+      group.add(arm);
+
+      const lampMat = new THREE.MeshStandardMaterial({
+        color: 0xfef9c3,
+        emissive: 0xfacc15,
+        emissiveIntensity: this.isNightMode ? 1.5 : 0.2
+      });
+      if (!isGhost) this._nightEmissives.push(lampMat);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.25), lampMat);
+      lamp.position.set(2.1, 3.7, 0);
+      group.add(lamp);
+
+      // Mini solar panel on top of lamp post
+      const pv = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.4), getMat(0x1e3a8a, { metalness: 0.7 }));
+      pv.position.set(2.9, 3.9, 0);
+      pv.rotation.x = Math.PI / 6;
+      group.add(pv);
+
+    } else if (type === "village_water_tower") {
+      // 50,000 L Elevated Municipal Water Tower
+      const steelMat = getMat(0x475569, { metalness: 0.75, roughness: 0.35 });
+      const tankMat = getMat(0x0284c7, { roughness: 0.35, metalness: 0.25 });
+      const concreteMat = getMat(0x64748b, { roughness: 0.9 });
+
+      // Foundation Pad
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.3, 4.8), concreteMat);
+      pad.position.y = 0.15;
+      pad.receiveShadow = true;
+      group.add(pad);
+
+      // 4 Braced Support Columns
+      [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 6.5, 10), steelMat);
+        leg.position.set(lx, 3.4, lz);
+        leg.castShadow = !isGhost && this.shadowsEnabled;
+        group.add(leg);
+      });
+
+      // Horizontal Cross-Bracing Rings
+      [2.2, 4.4, 6.5].forEach(ry => {
+        const ring = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 3.2), steelMat);
+        ring.position.y = ry;
+        group.add(ring);
+      });
+
+      // Elevated Cylindrical Tank
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 3.6, 24), tankMat);
+      drum.position.y = 8.4;
+      drum.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(drum);
+
+      // Conical Dome Roof
+      const dome = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.1, 24), getMat(0x0369a1, { metalness: 0.4 }));
+      dome.position.y = 10.75;
+      group.add(dome);
+
+      // External Ultrasonic Sight-Glass Level Pipe
+      const gaugeBg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), getMat(0x0f172a));
+      gaugeBg.position.set(2.2, 8.4, 0);
+      group.add(gaugeBg);
+      const gaugeFill = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.5, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      gaugeFill.position.set(2.22, 8.05, 0);
+      group.add(gaugeFill);
+
+      // Top Beacon
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      beacon.position.y = 11.45;
+      group.add(beacon);
+
+    } else if (type === "banyan_tree") {
+      // Large Mature Village Banyan Shade Tree with Stone Plinth Bench
+      const stoneMat = getMat(0x64748b, { roughness: 0.9 });
+      const barkMat = getMat(0x451a03, { roughness: 0.95 });
+      const leafMat1 = getMat(0x15803d, { roughness: 0.8 });
+      const leafMat2 = getMat(0x166534, { roughness: 0.85 });
+
+      // Circular Stone Community Seating Plinth
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.9, 0.45, 16), stoneMat);
+      plinth.position.y = 0.225;
+      plinth.receiveShadow = true;
+      group.add(plinth);
+
+      // Main Trunk + Aerial Root Pillars
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.7, 3.6, 10), barkMat);
+      trunk.position.y = 2.0;
+      trunk.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(trunk);
+
+      [[-0.9, 0.5], [0.9, -0.4], [0.2, 0.9]].forEach(([rx, rz]) => {
+        const prop = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 6), barkMat);
+        prop.position.set(rx, 1.8, rz);
+        group.add(prop);
+      });
+
+      // Layered Organic Canopy
+      [[0, 4.6, 0, 2.5, leafMat1], [-1.5, 4.1, 0.8, 1.8, leafMat2], [1.6, 4.2, -0.6, 1.9, leafMat1], [0.3, 5.4, -0.3, 2.0, leafMat2]].forEach(([cx, cy, cz, r, m]) => {
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), m);
+        crown.position.set(cx, cy, cz);
+        crown.castShadow = !isGhost && this.shadowsEnabled;
+        group.add(crown);
+      });
+
+    } else if (type === "security_post") {
+      // Solar-Powered Village CCTV & PIR Sentry Tower
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.25, 2.0), getMat(0x475569));
+      pad.position.y = 0.125;
+      group.add(pad);
+
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 5.2, 10), getMat(0x334155, { metalness: 0.8 }));
+      mast.position.y = 2.7;
+      mast.castShadow = !isGhost && this.shadowsEnabled;
+      group.add(mast);
+
+      // Weatherproof Arduino/Pi Enclosure
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 0.45), getMat(0x0f172a));
+      box.position.set(0, 2.0, 0.25);
+      group.add(box);
+
+      // Dual PTZ Camera Domes
+      [-0.45, 0.45].forEach(cx => {
+        const cam = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), getMat(0xf8fafc, { metalness: 0.3 }));
+        cam.position.set(cx, 4.8, 0.15);
+        group.add(cam);
+      });
+
+      // Top Solar Panel & Floodlight
+      const solarTex = this.getProceduralTexture("solar");
+      const pv = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.9), getMat(0xffffff, { map: solarTex || null }));
+      pv.position.set(0, 5.5, 0);
+      pv.rotation.x = Math.PI / 6;
+      group.add(pv);
+
+      const statusLed = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }));
+      statusLed.position.set(0, 5.1, 0.25);
+      group.add(statusLed);
+
+    } else if (type === "livestock_pasture") {
+      // Fenced Livestock Pasture with Water Trough, Hay Bales & Stylized Cattle
+      const fenceMat = getMat(0x78350f, { roughness: 0.9 });
+      const hayMat = getMat(0xd97706, { roughness: 0.95 });
+      const troughMat = getMat(0x64748b, { metalness: 0.7 });
+
+      // Corner & Perimeter Fence Posts + Rails
+      const hw = 4.6, hl = 3.6;
+      [[-hw, -hl], [hw, -hl], [-hw, hl], [hw, hl], [0, -hl], [-hw, 0], [hw, 0]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.3, 6), fenceMat);
+        post.position.set(px, 0.65, pz);
+        group.add(post);
+      });
+      // Perimeter Rails
+      [0.45, 0.95].forEach(ry => {
+        const north = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.08, 0.08), fenceMat);
+        north.position.set(0, ry, -hl);
+        group.add(north);
+        const west = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, hl * 2), fenceMat);
+        west.position.set(-hw, ry, 0);
+        group.add(west);
+        const east = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, hl * 2), fenceMat);
+        east.position.set(hw, ry, 0);
+        group.add(east);
+      });
+
+      // Galvanized Water Trough
+      const trough = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.55, 0.9), troughMat);
+      trough.position.set(-2.2, 0.275, -1.8);
+      group.add(trough);
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.75), getMat(0x0ea5e9, { roughness: 0.1 }));
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(-2.2, 0.56, -1.8);
+      group.add(water);
+
+      // Golden Hay Bales
+      [[2.5, 0.45, -1.8], [3.3, 0.45, -1.8], [2.9, 1.15, -1.8]].forEach(([hx, hy, hz]) => {
+        const bale = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.9, 12), hayMat);
+        bale.rotation.z = Math.PI / 2;
+        bale.position.set(hx, hy, hz);
+        bale.castShadow = !isGhost && this.shadowsEnabled;
+        group.add(bale);
+      });
+
+      // Stylized Cattle Figures
+      [[-1.0, 0.8, 0.2], [1.4, -0.5, -0.6]].forEach(([cx, cz, ry]) => {
+        const cow = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 1.3), getMat(0xf8fafc));
+        body.position.y = 0.75;
+        cow.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.45), getMat(0x451a03));
+        head.position.set(0, 0.9, 0.78);
+        cow.add(head);
+        cow.position.set(cx, 0, cz);
+        cow.rotation.y = ry;
+        group.add(cow);
+      });
     }
 
     return group;
@@ -1371,7 +1859,8 @@ const FarmStudio = {
       z: z,
       rotationY: options.rotationY || 0,
       cropId: options.cropId || def.cropId,
-      moisture: options.moisture !== undefined ? options.moisture : (def.moisture || 55)
+      moisture: options.moisture !== undefined ? options.moisture : (def.moisture || 55),
+      level: options.level !== undefined ? options.level : def.level
     };
 
     mesh.userData.farmObject = farmObj;
@@ -1687,10 +2176,12 @@ const FarmStudio = {
           </div>
 
           <!-- Village Camera Preset Pill Buttons -->
-          <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <div class="flex flex-wrap items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
             <span class="text-[10px] text-slate-400 font-bold px-1 uppercase">Village:</span>
             <button onclick="FarmStudio.setCameraPreset('overview')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Full</button>
+            <button onclick="FarmStudio.setCameraPreset('homes')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-teal-300">Homes</button>
             <button onclick="FarmStudio.setCameraPreset('crops')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300">Crops</button>
+            <button onclick="FarmStudio.setCameraPreset('water')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300">Water</button>
             <button onclick="FarmStudio.setCameraPreset('solar')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-300">Solar</button>
             <button onclick="FarmStudio.setCameraPreset('kratky')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300">Kratky</button>
             <button onclick="FarmStudio.setCameraPreset('agrimat')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-amber-400">BioMat</button>
@@ -1701,6 +2192,11 @@ const FarmStudio = {
           <!-- Day/Night 3D Toggle -->
           <button onclick="FarmStudio.toggleDayNight()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white flex items-center gap-1 font-bold">
             <span>${this.isNightMode ? '🌙 Night' : '☀️ Day'}</span>
+          </button>
+
+          <!-- Reset to Smart Village Default -->
+          <button onclick="FarmStudio.resetToVillageTwin()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-900/60 text-emerald-300 text-[11px] font-bold" title="Reset 3D view to default Smart Village Digital Twin layout">
+            🏘️ Village Twin
           </button>
 
           <!-- Right: 5 Camera Modes, Shadow Toggle & Fullscreen -->
@@ -1746,11 +2242,13 @@ const FarmStudio = {
     if (!dock) return;
 
     const categories = [
+      { id: "village", name: "Village & Roads", icon: "🏘️" },
       { id: "terrain", name: "Terrain & Beds", icon: "🟫" },
-      { id: "crops", name: "Crops & Flora", icon: "🌾" },
-      { id: "irrigation", name: "Irrigation", icon: "💧" },
-      { id: "structures", name: "Structures", icon: "🏛️" },
-      { id: "sensors", name: "IoT Sensors", icon: "📡" }
+      { id: "crops", name: "Crops & Trees", icon: "🌾" },
+      { id: "irrigation", name: "Water & Irrigation", icon: "💧" },
+      { id: "energy", name: "Solar Microgrid", icon: "☀️" },
+      { id: "structures", name: "Facilities & Barns", icon: "🏛️" },
+      { id: "sensors", name: "IoT & Security", icon: "📡" }
     ];
 
     const curCat = this.activeCategory || "terrain";
@@ -1797,6 +2295,249 @@ const FarmStudio = {
     this.renderPaletteDock();
   },
 
+  getVillageZoneLabel(x, z) {
+    if (x < -16 && z >= -5 && z <= 35) return "Residential & Civic Quarter";
+    if (x < -15 && z < -5) return "Waterworks & Hydraulic Zone";
+    if (x >= 12 && z < -8) return "Solar Microgrid & Energy Park";
+    if (x >= 12 && z >= -8 && z <= 24) return "AgriHydro & Bio-Composite Hub";
+    if (z > 20 && x <= 10) return "Livestock & Perimeter Security";
+    if (x >= -18 && x <= 14 && z >= -26 && z <= 14) return "Central Agricultural Fields";
+    return "Smart Village Commons";
+  },
+
+  getAssetInspectorData(obj) {
+    const def = this.catalog[obj.type] || {};
+    const isSim = !(window.appState && !window.appState.simulationMode);
+    const isConnected = !!(window.appState && window.appState.connected);
+    const piHub = window.PiHub || null;
+    const piControllers = (piHub && piHub.status && piHub.status.controllers) ? piHub.status.controllers : {};
+    const telemetry = (window.appState && window.appState.telemetry) || {
+      moisture: 58, temp: 26.5, ph: 6.8, n: 140, p: 45, k: 180, tankLow: false, flowMl: 0, rain: 0
+    };
+    const lastTs = (piHub && piHub.lastUpdated) || (window.appState && window.appState.lastUpdated) || null;
+    const timestampStr = lastTs
+      ? new Date(lastTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      : (isSim ? "Simulated Clock (Live Sync Idle)" : "Awaiting Hardware Heartbeat");
+
+    const histDb = window.HistoricalDB || null;
+    const dbStats = (histDb && histDb.stats) ? histDb.stats : null;
+    const zone = this.getVillageZoneLabel(obj.x, obj.z);
+
+    // Helper for controller connection status
+    const ctrlInfo = (key, fallbackName) => {
+      const c = piControllers[key];
+      if (c && c.connected && !c.is_simulated) return { device: `${fallbackName} (${c.port || 'USB'})`, status: "LIVE / ONLINE", badge: "bg-emerald-500/20 text-emerald-300", provenance: "LIVE SENSOR" };
+      if (c && c.is_simulated) return { device: `${fallbackName} (Sim Mode)`, status: "SIMULATED", badge: "bg-purple-500/20 text-purple-300", provenance: "SIMULATED" };
+      if (isConnected) return { device: fallbackName, status: "OPERATIONAL", badge: "bg-emerald-500/20 text-emerald-300", provenance: "LIVE SENSOR" };
+      return { device: `${fallbackName} (${isSim ? 'Simulated' : 'Offline'})`, status: isSim ? "SIMULATED" : "STANDBY", badge: isSim ? "bg-purple-500/20 text-purple-300" : "bg-amber-500/20 text-amber-300", provenance: isSim ? "SIMULATED" : "UNAVAILABLE" };
+    };
+
+    // Asset-specific configurations
+    if (obj.type === "water_tank" || obj.type === "village_water_tower") {
+      const cap = def.capacity || (obj.type === "village_water_tower" ? 50000 : 5000);
+      const level = obj.level !== undefined ? obj.level : (telemetry.tankLow ? 18 : (def.level || 82));
+      const liters = Math.round((cap * level) / 100);
+      const ci = ctrlInfo("arduino_mega_soil", "Arduino Mega 2560 (Tank Float / Relay)");
+      return {
+        zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
+        timestamp: timestampStr,
+        history: dbStats ? `${dbStats.mega_command_audit || 0} pump/valve events logged in SQLite` : "Reservoir capacity & float interlock monitored",
+        accent: "border-sky-500/40", titleColor: "text-sky-400", sectionTitle: "Water Reservoir Telemetry",
+        readings: [
+          { label: "Water Level", val: `${level}% (${liters.toLocaleString()} L)` },
+          { label: "Total Capacity", val: `${cap.toLocaleString()} L` },
+          { label: "Float Interlock", val: telemetry.tankLow ? "LOW LOCKOUT" : "SAFE / OK" },
+          { label: "Supply Flow", val: `${telemetry.flowMl || 0} mL/s` }
+        ],
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-irrigation')" class="w-full py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow">💧 Open Irrigation & Water Control</button>`
+      };
+    }
+
+    if (obj.type === "pump_station" || obj.type === "drip_pipe" || obj.type === "solenoid_valve" || obj.type === "sprinkler" || obj.type === "water_canal") {
+      const ci = ctrlInfo("arduino_mega_soil", "Arduino Mega 2560 (D4-D8 Relays)");
+      const isActive = !telemetry.tankLow && telemetry.rain === 0 && telemetry.moisture < 55;
+      return {
+        zone, status: isActive ? "ACTIVE IRRIGATION" : ci.status, statusBadge: isActive ? "bg-cyan-500/20 text-cyan-300" : ci.badge,
+        device: obj.type === "water_canal" ? "None (Passive Gravity Channel)" : ci.device,
+        provenance: obj.type === "water_canal" ? "CALCULATED" : ci.provenance,
+        timestamp: obj.type === "water_canal" ? "N/A (Passive Structure)" : timestampStr,
+        history: dbStats ? `${dbStats.mega_command_audit || 0} 3-phase Mega relay cycles recorded` : "No relay audit cycles synced yet",
+        accent: "border-cyan-500/40", titleColor: "text-cyan-400", sectionTitle: "Hydraulic Infrastructure",
+        readings: [
+          { label: "Line State", val: isActive ? "FLOWING" : "STANDBY" },
+          { label: "Rain Lockout", val: telemetry.rain ? "LOCKED (RAIN)" : "CLEAR (DRY)" },
+          { label: "Flow Rate", val: `${telemetry.flowMl || 0} mL/s` },
+          { label: "Tank Safety", val: telemetry.tankLow ? "LOW" : "NOMINAL" }
+        ],
+        actionBtn: `<button onclick="FarmStudio.simulateIrrigationFlow()" class="w-full py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow">🚿 Pulse Irrigation Network</button>`
+      };
+    }
+
+    if (obj.type === "solar_array" || obj.type === "battery_storage") {
+      const se = (window.SolarEnergy && window.SolarEnergy.data) ? window.SolarEnergy.data : null;
+      const ci = ctrlInfo("arduino_uno_solar", "Arduino Uno (Solar / Battery Node)");
+      return {
+        zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
+        timestamp: timestampStr,
+        history: dbStats ? `${dbStats.solar_energy_history || 0} solar energy snapshots in SQLite` : "Daily yield tracked via Solar Microgrid OS",
+        accent: "border-amber-500/40", titleColor: "text-amber-400", sectionTitle: "Solar Microgrid Telemetry",
+        readings: [
+          { label: "PV Generation", val: se ? `${se.pvGenerationKW} kW` : "Unavailable" },
+          { label: "Battery SoC", val: se ? `${se.batterySoC}%` : "Unavailable" },
+          { label: "Grid Voltage", val: se && se.busVoltage ? `${se.busVoltage} V` : "24.2 V DC" },
+          { label: "Inverter Mode", val: "MPPT Microgrid" }
+        ],
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-solar-energy')" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow">⚡ Open Solar Microgrid OS</button>`
+      };
+    }
+
+    if (obj.type === "kratky_polyhouse") {
+      const hm = (window.HydroponicsManager && window.HydroponicsManager.state) ? window.HydroponicsManager.state : null;
+      const ci = ctrlInfo("rpi4_agrihydro", "Raspberry Pi 4 (ADS1115 I2C)");
+      return {
+        zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
+        timestamp: timestampStr,
+        history: dbStats ? `${dbStats.hydroponic_history || 0} Kratky water-chemistry logs stored` : "Zero continuous pump energy (Passive Kratky)",
+        accent: "border-cyan-500/40", titleColor: "text-cyan-300", sectionTitle: "AgriHydro (Kratky Method)",
+        readings: [
+          { label: "Nutrient pH", val: hm && hm.ph ? `${hm.ph}` : "6.1 pH" },
+          { label: "EC / TDS", val: hm && hm.ec ? `${hm.ec} mS/cm` : "1.8 mS/cm" },
+          { label: "Air-Gap Oxygen", val: "4.5 cm" },
+          { label: "Water Temp", val: hm && hm.waterTemp ? `${hm.waterTemp}°C` : "22.4°C" }
+        ],
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-hydroponics')" class="w-full py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow">🥬 Open AgriHydro Dashboard</button>`
+      };
+    }
+
+    if (obj.type === "agri_mat_shed") {
+      const bal = (window.CircularEconomy && window.CircularEconomy.getBalances) ? window.CircularEconomy.getBalances() : null;
+      return {
+        zone, status: "OPERATIONAL", statusBadge: "bg-amber-500/20 text-amber-300",
+        device: "None (Bio-Composite Processing Facility)", provenance: "CALCULATED",
+        timestamp: "Batch Production Log",
+        history: bal ? `${bal.convertedToBoardsTons || 0} T stubble converted • ${bal.carbonAvoidedCO2eTons || 0} T CO₂e avoided` : "MOC Matrix Cold-Press R&D",
+        accent: "border-amber-600/40", titleColor: "text-amber-300", sectionTitle: "AGRI-MAT Bio-Composite R&D",
+        readings: [
+          { label: "Matrix Chemistry", val: "MgO + MgCl₂" },
+          { label: "Baled Stubble", val: bal ? `${bal.baledInventoryTons} T` : "8.4 T" },
+          { label: "Boards Formed", val: "50 / wk" },
+          { label: "CO₂e Avoided", val: bal ? `${bal.carbonAvoidedCO2eTons} T` : "12.6 T" }
+        ],
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-agri-mat')" class="w-full py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow">🧱 Open AGRI-MAT Lab</button>`
+      };
+    }
+
+    if (obj.type === "animal_barn" || obj.type === "livestock_pasture") {
+      const ci = ctrlInfo("arduino_uno_animal_rescue", "Arduino Uno (Animal Rescue Node)");
+      const asData = (window.AnimalSafety && window.AnimalSafety.state) ? window.AnimalSafety.state : null;
+      return {
+        zone, status: ci.status, statusBadge: ci.badge,
+        device: obj.type === "livestock_pasture" ? "Linked to Barn Thermal Node" : ci.device,
+        provenance: ci.provenance, timestamp: timestampStr,
+        history: "Automated fire/smoke evacuation doors linked to North Pasture",
+        accent: "border-rose-500/40", titleColor: "text-rose-400", sectionTitle: "Animal Rescue & Livestock",
+        readings: [
+          { label: "Shelter Temp", val: asData && asData.temp ? `${asData.temp}°C` : "24.5°C" },
+          { label: "MQ-2 Smoke", val: asData && asData.smokeAlert ? "ALERT" : "SECURE" },
+          { label: "Evac Doors", val: "ARMED / READY" },
+          { label: "Water Trough", val: "FILLED" }
+        ],
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-animal-safety')" class="w-full py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow">🐄 Open Animal Safety Hub</button>`
+      };
+    }
+
+    if (obj.type === "security_gate" || obj.type === "security_post") {
+      const ci = ctrlInfo("arduino_uno_farm_security", "Arduino Uno (Perimeter Security)");
+      const vsData = (window.VillageSecurity && window.VillageSecurity.state) ? window.VillageSecurity.state : null;
+      return {
+        zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
+        timestamp: timestampStr,
+        history: "24/7 LDR streetlamp automation + PIR perimeter intrusion logging",
+        accent: "border-blue-500/40", titleColor: "text-blue-400", sectionTitle: "Village Security & LDR Node",
+        readings: [
+          { label: "Ambient Light", val: this.isNightMode ? "18 Lux (Night)" : "340 Lux (Day)" },
+          { label: "PIR Intrusion", val: vsData && vsData.intrusion ? "TRIGGERED" : "SECURE (0)" },
+          { label: "Streetlamps", val: this.isNightMode ? "ON (LDR Auto)" : "STANDBY" },
+          { label: "Gate Transit", val: "NOMINAL" }
+        ],
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-village-security')" class="w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow">🛡️ Open Village Security</button>`
+      };
+    }
+
+    if (obj.type === "iot_pole" || obj.type === "anemometer" || obj.type === "soil_probe") {
+      const ci = ctrlInfo("arduino_uno_soil", "Raspberry Pi 4 + Arduino Uno");
+      const onlineCount = Object.values(piControllers).filter(c => c && c.connected).length;
+      return {
+        zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
+        timestamp: timestampStr,
+        history: dbStats ? `${dbStats.telemetry_history || 0} telemetry records archived in SQLite` : "Continuous multi-bus environmental monitoring",
+        accent: "border-emerald-500/40", titleColor: "text-emerald-400", sectionTitle: "Environmental Monitoring Station",
+        readings: [
+          { label: "Ambient / Soil Temp", val: `${telemetry.temp}°C` },
+          { label: "Soil Moisture", val: `${telemetry.moisture}%` },
+          { label: "Rain Sensor", val: telemetry.rain ? "RAINING" : "DRY" },
+          { label: "Active USB Nodes", val: `${onlineCount || 0} / 6 Bound` }
+        ],
+        actionBtn: `<button onclick="if(window.PiHub) PiHub.openDiagnosticsModal()" class="w-full py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-bold text-xs shadow">📡 Open Pi 4 Hub Diagnostics</button>`
+      };
+    }
+
+    if (obj.type === "village_house" || obj.type === "panchayat_hall" || obj.type === "village_road" || obj.type === "pathway" || obj.type === "banyan_tree" || obj.type === "fruit_tree" || obj.type === "shrub" || obj.type === "fence" || obj.type === "tool_shed") {
+      const isRoad = obj.type === "village_road";
+      const isHall = obj.type === "panchayat_hall";
+      return {
+        zone,
+        status: isHall ? "GATEWAY HUB ACTIVE" : (isRoad && this.isNightMode ? "STREETLIGHTS ON" : "PASSIVE / NOMINAL"),
+        statusBadge: isHall ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-700/60 text-slate-300",
+        device: isHall ? "Raspberry Pi 4 Central Gateway" : (isRoad ? "LDR Solar Streetlamp Controller" : "None (Passive Village Asset)"),
+        provenance: isHall ? (isSim ? "SIMULATED" : "LIVE SENSOR") : "PASSIVE",
+        timestamp: isHall ? timestampStr : "N/A (Passive Infrastructure)",
+        history: isHall
+          ? (dbStats ? `${dbStats.telemetry_history || 0} village telemetry packets routed` : "Central village governance & Pi 4 gateway building")
+          : (obj.type === "village_house" ? "Equipped with rooftop solar thermal collector" : "Static smart village environmental asset"),
+        accent: "border-slate-700", titleColor: "text-teal-300", sectionTitle: "Village Infrastructure Info",
+        readings: isHall ? [
+          { label: "Gateway Host", val: "Raspberry Pi 4" },
+          { label: "DB Storage", val: dbStats ? `${dbStats.telemetry_history || 0} rows` : "SQLite Ready" }
+        ] : (isRoad ? [
+          { label: "Surface", val: "Asphalt + Curbs" },
+          { label: "Solar Lamp", val: this.isNightMode ? "ACTIVE (100%)" : "CHARGING" }
+        ] : [
+          { label: "Asset Role", val: def.name || obj.type },
+          { label: "Telemetry", val: "No active sensor" }
+        ]),
+        actionBtn: isHall ? `<button onclick="AgriNav.navigateTo('section-village-command')" class="w-full py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow">🏛️ Open Village Command</button>` : ""
+      };
+    }
+
+    // Default: Agricultural Plots, Beds, Greenhouses
+    const cropProfile = (window.appState && window.appState.cropProfile) || null;
+    const actualMoisture = Math.round(obj.moisture !== undefined ? obj.moisture : telemetry.moisture);
+    const targetMoisture = cropProfile ? cropProfile.targetMoisture : 60;
+    const ci = ctrlInfo("arduino_uno_soil", "Arduino Uno (Soil) → RPi4 → Mega");
+    return {
+      zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
+      timestamp: timestampStr,
+      history: dbStats ? `${dbStats.soil_measurements || 0} soil lab assays • ${dbStats.telemetry_history || 0} field logs` : "Tracked in AgriSoil & Field Command",
+      accent: "border-emerald-950/60", titleColor: "text-emerald-400", sectionTitle: "Agronomic Field Telemetry",
+      readings: [
+        { label: "Soil Moisture", val: `${actualMoisture}% (Target ${targetMoisture}%)` },
+        { label: "Soil Temp / pH", val: `${telemetry.temp}°C • ${telemetry.ph} pH` },
+        { label: "Nitrogen (N)", val: `${telemetry.n} ppm` },
+        { label: "P / K (ppm)", val: `${telemetry.p} P • ${telemetry.k} K` }
+      ],
+      actionBtn: `
+        <div class="flex items-center gap-1.5 pt-1">
+          <button onclick="FarmStudio.pulseZoneIrrigation('${obj.id}')" class="flex-1 py-1.5 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-bold text-xs flex items-center justify-center gap-1 shadow">
+            <span>💧</span> <span>Pulse Drip</span>
+          </button>
+          <button onclick="if(window.PiHub) PiHub.dispatchMegaCommand(0, 3000, '3D Twin Zone Dosing')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-bold text-xs flex items-center justify-center gap-1 shadow">
+            <span>⚡</span> <span>Mega Dosing</span>
+          </button>
+        </div>`
+    };
+  },
+
   renderPropertiesDrawer(obj) {
     let drawer = document.getElementById("farm-studio-inspector-drawer");
     if (!drawer) {
@@ -1812,13 +2553,7 @@ const FarmStudio = {
     }
 
     const def = this.catalog[obj.type] || {};
-    const telemetry = (window.appState && window.appState.telemetry) || {
-      moisture: 58, temp: 26.5, ph: 6.8, n: 140, p: 45, k: 180
-    };
-    const cropProfile = (window.appState && window.appState.cropProfile) || null;
-
-    const actualMoisture = Math.round(obj.moisture !== undefined ? obj.moisture : telemetry.moisture);
-    const targetMoisture = cropProfile ? cropProfile.targetMoisture : 60;
+    const info = this.getAssetInspectorData(obj);
 
     drawer.classList.remove("hidden");
     drawer.innerHTML = `
@@ -1827,206 +2562,42 @@ const FarmStudio = {
           <span class="text-xl">${def.icon || '📦'}</span>
           <div>
             <h4 class="font-bold text-white text-sm leading-tight">${obj.name}</h4>
-            <span class="text-[10px] text-emerald-400 font-mono uppercase">${obj.category} • X: ${Math.round(obj.x)}m, Z: ${Math.round(obj.z)}m</span>
+            <span class="text-[10px] text-emerald-400 font-mono uppercase">${obj.category} • ${info.zone}</span>
           </div>
         </div>
         <button onclick="FarmStudio.deselectObject()" class="p-1 rounded-lg text-slate-500 hover:text-white">✕</button>
       </div>
 
-      <!-- Smart Village Specific Telemetry Dock -->
-      ${obj.type === 'solar_array' || obj.type === 'battery_storage' ? `
-        <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-amber-500/40">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-amber-400 font-bold uppercase tracking-wider">Solar Microgrid Telemetry</span>
-            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300">
-              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
-            </span>
-          </div>
-          <!-- Controller Hardware Provenance -->
-          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
-            <span class="text-slate-400">Hardware Controller:</span>
-            <span class="text-amber-400 font-bold">Arduino Uno 3 (USB2)</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Current Gen</span>
-              <strong class="text-amber-400 font-mono text-sm">${(window.SolarEnergy && window.SolarEnergy.data && window.SolarEnergy.data.pvGenerationKW) || 8.4} kW</strong>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Battery SoC</span>
-              <strong class="text-emerald-400 font-mono text-sm">${(window.SolarEnergy && window.SolarEnergy.data && window.SolarEnergy.data.batterySoC) || 84}%</strong>
-            </div>
-          </div>
-          <button onclick="AgriNav.navigateTo('section-solar-energy')" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shadow transition-all">
-            ⚡ Open Solar Microgrid OS
-          </button>
-        </div>
-      ` : obj.type === 'kratky_polyhouse' ? `
-        <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-cyan-500/40">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-cyan-400 font-bold uppercase tracking-wider">AgriHydro (Kratky Method)</span>
-            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-cyan-500/20 text-cyan-300">
-              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
-            </span>
-          </div>
-          <!-- Controller Hardware Provenance -->
-          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
-            <span class="text-slate-400">Hardware Controller:</span>
-            <span class="text-cyan-300 font-bold">Raspberry Pi 4 (ADS1115 I2C)</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Air-Gap Oxygen</span>
-              <strong class="text-cyan-300 font-mono text-sm">4.5 cm</strong>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">EC / TDS</span>
-              <strong class="text-emerald-400 font-mono text-sm">1.8 mS/cm</strong>
-            </div>
-          </div>
-          <p class="text-[10px] text-slate-400">Zero continuous pumping energy. Passive root absorption into 40L reservoir.</p>
-          <button onclick="AgriNav.navigateTo('section-hydroponics')" class="w-full py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow transition-all">
-            🥬 Open AgriHydro Dashboard
-          </button>
-        </div>
-      ` : obj.type === 'agri_mat_shed' ? `
-        <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-amber-600/40">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-amber-300 font-bold uppercase tracking-wider">AGRI-MAT Bio-Composite R&D</span>
-            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300">
-              CALCULATED
-            </span>
-          </div>
-          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
-            <span class="text-slate-400">Matrix Chemistry:</span>
-            <span class="text-amber-300 font-bold">MgO + MgCl₂ + Metakaolin</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Stubble Diverted</span>
-              <strong class="text-amber-300 font-mono text-sm">${(window.CircularEconomy && window.CircularEconomy.getBalances().baledInventoryTons) || 8.4} T</strong>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Boards Formed</span>
-              <strong class="text-emerald-400 font-mono text-sm">50/wk</strong>
-            </div>
-          </div>
-          <p class="text-[10px] text-slate-400">Waste-to-resource circular economy material science initiative.</p>
-          <button onclick="AgriNav.navigateTo('section-agri-mat')" class="w-full py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow transition-all">
-            🧱 Open AGRI-MAT Lab
-          </button>
-        </div>
-      ` : obj.type === 'animal_barn' ? `
-        <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-rose-500/40">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-rose-400 font-bold uppercase tracking-wider">Animal Rescue & Shelter</span>
-            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-400">
-              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
-            </span>
-          </div>
-          <!-- Controller Hardware Provenance -->
-          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
-            <span class="text-slate-400">Hardware Controller:</span>
-            <span class="text-rose-400 font-bold">Arduino Uno 1 (USB0)</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Shelter Temp</span>
-              <strong class="text-emerald-400 font-mono text-sm">24.5°C</strong>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">MQ-2 Smoke Sensor</span>
-              <strong class="text-emerald-400 font-mono text-sm">SECURE</strong>
-            </div>
-          </div>
-          <p class="text-[10px] text-emerald-400 font-semibold">Emergency Route: Automated servo doors linked to North Pasture.</p>
-          <button onclick="AgriNav.navigateTo('section-animal-safety')" class="w-full py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow transition-all">
-            🐄 Open Animal Safety Hub
-          </button>
-        </div>
-      ` : obj.type === 'security_gate' ? `
-        <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border border-blue-500/40">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-blue-400 font-bold uppercase tracking-wider">Farm Security & LDR Gate</span>
-            <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-blue-500/20 text-blue-300">
-              ${(window.appState && !window.appState.simulationMode) ? 'LIVE SENSOR' : 'SIMULATED'}
-            </span>
-          </div>
-          <!-- Controller Hardware Provenance -->
-          <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
-            <span class="text-slate-400">Hardware Controller:</span>
-            <span class="text-blue-400 font-bold">Arduino Uno 2 (USB1)</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">Ambient Light</span>
-              <strong class="text-amber-300 font-mono text-sm">340 Lux</strong>
-            </div>
-            <div class="p-2 rounded-lg bg-slate-950">
-              <span class="text-slate-400 text-[10px] block">PIR Intruder Log</span>
-              <strong class="text-blue-400 font-mono text-sm">SECURE (0 active)</strong>
-            </div>
-          </div>
-          <button onclick="AgriNav.navigateTo('section-village-security')" class="w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow transition-all">
-            🛡️ Open Village Security
-          </button>
-        </div>
-      ` : `
-      <!-- Field Agronomic Telemetry Inspection Dock -->
-      <div class="space-y-2 p-3 rounded-xl bg-slate-900/80 border border-emerald-950/60">`}
+      <div class="space-y-2 p-3 rounded-xl bg-slate-900/90 border ${info.accent}">
         <div class="flex items-center justify-between text-[11px]">
-          <span class="text-slate-400 font-bold uppercase tracking-wider">Agronomic Telemetry</span>
-          <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold ${window.appState && window.appState.connected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-purple-500/20 text-purple-300'}">
-            ${window.appState && window.appState.connected ? 'LIVE SENSOR' : 'SIMULATED'}
+          <span class="${info.titleColor} font-bold uppercase tracking-wider">${info.sectionTitle}</span>
+          <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold ${info.statusBadge}">
+            ${info.status}
           </span>
         </div>
 
-        <!-- Arduino Mega Hardware Controller Provenance -->
-        <div class="p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[10px] font-mono flex items-center justify-between">
-          <span class="text-slate-400">Execution Hardware:</span>
-          <span class="text-emerald-400 font-bold">Arduino Mega (D4-D8 Relays)</span>
+        <div class="space-y-1 text-[10px] font-mono bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Location:</span><span class="text-slate-200 text-right">${info.zone} (${Math.round(obj.x)}m, ${Math.round(obj.z)}m)</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Device:</span><span class="text-emerald-300 text-right truncate">${info.device}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Last Sync:</span><span class="text-slate-300 text-right">${info.timestamp}</span></div>
         </div>
 
-        <!-- Moisture vs Target Comparison -->
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-300">Soil Moisture:</span>
-            <strong class="${actualMoisture >= 55 && actualMoisture <= 75 ? 'text-emerald-400' : actualMoisture < 55 ? 'text-amber-400' : 'text-cyan-400'} font-mono">${actualMoisture}%</strong>
-          </div>
-          <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
-            <div class="bg-emerald-500 h-full rounded-full transition-all" style="width: ${Math.min(100, actualMoisture)}%"></div>
-          </div>
-          <span class="text-[10px] text-slate-500 block">Target: ${targetMoisture}% (${cropProfile ? cropProfile.name : 'Active Crop'})</span>
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
+          ${info.readings.map(r => `
+            <div class="p-2 rounded-lg bg-slate-950 border border-slate-800/80">
+              <span class="text-slate-400 text-[10px] block">${r.label}</span>
+              <strong class="text-white font-mono text-[11px]">${r.val}</strong>
+            </div>
+          `).join("")}
         </div>
 
-        <!-- Temperature, pH & NPK Grid -->
-        <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-          <div class="p-2 rounded-lg bg-slate-950 border border-emerald-950/40">
-            <span class="text-slate-500 block text-[9px]">Soil Temp</span>
-            <strong class="text-white font-mono">${telemetry.temp}°C</strong>
-          </div>
-          <div class="p-2 rounded-lg bg-slate-950 border border-emerald-950/40">
-            <span class="text-slate-500 block text-[9px]">Soil pH</span>
-            <strong class="text-white font-mono">${telemetry.ph}</strong>
-          </div>
-          <div class="p-2 rounded-lg bg-slate-950 border border-emerald-950/40 col-span-2 flex items-center justify-between font-mono text-[10px]">
-            <span class="text-slate-400">NPK (ppm):</span>
-            <span class="text-emerald-400 font-bold">${telemetry.n} N</span>
-            <span class="text-amber-400 font-bold">${telemetry.p} P</span>
-            <span class="text-violet-400 font-bold">${telemetry.k} K</span>
-          </div>
+        <div class="p-2 rounded-lg bg-slate-950/60 border border-slate-800/60 text-[10px] text-slate-400 flex items-center justify-between gap-2">
+          <span>📜 ${info.history}</span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[9px] shrink-0">${info.provenance}</span>
         </div>
 
-        <div class="flex items-center gap-1.5 pt-1">
-          <button onclick="FarmStudio.pulseZoneIrrigation('${obj.id}')" class="flex-1 py-1.5 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-300 border border-cyan-500/40 font-bold text-xs flex items-center justify-center gap-1 shadow">
-            <span>💧</span> <span>Pulse Drip</span>
-          </button>
-          <button onclick="if(window.PiHub) PiHub.dispatchMegaCommand(0, 3000, '3D Twin Zone Dosing')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-bold text-xs flex items-center justify-center gap-1 shadow">
-            <span>⚡</span> <span>Mega Dosing</span>
-          </button>
-        </div>
+        ${info.actionBtn || ""}
       </div>
-      ` : ''}
 
       <!-- Actions -->
       <div class="pt-2 border-t border-emerald-950/60 flex items-center justify-between gap-2">
@@ -2117,11 +2688,11 @@ const FarmStudio = {
     const layout = this.objects.map(o => this.serializeObject(o));
 
     try {
-      localStorage.setItem(`farm_3d_layout_${farmId}`, JSON.stringify(layout));
+      localStorage.setItem(`farm_3d_village_layout_v2_${farmId}`, JSON.stringify(layout));
       if (window.AgriDB && AgriDB.Layouts) {
         AgriDB.Layouts.save(farmId, layout);
       }
-      if (window.showToast) window.showToast(`Saved 3D layout (${layout.length} objects) for this farm!`);
+      if (window.showToast) window.showToast(`Saved Village 3D Twin layout (${layout.length} assets)!`);
     } catch (e) {
       console.error("Save layout failed:", e);
     }
@@ -2135,39 +2706,85 @@ const FarmStudio = {
     this.loadActiveFarmLayout();
   },
 
+  getDefaultVillageLayout() {
+    return [
+      // 1. VILLAGE ROAD NETWORK (North-South Main Avenue & East-West Crossroad)
+      { type: "village_road", x: 0, z: 30, name: "South Village Gate Avenue" },
+      { type: "village_road", x: 0, z: 18, name: "Central Village Road (South)" },
+      { type: "village_road", x: 0, z: 6, name: "Central Village Plaza Road" },
+      { type: "village_road", x: 0, z: -6, name: "Central Village Road (North)" },
+      { type: "village_road", x: -12, z: 18, rotationY: Math.PI / 2, name: "West Residential Avenue" },
+      { type: "village_road", x: -24, z: 18, rotationY: Math.PI / 2, name: "West Cottage Lane" },
+      { type: "village_road", x: 12, z: 18, rotationY: Math.PI / 2, name: "East Innovation Avenue" },
+      { type: "pathway", x: -18, z: -12, rotationY: Math.PI / 2, name: "Field Access Pathway" },
+
+      // 2. RESIDENTIAL & CIVIC QUARTER (West / Southwest)
+      { type: "panchayat_hall", x: -24, z: 6, rotationY: Math.PI / 2, name: "Village Panchayat & Pi 4 Gateway Hall" },
+      { type: "village_house", x: -34, z: 26, rotationY: Math.PI, name: "Smart Cottage #1 (East-Facing)" },
+      { type: "village_house", x: -22, z: 26, rotationY: Math.PI, name: "Smart Cottage #2 (Solar Thermal)" },
+      { type: "village_house", x: -38, z: 8, rotationY: Math.PI / 2, name: "Smart Cottage #3 (Homestead)" },
+      { type: "banyan_tree", x: -14, z: 8, name: "Village Community Banyan Tree" },
+      { type: "fruit_tree", x: -34, z: 16, name: "Residential Orchard Tree" },
+      { type: "fruit_tree", x: -42, z: 22, name: "West Courtyard Mango Tree" },
+
+      // 3. WATERWORKS & IRRIGATION INFRASTRUCTURE (Northwest)
+      { type: "village_water_tower", x: -34, z: -24, name: "Municipal Overhead Water Tower (50,000 L)" },
+      { type: "water_tank", x: -26, z: -24, name: "Irrigation Buffer Reservoir (5,000 L)", level: 85 },
+      { type: "pump_station", x: -20, z: -24, name: "Arduino Mega Dual Pump Station" },
+      { type: "solenoid_valve", x: -16, z: -24, name: "Zone-A Solenoid Actuator Valve" },
+      { type: "drip_pipe", x: -12, z: -24, name: "Main Drip Irrigation Header" },
+      { type: "water_canal", x: -24, z: -14, name: "Stone-Lined Gravity Canal" },
+      { type: "sprinkler", x: -8, z: -16, name: "Rotary Field Sprinkler #1" },
+
+      // 4. AGRICULTURAL FIELDS & FARM PLOTS (North-Central)
+      { type: "wheat_plot", x: -14, z: -18, name: "Plot A: Bio-Fortified Wheat", moisture: 58 },
+      { type: "tomato_trellis", x: -6, z: -18, name: "Plot B: Drip Tomato Trellis", moisture: 64 },
+      { type: "corn_row", x: -14, z: -8, name: "Plot C: Sweet Corn Stalks", moisture: 60 },
+      { type: "rice_paddy", x: -6, z: -8, name: "Plot D: Water-Efficient Paddy", moisture: 78 },
+      { type: "potato_mound", x: -14, z: 0, name: "Plot E: Organic Potato Mounds", moisture: 62 },
+
+      // 5. SOLAR MICROGRID & SUSTAINABLE FACILITIES (Northeast / East)
+      { type: "solar_array", x: 20, z: -26, name: "15 kWp Village PV Solar Array" },
+      { type: "solar_array", x: 30, z: -26, name: "15 kWp Auxiliary PV Solar Array" },
+      { type: "battery_storage", x: 38, z: -24, name: "30 kWh LiFePO4 Battery Bank" },
+      { type: "kratky_polyhouse", x: 22, z: -6, name: "AgriHydro Kratky Polyhouse" },
+      { type: "agri_mat_shed", x: 24, z: 12, name: "AGRI-MAT Bio-Composite Facility" },
+      { type: "tool_shed", x: 14, z: -14, name: "Village Cooperative Tool Shed" },
+
+      // 6. LIVESTOCK SHELTER & PASTURE (South-Central / Southeast)
+      { type: "animal_barn", x: 18, z: 28, rotationY: Math.PI, name: "Livestock Shelter #2 (Thermal Monitored)" },
+      { type: "livestock_pasture", x: 32, z: 28, name: "Fenced Grazing Pasture & Trough" },
+
+      // 7. ENVIRONMENTAL MONITORING & SECURITY PERIMETER
+      { type: "iot_pole", x: 4, z: -2, name: "Central RPi4 + Arduino Uno Telemetry Mast" },
+      { type: "anemometer", x: -4, z: -26, name: "Village Weather & Wind Station" },
+      { type: "soil_probe", x: -10, z: -14, name: "LoRa Multi-Depth Soil Probe" },
+      { type: "security_gate", x: 0, z: 38, name: "Village Security Gate & LDR Beacon" },
+      { type: "security_post", x: -12, z: 36, name: "West Perimeter CCTV & PIR Tower" },
+      { type: "security_post", x: 12, z: 36, name: "East Perimeter CCTV & PIR Tower" },
+      { type: "fruit_tree", x: 14, z: 24, name: "Community Agro-Forestry Tree" },
+      { type: "shrub", x: -6, z: 34, name: "Entrance Ornamental Hedge" }
+    ];
+  },
+
+  resetToVillageTwin() {
+    const farmId = (window.currentActiveFarm && window.currentActiveFarm.id) ? window.currentActiveFarm.id : "default_farm";
+    localStorage.removeItem(`farm_3d_village_layout_v2_${farmId}`);
+    this.loadActiveFarmLayout();
+    this.setCameraPreset("overview");
+    if (window.showToast) window.showToast("🏘️ Reset to Smart Village 3D Digital Twin layout!");
+  },
+
   loadActiveFarmLayout() {
     const farmId = (window.currentActiveFarm && window.currentActiveFarm.id) ? window.currentActiveFarm.id : "default_farm";
     let saved = null;
     try {
-      const raw = localStorage.getItem(`farm_3d_layout_${farmId}`);
+      const raw = localStorage.getItem(`farm_3d_village_layout_v2_${farmId}`);
       if (raw) saved = JSON.parse(raw);
     } catch (e) {}
 
     if (!saved || !Array.isArray(saved) || saved.length === 0) {
-      saved = [
-        // Water Infrastructure
-        { type: "water_tank", x: -26, z: -22, name: "Village Water Reservoir (850k L)", level: 85 },
-        { type: "pump_station", x: -20, z: -22, name: "Dual Irrigation Pump Station" },
-        { type: "drip_pipe", x: -14, z: -22 },
-        // Agricultural Plots
-        { type: "wheat_plot", x: -12, z: -10, name: "Plot A: Bio-Fortified Wheat", moisture: 58 },
-        { type: "tomato_trellis", x: -2, z: -10, name: "Plot B: Drip Tomato Trellis", moisture: 64 },
-        { type: "corn_row", x: -12, z: 2, name: "Plot C: Sweet Corn Stalks", moisture: 60 },
-        { type: "rice_paddy", x: -2, z: 2, name: "Plot D: Water-Efficient Paddy", moisture: 78 },
-        // Renewable Energy Microgrid
-        { type: "solar_array", x: 20, z: -22, name: "15 kWp PV Solar Array" },
-        { type: "battery_storage", x: 28, z: -22, name: "30 kWh LiFePO4 Battery Bank" },
-        // High-Tech & Sustainable Facilities
-        { type: "kratky_polyhouse", x: 18, z: -6, name: "AgriHydro Kratky Polyhouse" },
-        { type: "agri_mat_shed", x: 20, z: 12, name: "AGRI-MAT Bio-Composite Shed" },
-        // Animal Safety & Livestock Hub
-        { type: "animal_barn", x: -20, z: 14, name: "Livestock Shelter #2 (Thermal Monitored)" },
-        // Village Perimeter & Entrance Security
-        { type: "security_gate", x: 0, z: 26, name: "Village Security Gate & LDR Beacon" },
-        // Central IoT Telemetry
-        { type: "iot_pole", x: 0, z: -2, name: "Central Telemetry Mast (Dual MCU)" },
-        { type: "fruit_tree", x: 12, z: 22, name: "Community Agro-Forestry Tree" }
-      ];
+      saved = this.getDefaultVillageLayout();
     }
 
     this.objects.forEach(o => this.scene.remove(o.mesh));
@@ -2179,6 +2796,7 @@ const FarmStudio = {
         rotationY: item.rotationY,
         cropId: item.cropId,
         moisture: item.moisture,
+        level: item.level,
         isUndoRedo: true
       });
     });
