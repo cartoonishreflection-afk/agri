@@ -475,7 +475,7 @@ const AnimalSafety = {
             <div class="space-y-2 pt-1 text-[11px]">
               <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-950/40 space-y-1">
                 <strong class="text-white block font-bold">1. Zero Cloud Dependency</strong>
-                <p class="text-slate-400 text-[10px]">Flame & smoke threshold relays latch locally on the ESP32/Uno IO bus even if internet, Wi-Fi or AI services disconnect.</p>
+                <p class="text-slate-400 text-[10px]">Flame & smoke threshold relays latch locally on the Arduino Uno IO bus even if internet, Wi-Fi or AI services disconnect.</p>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-950/80 border border-emerald-950/40 space-y-1">
                 <strong class="text-white block font-bold">2. Normally-Closed (NC) Gate Solenoids</strong>

@@ -1158,7 +1158,7 @@ async function sendAgriBotMessageToAI(userText) {
 
   const farmContextParts = [
     `Active Farm: ${activeFarm.name} (${activeFarm.location || 'Location unconfigured'})`,
-    `Operating Mode: ${isSim ? 'SIMULATION MODE (No physical actuators active)' : 'LIVE HARDWARE MODE (ESP32/Arduino)'}`
+    `Operating Mode: ${isSim ? 'SIMULATION MODE (No physical actuators active)' : 'LIVE HARDWARE MODE (Raspberry Pi 4 / Arduino)'}`
   ];
 
   if (crop) {

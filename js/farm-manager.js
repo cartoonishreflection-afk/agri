@@ -25,7 +25,7 @@ const FarmManager = {
           plantingDate: "2026-10-15",
           irrigationMethod: "Automated Drip System",
           availableSensors: ["Soil Moisture (Capacitive)", "Soil pH Probe", "NPK Sensor", "Digital Rain Gauge", "Flow Meter"],
-          hardwareConfig: { controller: "ESP32", baudRate: 115200, connection: "WebSocket" },
+          hardwareConfig: { controller: "Raspberry Pi 4 + Arduino Uno/Mega", baudRate: 9600, connection: "USB Serial" },
           description: "High-yield commercial agronomy plot with automated sensor-actuator closed loop.",
           createdAt: Date.now(),
           updatedAt: Date.now()

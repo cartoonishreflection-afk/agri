@@ -124,7 +124,7 @@
       playRelayClick(750);
       logTerminal(`[COMMAND -> UNO] PUMP,${pumpId},${durationMs}`);
 
-      // Transmit to ESP32 / Uno if connected
+      // Transmit to Arduino Uno / Mega (or Pi 4 Gateway) if connected
       if (appState.connected) {
         if (appState.connType === 'serial' && appState.serialWriter) {
           appState.serialWriter.write(new TextEncoder().encode(`PUMP,${pumpId},${durationMs}\n`));

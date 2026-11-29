@@ -106,7 +106,7 @@ function updateSimulationUI() {
         fieldNoticeTitle.className = "text-xs font-bold text-purple-300 uppercase tracking-wide";
       }
       if (fieldNoticeDesc) {
-        fieldNoticeDesc.textContent = "Synthetic telemetry drift active. Turn OFF simulation to lock your exact inputs or receive real ESP32 sensors.";
+        fieldNoticeDesc.textContent = "Synthetic telemetry drift active. Turn OFF simulation to lock your exact inputs or receive real Raspberry Pi 4 / Arduino sensors.";
       }
       if (fieldBtn) {
         fieldBtn.className = "px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 text-black hover:bg-emerald-400 shadow-md transition-all whitespace-nowrap";
@@ -121,7 +121,7 @@ function updateSimulationUI() {
       if (fieldNoticeDesc) {
         fieldNoticeDesc.textContent = (appState.connected)
           ? "Connected to physical microcontroller via " + (appState.connectionType || "USB Serial") + ". Telemetry is verified." 
-          : "Awaiting physical ESP32 or Arduino Uno telemetry packets. Synthetic drift is halted.";
+          : "Awaiting physical Raspberry Pi 4 / Arduino Uno telemetry packets. Synthetic drift is halted.";
       }
       if (fieldBtn) {
         fieldBtn.className = "px-5 py-2.5 rounded-xl text-xs font-bold bg-purple-600 text-white hover:bg-purple-500 shadow-md transition-all whitespace-nowrap";
@@ -393,7 +393,7 @@ window.updateSimulationUI = updateSimulationUI;
       renderVegetableGrid();
       updateDashboardUI();
       evaluateAgronomicDecision();
-      logTerminal("[AGRIAI] Initialized 121 Vegetable Profiles & ESP32 Dual-MCU Protocol.");
+      logTerminal("[AGRIAI] Initialized 121 Vegetable Profiles & Raspberry Pi 4 Multi-Controller Protocol.");
       initAgriBot();
     });
   

@@ -1,0 +1,51 @@
+{
+  "_comment": "AgriAI Pro — Raspberry Pi 4 Stable Controller Port Map",
+  "_doc": [
+    "This file allows you to pin each Arduino controller to a specific USB port or hardware serial number.",
+    "It prevents the system from ever confusing /dev/ttyUSB0 with /dev/ttyUSB1 when ports re-enumerate.",
+    "",
+    "Identification strategies (tried in order):",
+    "  1. Environment variable overrides:  AGRIAI_CTRL_<ID>_PORT  or  AGRIAI_CTRL_<ID>_SERIAL",
+    "  2. 'by_id_path': an absolute /dev/serial/by-id/* symlink — the most reliable on Linux.",
+    "  3. 'usb_serial_number': USB hardware serial number printed by lsusb / dmesg.",
+    "  4. Automatic serial handshake (IDENTIFY -> ID:<controller_id>) — works with matching Arduino firmware.",
+    "",
+    "How to find your /dev/serial/by-id path on the Raspberry Pi 4:",
+    "  ls -la /dev/serial/by-id/",
+    "",
+    "How to find USB serial numbers:",
+    "  python3 -c \"import serial.tools.list_ports; [(print(p.device, p.serial_number, p.description)) for p in serial.tools.list_ports.comports()]\"",
+    "",
+    "Leave fields as null to use automatic detection."
+  ],
+  "arduino_uno_soil": {
+    "_note": "Arduino Uno — Soil Sensor Acquisition (sends DATA,... packets to Raspberry Pi 4)",
+    "by_id_path": null,
+    "usb_serial_number": null,
+    "example_by_id": "/dev/serial/by-id/usb-Arduino__www.arduino.cc__Arduino_Uno_XXXXXXXX-if00"
+  },
+  "arduino_mega_soil": {
+    "_note": "Arduino Mega 2560 — Relay & Actuator Execution Controller (receives PUMP,... commands from Raspberry Pi 4)",
+    "by_id_path": null,
+    "usb_serial_number": null,
+    "example_by_id": "/dev/serial/by-id/usb-Arduino__www.arduino.cc__Arduino_Mega_2560_XXXXXXXX-if00"
+  },
+  "arduino_uno_animal_rescue": {
+    "_note": "Arduino Uno — Farm Animal Rescue (sends ANIMAL,... packets to Raspberry Pi 4)",
+    "by_id_path": null,
+    "usb_serial_number": null,
+    "example_by_id": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_XXXXXXXX-if00"
+  },
+  "arduino_uno_farm_security": {
+    "_note": "Arduino Uno — Farm Security (sends SECURITY,... packets to Raspberry Pi 4)",
+    "by_id_path": null,
+    "usb_serial_number": null,
+    "example_by_id": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_YYYYYYYY-if00"
+  },
+  "arduino_uno_solar": {
+    "_note": "Arduino Uno — Solar Microgrid Gateway (sends SOLAR,... packets to Raspberry Pi 4)",
+    "by_id_path": null,
+    "usb_serial_number": null,
+    "example_by_id": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_ZZZZZZZZ-if00"
+  }
+}

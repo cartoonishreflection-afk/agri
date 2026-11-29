@@ -131,7 +131,7 @@ const PredictiveMaintenance = {
     },
     {
       id: "MCU-SERIAL-BUS",
-      name: "Arduino Uno / ESP32 Web Serial Interface",
+      name: "Raspberry Pi 4 / Arduino USB Serial Bus",
       category: "Embedded Microcontrollers",
       icon: "📟",
       location: "Central Control Cabinet",

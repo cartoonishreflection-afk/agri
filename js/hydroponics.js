@@ -255,7 +255,7 @@ const HydroponicsManager = {
       name: "Low-Cost Mechanical Float Sensor (MCU ADC)",
       icon: "📏",
       tag: "TELEMETRY PROVENANCE",
-      role: "Simple magnetic reed float switch connected to Arduino/ESP32 analog pin for level detection.",
+      role: "Simple magnetic reed float switch connected to Raspberry Pi 4 GPIO / Arduino analog pin for level detection.",
       science: "Requires zero moving pumps or optical lasers. Senses low-water thresholds and transmits telemetry to the dashboard.",
       diySchoolTip: "Costs under ₹120 on electronics markets, making it ideal for low-budget smart village school installations."
     }

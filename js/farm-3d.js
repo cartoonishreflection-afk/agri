@@ -104,7 +104,7 @@ const FarmStudio = {
     shade_net: { name: "Shade Net Canopy", category: "structures", icon: "⬛", width: 6, length: 6, height: 3.2, desc: "50% agro-shade net to reduce sunburn" },
 
     // 5. IOT & TELEMETRY
-    iot_pole: { name: "Dual-MCU Telemetry Mast", category: "sensors", icon: "📡", width: 1.5, length: 1.5, height: 4.5, desc: "Solar powered ESP32 + Uno telemetry station" },
+    iot_pole: { name: "Dual-MCU Telemetry Mast", category: "sensors", icon: "📡", width: 1.5, length: 1.5, height: 4.5, desc: "Solar powered Raspberry Pi 4 + Arduino Uno telemetry station" },
     soil_probe: { name: "LoRa Soil Moisture Probe", category: "sensors", icon: "📍", width: 0.8, length: 0.8, height: 1.2, desc: "Multi-depth capacitive moisture & NPK sensor" },
     anemometer: { name: "Weather Station Mast", category: "sensors", icon: "🌪️", width: 1.5, length: 1.5, height: 3.8, desc: "Wind velocity, solar radiation & rain gauge" },
 

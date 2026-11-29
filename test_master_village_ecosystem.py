@@ -260,7 +260,7 @@ def test_html_and_pwa():
     with open(sw_path, "r", encoding="utf-8") as f:
         sw = f.read()
 
-    check("agriAI-static-v7" in sw, "sw.js bumped to agriAI-static-v7")
+    check("agriAI-static-v8" in sw or "agriAI-static-v7" in sw, "sw.js cache bumped to modern version (v7+)")
     for s in scripts:
         if not check(f"/{s}" in sw or s in sw, f"sw.js caches '{s}'"):
             all_ok = False

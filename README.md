@@ -1,13 +1,13 @@
-# AgriAI Pro v4.5 — Autonomous Agronomic OS & Digital Twin
+# AgriAI Pro v4.6 — Autonomous Agronomic OS & Digital Twin
 
-AgriAI Pro v4.5 is a professional, modular, full-stack agricultural technology platform combining real-time IoT hardware telemetry (ESP32 / Arduino Uno), closed-loop autonomous agronomic actuation algorithms, an interactive WebGL 3D Farm Studio (Minecraft / Tinkercad style), multi-farm management with IndexedDB persistence, multimodal Google Gemini AI plant health diagnostics, a comprehensive 171-crop database, and predictive soil moisture depletion analytics.
+AgriAI Pro v4.6 is a professional, modular, full-stack agricultural technology platform built around a **Raspberry Pi 4 Central Computing & Communication Gateway** with USB-connected **Arduino Uno** and **Arduino Mega 2560** microcontrollers, closed-loop autonomous agronomic actuation algorithms, an interactive WebGL 3D Farm Studio (Minecraft / Tinkercad style), multi-farm management with IndexedDB persistence, multimodal Google Gemini AI plant health diagnostics, a comprehensive 171-crop database, and predictive soil moisture depletion analytics.
 
 ---
 
 ## 1. Key Completed Upgrades & Platform Features
 
 ### 🧪 1. Bidirectional Simulation Mode & Live Hardware Isolation
-- **Instant Mode Switching**: Switch freely between **Simulation Data Mode** (synthetic drift, scenario testing, editable sliders) and **Live Hardware Mode** (physical ESP32/Uno telemetry, drift completely halted, hardware offline warning banner).
+- **Instant Mode Switching**: Switch freely between **Simulation Data Mode** (synthetic drift, scenario testing, editable sliders) and **Live Hardware Mode** (physical Raspberry Pi 4 + Arduino Uno/Mega USB telemetry, drift completely halted, hardware offline warning banner).
 - **Persistent State**: The operating mode is saved to `localStorage` (`agri_simulation_mode`) and preserved across page reloads.
 - **Strict Data Provenance**: Every metric card unambiguously displays its origin tag:
   - `⚡ REAL HARDWARE DATA` (from verified microcontroller serial/WiFi stream)
@@ -80,7 +80,7 @@ AgriAI-Pro/
 │   ├── api.js                   # Gemini backend client with timeouts
 │   ├── crop-database.js         # 171-crop database, photos, filters, guides
 │   ├── sensors.js               # Dashboard cards, sparklines, gauges & provenance
-│   ├── esp32.js                 # Web Serial API & WiFi WebSocket protocol
+│   ├── esp32.js                 # Web Serial API & Pi 4 Gateway WebSocket protocol
 │   ├── irrigation.js            # Closed-loop autonomous dosing & soak timers
 │   ├── simulation.js            # Bidirectional simulation engine & scenarios
 │   ├── farm-manager.js          # Multi-farm CRUD & switching
@@ -189,9 +189,20 @@ docker run -d -p 3000:3000 -e GEMINI_API_KEY="your_key" agriai-pro:v4.5
 
 ---
 
-## 6. Hardware Connectivity Reference
+## 6. Hardware Connectivity Reference (Raspberry Pi 4 Central Architecture)
 
-### Microcontroller Pinout (ESP32 / Arduino Uno)
+### Controller Topology & USB Serial Communication
+- **Raspberry Pi 4**: Central computing, SQLite database, agronomic decision-making, and dashboard gateway.
+- **Automatic Soil Maintenance**:
+  - **Arduino Uno (`arduino_uno_soil`)**: Sensor acquisition → USB Serial → Raspberry Pi 4.
+  - **Arduino Mega 2560 (`arduino_mega_soil`)**: Relay & actuator control ← USB Serial ← Raspberry Pi 4 (`D4–D8` relays).
+- **Farm Animal Rescue**:
+  - **Arduino Uno (`arduino_uno_animal_rescue`)**: Local sensing, decision logic, and servo control → USB Serial → Raspberry Pi 4.
+- **Farm Security**:
+  - **Arduino Uno (`arduino_uno_farm_security`)**: Local motion detection, environmental monitoring, voice playback, and bulb control → USB Serial → Raspberry Pi 4.
+- **Stable Controller Identification**: Ports are resolved dynamically via `/dev/serial/by-id/`, USB hardware serial numbers, `server/controller_map.json`, or `IDENTIFY` serial handshake rather than assuming `/dev/ttyUSB0` or `/dev/ttyACM0` never change.
+
+### Arduino Mega 2560 / Soil Uno Pinout Reference
 - **Pin D2**: Float switch (Water Supply Tank empty interlock)
 - **Pin D4**: Relay 1 — Main Irrigation Water Pump
 - **Pin D5**: Relay 2 — High-Yield Nitrogen (N) Dosing Pump

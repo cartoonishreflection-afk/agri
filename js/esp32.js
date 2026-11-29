@@ -1,11 +1,12 @@
 /**
- * AgriAI Pro v4.5 - Hardware Connectivity (Web Serial & WebSocket)
- * Handles physical dual communication with Arduino Uno and ESP32 microcontrollers.
+ * AgriAI Pro v4.6 - Hardware Connectivity (Raspberry Pi 4 USB Serial & Gateway WebSocket)
+ * Handles physical communication with Arduino Uno & Arduino Mega 2560 controllers
+ * via Raspberry Pi 4 USB Serial or browser Web Serial / Pi 4 Gateway WebSocket.
  * Strictly preserves hardware protocol: DATA,m,t,ph,n,p,k,tank,flow,rain
  */
 
 // ============================================================================
-// 1. WEB SERIAL CONNECTION (ARDUINO / ESP32 USB)
+// 1. WEB SERIAL CONNECTION (ARDUINO UNO / MEGA USB)
 // ============================================================================
 
 window.connectSerial = async function(event) {
@@ -25,7 +26,7 @@ window.connectSerial = async function(event) {
     msg += "• Opera & Brave (with Web Serial enabled)\n\n";
     msg += "Unsupported:\n";
     msg += "• Apple Safari (macOS & iOS) and Firefox (due to platform restrictions).\n\n";
-    msg += "Tip: Connect your Arduino/ESP32 via USB and open http://localhost:3000 in Google Chrome or Microsoft Edge.";
+    msg += "Tip: Connect your Arduino Uno / Mega via USB (or through the Raspberry Pi 4 Hub) and open http://localhost:3000 in Google Chrome or Microsoft Edge.";
     alert(msg);
     if (typeof logTerminal === 'function') {
       logTerminal("[HARDWARE ERROR] Web Serial is unsupported on this browser or origin. Please use Chrome or Edge on localhost/HTTPS.");
@@ -65,10 +66,10 @@ window.connectSerial = async function(event) {
     updateSerialButtonState("connected");
 
     if (typeof logTerminal === 'function') {
-      logTerminal("[SERIAL] ESP32 / Arduino Uno Connected at 9600 Baud via Web Serial!");
+      logTerminal("[SERIAL] Arduino Uno / Mega Connected at 9600 Baud via Web Serial!");
     }
     if (typeof showToast === 'function') {
-      showToast("ESP32/Arduino Connected via Web Serial!", "success");
+      showToast("Arduino Controller Connected via Web Serial!", "success");
     }
 
     // Start listening to the serial stream
@@ -126,7 +127,7 @@ async function readSerialStream(port) {
 }
 
 // ============================================================================
-// 2. WEBSOCKET NETWORK CONNECTION (ESP32 WIFI / ACCESS POINT)
+// 2. WEBSOCKET NETWORK CONNECTION (RASPBERRY PI 4 GATEWAY)
 // ============================================================================
 
 window.openWifiModal = function() {
@@ -165,10 +166,10 @@ function connectWebSocket(ip) {
       setConnectionState(true, 'websocket');
       updateSerialButtonState("connected");
       if (typeof logTerminal === 'function') {
-        logTerminal(`[WS] Connected to ESP32 WebSocket at ${ip}!`);
+        logTerminal(`[WS] Connected to Raspberry Pi 4 Gateway WebSocket at ${ip}!`);
       }
       if (typeof showToast === 'function') {
-        showToast(`Connected to ESP32 at ${ip}`, "success");
+        showToast(`Connected to Raspberry Pi 4 Gateway at ${ip}`, "success");
       }
     };
     ws.onmessage = (event) => handleIncomingTelemetry(event.data.trim());
@@ -210,15 +211,15 @@ function updateSerialButtonState(status) {
       btn.innerHTML = `<span>⏳</span><span>Selecting Port...</span>`;
     } else if (status === "connected") {
       btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-400 text-black flex items-center gap-1.5 shadow-md shadow-emerald-500/30";
-      btn.innerHTML = `<span>✓</span><span>ESP32 Connected (SERIAL)</span>`;
+      btn.innerHTML = `<span>✓</span><span>Arduino Connected (USB)</span>`;
       if (hubStatus) {
-        hubStatus.textContent = "CONNECTED (SERIAL)";
+        hubStatus.textContent = "CONNECTED (USB SERIAL)";
         hubStatus.className = "font-mono text-emerald-400 font-bold";
       }
       if (alertBanner) alertBanner.classList.add('hidden');
     } else {
       btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-1.5";
-      btn.innerHTML = `<span>⚡</span><span id="btn-connect-serial-text">Connect ESP32 (USB)</span>`;
+      btn.innerHTML = `<span>⚡</span><span id="btn-connect-serial-text">Connect Arduino (USB)</span>`;
       if (hubStatus) {
         hubStatus.textContent = (typeof appState !== 'undefined' && appState.simulationMode) ? "SIMULATION MODE" : "HARDWARE OFFLINE";
         hubStatus.className = (typeof appState !== 'undefined' && appState.simulationMode) ? "font-mono text-purple-400 font-bold" : "font-mono text-rose-400 font-bold";
@@ -406,7 +407,7 @@ function initESP32Hardware() {
   const btnConfirm = document.getElementById('btn-confirm-wifi');
   if (btnConfirm) btnConfirm.onclick = window.confirmWifiConnect;
 
-  console.log("⚡ [HARDWARE] ESP32 & Web Serial listeners successfully bound.");
+  console.log("⚡ [HARDWARE] Raspberry Pi 4 & Arduino Web Serial listeners successfully bound.");
 }
 
 // Attach immediately or on DOMContentLoaded

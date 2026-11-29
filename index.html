@@ -139,17 +139,17 @@
             <span id="simulation-mode-label">Simulation Mode: ON</span>
           </button>
 
-          <!-- ESP32 Hardware Connect Dropdown/Buttons -->
+          <!-- Raspberry Pi 4 / Arduino Hardware Connect Dropdown/Buttons -->
           <div class="flex items-center gap-1.5">
             <!-- Web Serial Direct USB Connect Button -->
-            <button id="btn-connect-serial" onclick="connectSerial(event)" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/25 active:scale-95" title="Connect Arduino/ESP32 via Web Serial (USB)">
+            <button id="btn-connect-serial" onclick="connectSerial(event)" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/25 active:scale-95" title="Connect Arduino Uno / Mega via Web Serial (USB)">
               <span>⚡</span>
-              <span id="btn-connect-serial-text">Connect ESP32 (USB)</span>
+              <span id="btn-connect-serial-text">Connect Arduino (USB)</span>
             </button>
-            <!-- WiFi Network Connect Button -->
-            <button id="btn-connect-wifi" onclick="openWifiModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1" title="Connect ESP32 via WiFi WebSocket">
+            <!-- Pi 4 Gateway Network Connect Button -->
+            <button id="btn-connect-wifi" onclick="openWifiModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1" title="Connect Raspberry Pi 4 Gateway via WebSocket">
               <span>📶</span>
-              <span class="hidden sm:inline">WiFi</span>
+              <span class="hidden sm:inline">Pi 4</span>
             </button>
           </div>
 
@@ -417,7 +417,7 @@
                 <span class="text-xl">⚠️</span>
                 <div>
                   <strong class="font-bold text-amber-200">Live Hardware Mode Active — Microcontroller Disconnected</strong>
-                  <p class="text-[11px] text-amber-200/80">Synthetic telemetry drift is halted. Connect your ESP32 or Arduino Uno via Web Serial or WiFi to stream live telemetry.</p>
+                  <p class="text-[11px] text-amber-200/80">Synthetic telemetry drift is halted. Connect your Arduino Uno / Mega via USB Web Serial or Raspberry Pi 4 Gateway to stream live telemetry.</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -1505,7 +1505,7 @@
           <div>
             <h3 id="field-notice-title" class="text-xs font-bold text-amber-300 uppercase tracking-wide">Simulation Mode is Currently Running</h3>
             <p id="field-notice-desc" class="text-xs text-slate-300 mt-0.5">
-              Random drift is enabled for testing. Turn OFF simulation to lock your exact manual slider inputs or connect real ESP32 sensors.
+              Random drift is enabled for testing. Turn OFF simulation to lock your exact manual slider inputs or connect real Arduino / Raspberry Pi 4 sensors.
             </p>
           </div>
         </div>
@@ -1690,7 +1690,7 @@
     </div>
 
     <!-- ==================================================================== -->
-    <!-- TAB 4: ESP32 HUB & LIVE SERIAL TERMINAL                              -->
+    <!-- TAB 4: RASPBERRY PI 4 USB HUB & LIVE SERIAL TERMINAL                   -->
     <!-- ==================================================================== -->
 
         <!-- What-If AI Explainer Card -->
@@ -1848,7 +1848,7 @@
         <div class="glass-card rounded-3xl p-6 space-y-4 sticky top-2 z-20 backdrop-blur-xl shadow-xl">
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
             <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
-            <span>ESP32 Gateway & Protocol Hub</span>
+            <span>Raspberry Pi 4 USB Gateway & Protocol Hub</span>
           </h2>
 
           <div class="space-y-3.5 text-xs">
@@ -1858,14 +1858,14 @@
                 <span id="hub-conn-status" class="font-mono text-purple-400 font-bold">SIMULATION MODE</span>
               </div>
               <p class="text-xs text-slate-400 leading-relaxed">
-                Connect your ESP32 board directly via USB (Chrome / Edge Web Serial) or via WiFi Access Point.
+                Connect your Arduino Uno / Mega 2560 controllers via USB (Raspberry Pi 4 Hub or Chrome / Edge Web Serial) or connect to the Raspberry Pi 4 Gateway.
               </p>
               <div class="flex items-center gap-2 pt-1">
                 <button onclick="connectSerial(event)" class="flex-1 flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 text-black hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md active:scale-95">
-                  <span>⚡</span> <span>Connect ESP32 (USB)</span>
+                  <span>⚡</span> <span>Connect Arduino (USB)</span>
                 </button>
                 <button onclick="openWifiModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center gap-1">
-                  <span>📶</span> <span>WiFi</span>
+                  <span>📶</span> <span>Pi 4</span>
                 </button>
               </div>
             </div>
@@ -1877,7 +1877,7 @@
                 DATA,moisture,temp,ph,n,p,k,tankLow,flowMl,rain
               </code>
               <p class="text-slate-400 text-xs">
-                Arduino Uno streams every 2 seconds via UART. ESP32 bridges to Web Serial / WebSockets.
+                Arduino Uno streams telemetry via USB Serial to Raspberry Pi 4 (or directly via Web Serial). Raspberry Pi 4 manages agronomic decisions and Arduino Mega 2560 relay commands over USB.
               </p>
             </div>
 
@@ -2143,17 +2143,17 @@
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 class="text-sm font-bold text-white flex items-center gap-2">
           <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg>
-          <span>Connect ESP32 via Network (WebSocket)</span>
+          <span>Connect Raspberry Pi 4 Gateway (WebSocket)</span>
         </h3>
         <button id="btn-close-modal" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
       <div class="space-y-3 text-xs">
         <div>
-          <label class="text-slate-300 font-semibold block mb-1.5">ESP32 IP Address or Hostname:</label>
-          <input id="input-esp-ip" type="text" value="192.168.4.1" placeholder="192.168.4.1 or esp32-agri.local" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500 font-mono shadow-inner">
+          <label class="text-slate-300 font-semibold block mb-1.5">Raspberry Pi 4 IP Address or Hostname:</label>
+          <input id="input-esp-ip" type="text" value="raspberrypi.local:3000" placeholder="raspberrypi.local:3000 or 192.168.1.50:3000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500 font-mono shadow-inner">
         </div>
         <p class="text-slate-400 text-xs leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-          Connect your device to the ESP32 WiFi network <strong>"AgriAI-ESP32"</strong> (Password: <code>agri1234</code>) and connect to <code>192.168.4.1</code>.
+          Connect to your Raspberry Pi 4 local network gateway (e.g. <code>raspberrypi.local:3000</code>) or use <strong>Connect Arduino (USB)</strong> for direct Web Serial access.
         </p>
       </div>
       <div class="flex justify-end gap-2.5 pt-2">
