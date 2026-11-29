@@ -1,5 +1,5 @@
 /**
- * AgriAI Pro - Smart Village Security & Perimeter Management
+ * AgriAI Pro - Smart Farm Security & Perimeter Management
  * LDR-Based Entrance Monitoring & Automatic Rural Lighting Subsystem:
  * - Ambient Lux monitoring & automated perimeter lighting relay control
  * - Optical transit beam-break entry/exit counter
@@ -216,7 +216,7 @@ const VillageSecurity = {
               <span class="text-[11px] text-slate-400 font-mono">Ambient Light: ${this.ambientLux} Lux (${isNight ? 'NIGHT' : 'DAYLIGHT'})</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
-              <span>🛡️</span> <span>Smart Village Security & Perimeter LDR Monitoring</span>
+              <span>🛡️</span> <span>Smart Farm Security & Perimeter LDR Monitoring</span>
             </h2>
             <p class="text-xs text-slate-300">
               Autonomous roadway illumination switching via photoresistor lumens, vehicle transit logging, and night perimeter activity detection.

@@ -2453,14 +2453,14 @@ const FarmStudio = {
         zone, status: ci.status, statusBadge: ci.badge, device: ci.device, provenance: ci.provenance,
         timestamp: timestampStr,
         history: "24/7 LDR streetlamp automation + PIR perimeter intrusion logging",
-        accent: "border-blue-500/40", titleColor: "text-blue-400", sectionTitle: "Village Security & LDR Node",
+        accent: "border-blue-500/40", titleColor: "text-blue-400", sectionTitle: "Farm Security & LDR Node",
         readings: [
           { label: "Ambient Light", val: this.isNightMode ? "18 Lux (Night)" : "340 Lux (Day)" },
           { label: "PIR Intrusion", val: vsData && vsData.intrusion ? "TRIGGERED" : "SECURE (0)" },
           { label: "Streetlamps", val: this.isNightMode ? "ON (LDR Auto)" : "STANDBY" },
           { label: "Gate Transit", val: "NOMINAL" }
         ],
-        actionBtn: `<button onclick="AgriNav.navigateTo('section-village-security')" class="w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow">🛡️ Open Village Security</button>`
+        actionBtn: `<button onclick="AgriNav.navigateTo('section-farm-security')" class="w-full py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow">🛡️ Open Village Security</button>`
       };
     }
 
@@ -2759,7 +2759,7 @@ const FarmStudio = {
       { type: "iot_pole", x: 4, z: -2, name: "Central RPi4 + Arduino Uno Telemetry Mast" },
       { type: "anemometer", x: -4, z: -26, name: "Village Weather & Wind Station" },
       { type: "soil_probe", x: -10, z: -14, name: "LoRa Multi-Depth Soil Probe" },
-      { type: "security_gate", x: 0, z: 38, name: "Village Security Gate & LDR Beacon" },
+      { type: "security_gate", x: 0, z: 38, name: "Farm Security Gate & LDR Beacon" },
       { type: "security_post", x: -12, z: 36, name: "West Perimeter CCTV & PIR Tower" },
       { type: "security_post", x: 12, z: 36, name: "East Perimeter CCTV & PIR Tower" },
       { type: "fruit_tree", x: 14, z: 24, name: "Community Agro-Forestry Tree" },
