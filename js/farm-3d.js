@@ -27,7 +27,7 @@ const FarmStudio = {
   toolMode: "select", // "select" | "place"
   selectedPaletteItem: "raised_bed",
   gridSnap: 2, // in meters: 1, 2, 5, or 0 (free)
-  activeCategory: "terrain",
+  activeCategory: "village",
 
   // 3D Scene Objects & History
   objects: [], // Array of placed items: { id, type, name, category, mesh, x, y, z, rotationY, properties }
