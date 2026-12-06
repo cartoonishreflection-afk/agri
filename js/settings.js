@@ -56,9 +56,12 @@
         <!-- 1. User Account Profile & Role Card -->
         <div class="ds-card p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7 flex items-center gap-4">
-            ${user && user.picture
-              ? `<img src="${escapeHtml(user.picture)}" alt="${escapeHtml(user.name)}" class="w-16 h-16 rounded-2xl object-cover border border-[var(--ds-border-strong)]"/>`
-              : `<div class="w-16 h-16 rounded-2xl bg-[var(--ds-accent-soft)] border border-[var(--ds-border-strong)] flex items-center justify-center text-2xl">👤</div>`
+            ${user
+              ? `<div class="relative w-16 h-16 rounded-2xl bg-[var(--ds-accent-soft)] border border-[var(--ds-border-strong)] flex items-center justify-center text-lg font-extrabold text-[var(--ds-accent)] overflow-hidden shrink-0">
+                  <span>${escapeHtml((user.name || user.email || "U").split(/\s+/).slice(0,2).map(p => p[0] ? p[0].toUpperCase() : "").join(""))}</span>
+                  ${user.picture ? `<img src="${escapeHtml(user.picture)}" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"/>` : ""}
+                </div>`
+              : `<div class="w-16 h-16 rounded-2xl bg-[var(--ds-accent-soft)] border border-[var(--ds-border-strong)] flex items-center justify-center text-sm font-bold text-[var(--ds-accent)] shrink-0">Guest</div>`
             }
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">

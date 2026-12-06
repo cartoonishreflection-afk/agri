@@ -48,7 +48,19 @@ window.syncOperationalUI = function () {
   // Sync Top Pill Crop & Gateway Indicator
   const topCropEl = document.getElementById("topbar-active-crop");
   if (topCropEl && appState.cropProfile) {
-    topCropEl.textContent = appState.cropProfile.name || "Wheat";
+    topCropEl.textContent = appState.cropProfile.name || "Tomato";
+  }
+  const selCropEl = document.getElementById("selectedCropDisplay");
+  if (selCropEl && appState.cropProfile && appState.cropProfile.name) {
+    selCropEl.textContent = appState.cropProfile.name;
+  }
+  const sciEl = document.getElementById("cropScientificDisplay");
+  if (sciEl && appState.cropProfile && appState.cropProfile.scientific) {
+    sciEl.textContent = appState.cropProfile.scientific;
+  }
+  const catBadgeEl = document.getElementById("cropCategoryBadge");
+  if (catBadgeEl && appState.cropProfile && (appState.cropProfile.categoryName || appState.cropProfile.category)) {
+    catBadgeEl.textContent = appState.cropProfile.categoryName || appState.cropProfile.category;
   }
 
   const topAutoEl = document.getElementById("btn-toggle-autodose");

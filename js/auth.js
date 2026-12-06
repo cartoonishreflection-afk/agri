@@ -163,18 +163,19 @@
       .map((p) => p[0] ? p[0].toUpperCase() : "")
       .join("");
     const avatarHtml = u.picture
-      ? `<img src="${escapeHtml(u.picture)}" alt="${escapeHtml(u.name)}" class="w-7 h-7 rounded-full object-cover border border-[var(--ds-border-strong)]"/>`
-      : `<span class="w-7 h-7 rounded-full bg-[var(--ds-accent)] text-white text-xs font-bold flex items-center justify-center">${initials}</span>`;
+      ? `<span class="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--ds-accent-soft)] text-[var(--ds-accent)] text-[11px] font-bold overflow-hidden border border-[var(--ds-border-strong)] shrink-0">${initials}<img src="${escapeHtml(u.picture)}" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"/></span>`
+      : `<span class="w-7 h-7 rounded-full bg-[var(--ds-accent)] text-white text-xs font-bold flex items-center justify-center shrink-0">${initials}</span>`;
+    const gearSvg = window.AgriIcons ? window.AgriIcons.svg("settings", "w-3.5 h-3.5") : "Set";
 
     slot.innerHTML = `
-      <div class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-full border border-[var(--ds-border)] bg-[var(--ds-bg-card)] whitespace-nowrap shrink-0">
+      <div class="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full border border-[var(--ds-border)] bg-[var(--ds-bg-card)] whitespace-nowrap shrink-0">
         ${avatarHtml}
-        <div class="hidden md:block leading-tight text-left">
-          <div class="text-xs font-bold max-w-[110px] truncate">${escapeHtml(u.name)}</div>
+        <div class="hidden xl:block leading-tight text-left">
+          <div class="text-xs font-bold max-w-[96px] truncate">${escapeHtml(u.name)}</div>
           <div class="text-[10px] text-[var(--ds-accent)] font-semibold">${escapeHtml(u.role)}</div>
         </div>
-        <button type="button" onclick="showSection('settings')" title="Account & Settings" class="text-xs px-1.5 py-1 rounded-full hover:bg-[var(--ds-bg-subtle)]">⚙️</button>
-        <button type="button" onclick="AgriAuth.signOut()" title="Sign Out" class="text-xs px-2 py-1 rounded-full hover:bg-rose-500/20 text-rose-400 font-semibold whitespace-nowrap">Sign Out</button>
+        <button type="button" onclick="showSection('settings')" title="Account & Settings" aria-label="Account Settings" class="p-1.5 rounded-full hover:bg-[var(--ds-bg-subtle)] text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]">${gearSvg}</button>
+        <button type="button" onclick="AgriAuth.signOut()" title="Sign Out" class="text-[11px] px-2 py-1 rounded-full hover:bg-rose-500/20 text-rose-400 font-semibold whitespace-nowrap">Sign Out</button>
       </div>
     `;
   }

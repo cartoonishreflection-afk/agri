@@ -295,7 +295,7 @@ const PiHub = (function () {
               <p class="text-[10px] text-slate-400">Hardware Execution Controller (D4–D8 5-Relay Array)</p>
             </div>
             <div class="pt-2 border-t border-slate-900 flex justify-between items-center text-[10px] font-mono text-slate-500">
-              <span>${mega.port}</span>
+              <span>${mega.port || "USB Auto-Detect"}</span>
               <button onclick="PiHub.dispatchMegaCommand(0, 3000, 'Manual Test Pulse')" class="text-emerald-400 hover:underline font-bold">⚡ Test Pulse</button>
             </div>
           </div>
@@ -311,7 +311,7 @@ const PiHub = (function () {
               <p class="text-[10px] text-slate-400">IR sensors, 2 Servos, 16x2 LCD, DHT11, MQ-2 Smoke</p>
             </div>
             <div class="pt-2 border-t border-slate-900 flex justify-between items-center text-[10px] font-mono text-slate-500">
-              <span>${unoAnimal.port}</span>
+              <span>${unoAnimal.port || "USB Auto-Detect"}</span>
               <span class="text-slate-400">Local MCU Loop</span>
             </div>
           </div>
@@ -327,7 +327,7 @@ const PiHub = (function () {
               <p class="text-[10px] text-slate-400">PIR Motion, LDR Lux, ISD1820 Voice Module, 220V Bulb</p>
             </div>
             <div class="pt-2 border-t border-slate-900 flex justify-between items-center text-[10px] font-mono text-slate-500">
-              <span>${unoSecurity.port}</span>
+              <span>${unoSecurity.port || "USB Auto-Detect"}</span>
               <span class="text-slate-400">Local MCU Loop</span>
             </div>
           </div>
@@ -343,7 +343,7 @@ const PiHub = (function () {
               <p class="text-[10px] text-slate-400">15 kWp PV Array, INA219 Shunt, LiFePO4 BMS Modbus</p>
             </div>
             <div class="pt-2 border-t border-slate-900 flex justify-between items-center text-[10px] font-mono text-slate-500">
-              <span>${unoSolar.port}</span>
+              <span>${unoSolar.port || "USB Auto-Detect"}</span>
               <span class="text-slate-400">Telemetry Gateway</span>
             </div>
           </div>
