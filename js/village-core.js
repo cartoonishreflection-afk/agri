@@ -138,7 +138,7 @@ const VillageCore = (function () {
    * Render the Village Intelligence Core central command interface
    */
   function renderCommandHub(containerId) {
-    const target = document.getElementById(containerId || 'village-command-container');
+    const target = document.getElementById(containerId || 'village-core-hub-container');
     if (!target) return;
 
     const insights = evaluateMultiSystem();
@@ -406,7 +406,7 @@ const VillageCore = (function () {
 
   return {
     init: function () {
-      renderCommandHub('village-command-container');
+      renderCommandHub('village-core-hub-container');
     },
     renderCommandHub: renderCommandHub,
     switchTab: switchTab,

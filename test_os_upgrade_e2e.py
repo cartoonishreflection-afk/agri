@@ -291,8 +291,62 @@ class TestFrontendUpgradeAndIntegrity(unittest.TestCase):
             self.assertNotIn("GOCSPX" + "-", cfg_txt)
         sw_txt = self._read("sw.js")
         self.assertIn("isCodeAsset", sw_txt)
+        self.assertIn("/js/icons.js", sw_txt)
         pwa_txt = self._read("js/pwa.js")
         self.assertIn("updateViaCache", pwa_txt)
+
+    def test_redesign_24_templates_8_packs_icons_and_builder(self):
+        css = self._read("css/design-system.css")
+        ds = self._read("js/design-system.js")
+        custom = self._read("js/dashboard-customization.js")
+        icons = self._read("js/icons.js")
+        nav = self._read("js/navigation.js")
+        html = self._read("index.html")
+        tg = self._read("js/theme-gallery.js")
+
+        # 8 Design Packs + Typography + Density
+        for pack in [
+            "agri-emerald",
+            "enterprise",
+            "scientific-intelligence",
+            "minimal-comfort",
+            "natural-earth",
+            "midnight-farm",
+            "premium-glass",
+            "professional-light",
+        ]:
+            self.assertIn(pack, css)
+            self.assertIn(pack, ds)
+        for typo in ["simple", "modern", "classic"]:
+            self.assertIn(f'data-font-preset="{typo}"', css)
+            self.assertIn(f"id: '{typo}'", ds.replace('"', "'"))
+        self.assertIn('data-density="compact"', css)
+        self.assertIn('data-density="comfortable"', html)
+        self.assertIn("comfortable", ds)
+
+        # Crisp vector icons & AgrixAI spatial chrome
+        self.assertIn("window.AgriIcons", icons)
+        self.assertIn('src="js/icons.js"', html)
+        self.assertIn("os-capsule-nav", html)
+        self.assertIn("os-command-palette", nav)
+        self.assertIn('id="theme-legacy-palette-grid"', html)
+        self.assertIn("theme-legacy-palette-grid", tg)
+
+        # 24 Dashboard Templates across 6 categories + Full Custom Dashboard Builder
+        template_ids = re.findall(r'layoutMode:\s*"([^"]+)"', custom)
+        self.assertGreaterEqual(len(template_ids), 24, f"Expected >=24 dashboard templates, got {len(template_ids)}")
+        for fn_name in [
+            "openCreateWizard",
+            "startBuilderDraft",
+            "saveBuilderDraft",
+            "cancelBuilderDraft",
+            "duplicateActiveLayout",
+            "confirmDelete",
+            "setAsDefault",
+            "moveWidget",
+            "cycleWidgetSpan",
+        ]:
+            self.assertIn(fn_name, custom, f"Custom dashboard method missing: {fn_name}")
 
 
 if __name__ == "__main__":

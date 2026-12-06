@@ -112,12 +112,18 @@ const FarmManager = {
     const container = document.getElementById("farms-grid-container");
     if (!container) return;
 
+    const pinIcon = window.AgriIcons ? window.AgriIcons.svg("pin", "w-3.5 h-3.5 text-[var(--ds-accent)]") : "";
+    const editIcon = window.AgriIcons ? window.AgriIcons.svg("edit", "w-3.5 h-3.5") : "Edit";
+    const trashIcon = window.AgriIcons ? window.AgriIcons.svg("trash", "w-3.5 h-3.5") : "Del";
+    const farmIcon = window.AgriIcons ? window.AgriIcons.svg("farms", "w-6 h-6 text-[var(--ds-accent)]") : "";
+
     if (this.farms.length === 0) {
       container.innerHTML = `
-        <div class="col-span-full py-12 text-center text-slate-400">
-          <p class="text-3xl mb-2">🌾</p>
-          <p class="font-bold text-white">No farms configured yet.</p>
-          <p class="text-xs">Click 'Add New Farm' to create your first agricultural profile.</p>
+        <div class="col-span-full os-empty-state">
+          <div class="os-empty-icon mx-auto mb-3">${farmIcon}</div>
+          <p class="font-bold text-sm">No farms configured yet.</p>
+          <p class="text-xs text-[var(--ds-text-muted)] mt-1">Create a farm profile to bind zones, soil baselines, and hardware nodes.</p>
+          <button type="button" onclick="FarmManager.openCreateModal()" class="lime-pill-btn px-4 py-2 text-xs mt-4">+ Create Farm Profile</button>
         </div>
       `;
       return;
@@ -126,66 +132,66 @@ const FarmManager = {
     container.innerHTML = this.farms.map(farm => {
       const isSelected = window.currentActiveFarm && window.currentActiveFarm.id === farm.id;
       return `
-        <div class="group relative rounded-2xl bg-slate-900/90 border ${isSelected ? "border-emerald-500 shadow-lg shadow-emerald-500/10" : "border-slate-800 hover:border-slate-700"} p-5 flex flex-col justify-between transition-all">
+        <div class="group relative os-panel p-5 flex flex-col justify-between transition-all ${isSelected ? "ring-2 ring-[var(--ds-accent)] border-[var(--ds-accent)]" : ""}">
           <div>
             <div class="flex items-start justify-between gap-3 mb-3">
               <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isSelected ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-slate-800 text-slate-400"}">
-                  ${isSelected ? "● Active Farm" : farm.farmType || "Standard"}
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isSelected ? "bg-[var(--ds-accent-soft)] text-[var(--ds-accent)] border border-[var(--ds-accent)]" : "bg-[var(--ds-bg-subtle)] text-[var(--ds-text-muted)]"}">
+                  ${isSelected ? "Active Farm" : farm.farmType || "Standard"}
                 </span>
-                <h3 class="text-lg font-bold text-white mt-1 group-hover:text-emerald-400 transition-colors">${farm.name}</h3>
-                <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
-                  <span>📍</span> ${farm.location || "Unspecified location"}
+                <h3 class="text-lg font-bold mt-1.5 group-hover:text-[var(--ds-accent)] transition-colors">${farm.name}</h3>
+                <p class="text-xs text-[var(--ds-text-muted)] flex items-center gap-1 mt-0.5">
+                  ${pinIcon} <span>${farm.location || "Unspecified location"}</span>
                 </p>
               </div>
               <div class="flex items-center gap-1">
-                <button onclick="FarmManager.openEditModal('${farm.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs" title="Edit Farm Profile">
-                  ✏️
+                <button type="button" onclick="FarmManager.openEditModal('${farm.id}')" class="p-2 rounded-xl border border-[var(--ds-border)] hover:border-[var(--ds-border-strong)]" title="Edit Farm Profile" aria-label="Edit Farm Profile">
+                  ${editIcon}
                 </button>
-                <button onclick="FarmManager.deleteFarmPrompt('${farm.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 text-xs" title="Delete Farm">
-                  🗑️
+                <button type="button" onclick="FarmManager.deleteFarmPrompt('${farm.id}')" class="p-2 rounded-xl border border-[var(--ds-border)] hover:border-rose-500/60 hover:text-rose-500" title="Delete Farm" aria-label="Delete Farm">
+                  ${trashIcon}
                 </button>
               </div>
             </div>
 
-            <p class="text-xs text-slate-300 mb-4 line-clamp-2">${farm.description || "No description provided."}</p>
+            <p class="text-xs text-[var(--ds-text-muted)] mb-4 line-clamp-2">${farm.description || "No description provided."}</p>
 
-            <div class="grid grid-cols-2 gap-2 text-[11px] mb-4 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+            <div class="grid grid-cols-2 gap-2 text-[11px] mb-4 os-subcard p-3">
               <div>
-                <span class="text-slate-500 block">Total Area</span>
-                <span class="font-bold text-white">${farm.area} ${farm.areaUnit}</span>
+                <span class="text-[var(--ds-text-muted)] block">Total Area</span>
+                <span class="font-bold font-mono">${farm.area} ${farm.areaUnit}</span>
               </div>
               <div>
-                <span class="text-slate-500 block">Soil Type</span>
-                <span class="font-bold text-emerald-400">${farm.soilType || "--"}</span>
+                <span class="text-[var(--ds-text-muted)] block">Soil Type</span>
+                <span class="font-bold text-[var(--ds-accent)]">${farm.soilType || "--"}</span>
               </div>
               <div>
-                <span class="text-slate-500 block">Irrigation</span>
-                <span class="font-bold text-cyan-300">${farm.irrigationMethod || "--"}</span>
+                <span class="text-[var(--ds-text-muted)] block">Irrigation</span>
+                <span class="font-bold">${farm.irrigationMethod || "--"}</span>
               </div>
               <div>
-                <span class="text-slate-500 block">Controller</span>
-                <span class="font-bold text-amber-300">${farm.hardwareConfig ? farm.hardwareConfig.controller : "Virtual"}</span>
+                <span class="text-[var(--ds-text-muted)] block">Controller</span>
+                <span class="font-bold font-mono">${farm.hardwareConfig ? farm.hardwareConfig.controller : "Virtual"}</span>
               </div>
             </div>
 
             <div class="mb-4">
-              <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1.5">Primary Crops</span>
-              <div class="flex flex-wrap gap-1">
+              <span class="text-[10px] text-[var(--ds-text-muted)] font-bold uppercase tracking-wider block mb-1.5">Primary Crops</span>
+              <div class="flex flex-wrap gap-1.5">
                 ${(farm.primaryCrops || []).map(c => `
-                  <span class="px-2 py-0.5 rounded-lg bg-emerald-950/60 border border-emerald-800/50 text-[10px] text-emerald-300 font-medium">🌱 ${c}</span>
-                `).join("") || "<span class='text-[10px] text-slate-500'>None listed</span>"}
+                  <span class="px-2 py-0.5 rounded-full bg-[var(--ds-accent-soft)] text-[10px] text-[var(--ds-accent)] font-semibold">${c}</span>
+                `).join("") || "<span class='text-[10px] text-[var(--ds-text-muted)]'>None listed</span>"}
               </div>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <div class="pt-3 border-t border-[var(--ds-border)] flex items-center justify-between gap-2">
             ${isSelected ? `
-              <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Live Dashboard Connected
+              <span class="text-xs font-bold text-[var(--ds-accent)] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[var(--ds-accent)] animate-pulse"></span> Live Workspace Bound
               </span>
             ` : `
-              <button onclick="FarmManager.setActiveFarm('${farm.id}', true)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-bold text-xs transition-all shadow">
+              <button type="button" onclick="FarmManager.setActiveFarm('${farm.id}', true)" class="os-btn-secondary w-full text-xs">
                 Switch to this Farm
               </button>
             `}

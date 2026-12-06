@@ -48,42 +48,42 @@ const AgriPredictions = {
     const crop = (typeof appState !== "undefined" && appState.cropProfile) ? appState.cropProfile : null;
 
     container.innerHTML = `
-      <div class="space-y-6">
-        <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-800/40">
+      <div class="space-y-5">
+        <div class="os-hero-header">
           <div class="flex items-center gap-2 mb-2">
             ${renderSourceBadge(DataSources.AI_ESTIMATE)}
-            <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider">Evapotranspiration & Soil Moisture Decay Model</span>
+            <span class="text-xs text-[var(--ds-accent)] font-bold uppercase tracking-wider">Evapotranspiration &amp; Soil Moisture Decay Model</span>
           </div>
-          <h2 class="text-xl font-bold text-white">Crop Water Stress Forecast</h2>
-          <p class="text-xs text-slate-300 mt-1 max-w-2xl">
-            Calculated based on current soil telemetry, crop water consumption profile (${crop ? crop.waterLevel : "Moderate"}), and atmospheric vapor pressure deficit.
+          <h2 class="text-xl font-bold">Crop Water Stress Forecast</h2>
+          <p class="text-xs text-[var(--ds-text-muted)] mt-1 max-w-2xl">
+            Calculated from current soil telemetry, crop water consumption profile (${crop ? crop.waterLevel : "Moderate"}), and atmospheric vapor pressure deficit.
           </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-            <span class="text-slate-400 text-xs block">Estimated Daily Moisture Loss</span>
-            <strong class="text-2xl text-emerald-400 block mt-1">-${pred.dailyLossRate}% / day</strong>
-            <span class="text-[10px] text-slate-500">Soil profile depletion</span>
+          <div class="os-subcard p-4">
+            <span class="text-[var(--ds-text-muted)] text-xs block">Estimated Daily Moisture Loss</span>
+            <strong class="text-2xl font-mono text-[var(--ds-accent)] block mt-1">-${pred.dailyLossRate}% / day</strong>
+            <span class="text-[10px] text-[var(--ds-text-muted)]">Soil profile depletion</span>
           </div>
-          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-            <span class="text-slate-400 text-xs block">Next Irrigation Window</span>
-            <strong class="text-2xl ${pred.daysUntilIrrigation == 0 ? "text-amber-400" : "text-white"} block mt-1">
+          <div class="os-subcard p-4">
+            <span class="text-[var(--ds-text-muted)] text-xs block">Next Irrigation Window</span>
+            <strong class="text-2xl font-mono ${pred.daysUntilIrrigation == 0 ? "text-amber-500" : ""} block mt-1">
               ${pred.daysUntilIrrigation == 0 ? "Due Now" : `In ~${pred.daysUntilIrrigation} days`}
             </strong>
-            <span class="text-[10px] text-slate-500">Before reaching stress threshold</span>
+            <span class="text-[10px] text-[var(--ds-text-muted)]">Before reaching stress threshold</span>
           </div>
-          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-            <span class="text-slate-400 text-xs block">Projected Moisture (3 Days)</span>
-            <strong class="text-2xl text-cyan-300 block mt-1">${pred.estimatedDepletion3Days}%</strong>
-            <span class="text-[10px] text-slate-500">Without rainfall / irrigation</span>
+          <div class="os-subcard p-4">
+            <span class="text-[var(--ds-text-muted)] text-xs block">Projected Moisture (3 Days)</span>
+            <strong class="text-2xl font-mono block mt-1">${pred.estimatedDepletion3Days}%</strong>
+            <span class="text-[10px] text-[var(--ds-text-muted)]">Without rainfall or irrigation</span>
           </div>
-          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-            <span class="text-slate-400 text-xs block">Immediate Stress Risk</span>
-            <strong class="text-2xl ${pred.stressRisk === "HIGH" ? "text-rose-400" : pred.stressRisk === "MODERATE" ? "text-amber-400" : "text-emerald-400"} block mt-1">
+          <div class="os-subcard p-4">
+            <span class="text-[var(--ds-text-muted)] text-xs block">Immediate Stress Risk</span>
+            <strong class="text-2xl font-mono ${pred.stressRisk === "HIGH" ? "text-rose-500" : pred.stressRisk === "MODERATE" ? "text-amber-500" : "text-[var(--ds-accent)]"} block mt-1">
               ${pred.stressRisk}
             </strong>
-            <span class="text-[10px] text-slate-500">Agronomic physiological index</span>
+            <span class="text-[10px] text-[var(--ds-text-muted)]">Agronomic physiological index</span>
           </div>
         </div>
       </div>

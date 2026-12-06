@@ -130,12 +130,15 @@ const AlertCenter = {
     const container = document.getElementById("alerts-view-container");
     if (!container) return;
 
+    const iconCheck = window.AgriIcons ? window.AgriIcons.svg("check", "w-7 h-7 text-emerald-500") : "OK";
+    const iconWarn = window.AgriIcons ? window.AgriIcons.svg("alert", "w-4 h-4 text-[var(--ds-accent)]") : "!";
+
     if (this.activeAlerts.length === 0) {
       container.innerHTML = `
-        <div class="p-12 text-center rounded-2xl bg-slate-900 border border-slate-800 text-slate-400">
-          <span class="text-4xl block mb-2">✅</span>
-          <h3 class="text-base font-bold text-white">All Agronomic Systems Normal</h3>
-          <p class="text-xs mt-1 text-slate-400">No active hardware faults, nutrient stress, or lockout alerts detected.</p>
+        <div class="os-empty-state">
+          <div class="os-empty-icon mx-auto mb-3">${iconCheck}</div>
+          <h3 class="text-base font-bold">All Agronomic Systems Normal</h3>
+          <p class="text-xs mt-1 text-[var(--ds-text-muted)] max-w-md mx-auto">No active hardware faults, nutrient stress, or lockout alerts detected across field telemetry.</p>
         </div>
       `;
       return;
@@ -143,9 +146,12 @@ const AlertCenter = {
 
     container.innerHTML = `
       <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Agronomic & Hardware Alerts (${this.activeAlerts.length})</span>
-          <button onclick="AlertCenter.clearAll()" class="text-xs text-slate-400 hover:text-white px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition-all">
+        <div class="os-panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--ds-accent)] block">Exception Queue</span>
+            <h3 class="text-sm font-bold">Active Agronomic &amp; Hardware Alerts (${this.activeAlerts.length})</h3>
+          </div>
+          <button onclick="AlertCenter.clearAll()" class="os-btn-secondary text-xs">
             Dismiss All
           </button>
         </div>
@@ -154,26 +160,26 @@ const AlertCenter = {
           ${this.activeAlerts.map(a => {
             const isCrit = a.severity === "CRITICAL";
             const isWarn = a.severity === "WARNING";
-            const borderCol = isCrit ? "border-rose-600/70 bg-rose-950/30" : isWarn ? "border-amber-600/70 bg-amber-950/30" : "border-blue-600/70 bg-blue-950/30";
-            const badgeCol = isCrit ? "bg-rose-500 text-white" : isWarn ? "bg-amber-500 text-black font-bold" : "bg-blue-500 text-white";
+            const accentCol = isCrit ? "border-l-4 border-l-rose-500" : isWarn ? "border-l-4 border-l-amber-500" : "border-l-4 border-l-sky-500";
+            const badgeCol = isCrit ? "bg-rose-500/15 text-rose-500 border-rose-500/30" : isWarn ? "bg-amber-500/15 text-amber-500 border-amber-500/30" : "bg-sky-500/15 text-sky-500 border-sky-500/30";
 
             return `
-              <div class="p-4 rounded-xl border ${borderCol} flex flex-col sm:flex-row items-start justify-between gap-4 transition-all">
+              <div class="os-subcard p-4 ${accentCol} flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div class="space-y-1.5 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badgeCol}">${a.severity}</span>
-                    <h4 class="font-bold text-white text-sm">${a.title}</h4>
+                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${badgeCol}">${a.severity}</span>
+                    <h4 class="font-bold text-sm">${a.title}</h4>
                     ${renderSourceBadge(a.source)}
-                    <span class="text-[10px] text-slate-500">${new Date(a.timestamp).toLocaleTimeString()}</span>
+                    <span class="text-[10px] font-mono text-[var(--ds-text-muted)]">${new Date(a.timestamp).toLocaleTimeString()}</span>
                   </div>
-                  <p class="text-xs text-slate-300 leading-relaxed">${a.explanation}</p>
-                  <div class="text-[11px] text-emerald-400 font-medium flex items-center gap-1.5 pt-1">
-                    <span>💡 Action:</span>
-                    <span>${a.action}</span>
+                  <p class="text-xs text-[var(--ds-text-muted)] leading-relaxed">${a.explanation}</p>
+                  <div class="text-[11px] text-[var(--ds-accent)] font-medium flex items-center gap-1.5 pt-1">
+                    ${iconWarn}
+                    <span>Recommended action: ${a.action}</span>
                   </div>
                 </div>
 
-                <button onclick="AlertCenter.dismiss('${a.id}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs shrink-0">
+                <button onclick="AlertCenter.dismiss('${a.id}')" class="os-btn-secondary text-xs shrink-0">
                   Dismiss
                 </button>
               </div>

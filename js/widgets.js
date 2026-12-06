@@ -1,62 +1,71 @@
 /* ============================================================================
-   AgriAI Pro v4.6 — Modular 7-Category Widget Registry & Renderer (js/widgets.js)
-   Preserves all telemetry DOM IDs (#val-moisture, #val-ph, #val-n, etc.) while
-   providing full Widget Library support across all 7 categories.
+   AgriAI Pro — Unified Widget Library & Registry (js/widgets.js)
+   Exposes every genuine agronomic, weather, soil, AI, twin, village & hardware
+   module as configurable widgets with clear provenance badges.
    Strictly read-only presentation: NEVER issues actuator/relay commands.
-============================================================================ */
+   ============================================================================ */
 
 (function () {
   const WIDGET_CATEGORIES = [
-    { id: "agriculture", label: "Agriculture", icon: "🌾" },
-    { id: "soil", label: "Soil", icon: "🧪" },
-    { id: "water", label: "Water & Weather", icon: "💧" },
-    { id: "ai", label: "AI Intelligence", icon: "🤖" },
-    { id: "twin", label: "Digital Twin", icon: "🗺️" },
-    { id: "village", label: "Smart Village", icon: "🏘️" },
-    { id: "hardware", label: "Hardware", icon: "🔌" },
+    { id: "agriculture", label: "Agriculture", iconName: "crops" },
+    { id: "soil", label: "Soil & Nutrients", iconName: "soil" },
+    { id: "water", label: "Water & Weather", iconName: "water" },
+    { id: "ai", label: "AI & Analytics", iconName: "bot" },
+    { id: "twin", label: "Digital Twin", iconName: "studio" },
+    { id: "village", label: "Smart Village", iconName: "village" },
+    { id: "hardware", label: "Hardware", iconName: "hardware" },
   ];
 
-  // Canonical catalog of all widgets (maps both core existing HTML widget IDs & add-on widgets)
+  function getProvenanceChip() {
+    const s = window.appState || {};
+    if (s.simulationMode === false) {
+      return window.AgriPiHub && window.AgriPiHub.online
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">LIVE HARDWARE</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/20 text-slate-300 border border-slate-500/35">UNAVAILABLE (OFFLINE)</span>';
+    }
+    return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">SIMULATED</span>';
+  }
+
   const WIDGET_CATALOG = [
     {
       id: "widget-crop-target",
-      title: "Active Crop & Health Score",
+      title: "Crop Health & Target Setpoint",
       category: "agriculture",
       defaultSpan: 4,
       coreStatic: true,
-      desc: "Target crop band, health ring/badge and optimal moisture threshold.",
+      desc: "Target moisture band, active cultivar profile, and threshold lock indicator.",
     },
     {
       id: "widget-moisture",
-      title: "Soil Moisture & Target Gauge",
+      title: "Soil Moisture & Trend Sparkline",
       category: "soil",
       defaultSpan: 4,
       coreStatic: true,
-      desc: "Live moisture telemetry percentage relative to active crop setpoint.",
+      desc: "Real-time or simulated soil volumetric moisture with circular target gauge.",
     },
     {
       id: "widget-temp-vpd",
-      title: "Microclimate Temp & VPD",
+      title: "Temperature & VPD Microclimate",
       category: "water",
       defaultSpan: 4,
       coreStatic: true,
-      desc: "Ambient air temperature, relative humidity and calculated VPD kPa.",
+      desc: "Canopy ambient temperature and calculated vapor pressure deficit (kPa).",
     },
     {
       id: "widget-ph",
-      title: "Soil pH & Alkalinity",
+      title: "Soil pH & Alkalinity Balance",
       category: "soil",
       defaultSpan: 4,
       coreStatic: true,
-      desc: "Soil acidity/alkalinity sensor readout with buffer zone indicator.",
+      desc: "Root-zone pH level monitored against acidic lime dosing threshold (pH 6.2).",
     },
     {
       id: "widget-npk",
-      title: "Soil N-P-K Macronutrients",
+      title: "Soil N-P-K Macronutrient Triad",
       category: "soil",
       defaultSpan: 8,
       coreStatic: true,
-      desc: "Nitrogen, Phosphorus and Potassium concentrations vs agronomic targets.",
+      desc: "Nitrogen, Phosphorus and Potassium concentration bars vs crop targets.",
     },
     {
       id: "widget-rain-lockout",
@@ -64,119 +73,187 @@
       category: "water",
       defaultSpan: 4,
       coreStatic: true,
-      desc: "Rain probability sensor and automatic >15% irrigation safety lockout.",
+      desc: "Field rain intensity readout and automatic >15% pump lockout safety status.",
     },
     {
       id: "widget-tank-level",
-      title: "Reservoir Tank & Float D2",
+      title: "Water Tank Float D2 & Total Flow",
       category: "water",
       defaultSpan: 4,
       coreStatic: true,
-      desc: "Overhead tank fill state and physical float switch safety status.",
+      desc: "Overhead tank safety float (Pin D2) and cumulative INT1 Hall pulse flow.",
     },
     {
       id: "widget-irrigation-actuators",
-      title: "Relay & Irrigation Activity Monitor",
+      title: "Irrigation Relay Matrix Monitor",
       category: "agriculture",
       defaultSpan: 8,
       coreStatic: true,
-      desc: "Read-only pump/solenoid relay states (D4–D8) & safe Autopilot navigation.",
+      desc: "5-channel relay status (Water, N, P, K, Lime) with mutex safety interlock.",
     },
     {
       id: "widget-weather-preview",
-      title: "14-Day Weather Forecast Digest",
+      title: "Weather Intelligence Digest",
       category: "water",
       defaultSpan: 6,
       coreStatic: true,
-      desc: "Live Open-Meteo precipitation & temperature outlook for field planning.",
+      desc: "Live Open-Meteo precipitation & microclimate summary with direct forecast jump.",
     },
     {
       id: "widget-alerts-summary",
-      title: "Agronomic Alerts & Advisories",
+      title: "Alerts & Safety Watchdog",
       category: "ai",
       defaultSpan: 6,
       coreStatic: true,
-      desc: "Threshold alerts, stress notifications and sensor diagnostic flags.",
+      desc: "Moisture deficit, rain lockout, tank empty & pH anomaly notifications.",
     },
-    // --- Modular Dynamic Add-On Widgets across AI, Twin, Village, Hardware, Soil & Agriculture ---
+    {
+      id: "widget-water-intelligence",
+      title: "Water Intelligence Summary",
+      category: "water",
+      defaultSpan: 6,
+      coreStatic: false,
+      desc: "Delivered irrigation liters, active pump duty cycles & drip conservation ratio.",
+      renderBody: () => {
+        const t = (window.appState && window.appState.telemetry) || {};
+        const flowMl = Number(t.flowMl || 0);
+        return `
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between">${getProvenanceChip()}<span class="text-[var(--ds-text-muted)] font-mono">Hall Flow</span></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="os-subcard p-3">
+                <div class="text-[var(--ds-text-muted)]">Cumulative Delivered</div>
+                <div class="text-lg font-bold font-mono text-[var(--ds-info)] mt-0.5">${(flowMl / 1000).toFixed(2)} L</div>
+              </div>
+              <div class="os-subcard p-3">
+                <div class="text-[var(--ds-text-muted)]">Lockout Guard</div>
+                <div class="text-sm font-bold mt-1">${Number(t.rain || 0) > 15 ? "Rain Hold" : t.tankLow ? "Tank Low" : "Ready"}</div>
+              </div>
+            </div>
+            <button type="button" onclick="showSection('water')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Water Intelligence →</button>
+          </div>
+        `;
+      },
+    },
+    {
+      id: "widget-farm-analytics",
+      title: "Farm Analytics & Trends",
+      category: "ai",
+      defaultSpan: 6,
+      coreStatic: false,
+      desc: "Historical moisture/temperature trace, SQLite retention & CSV export access.",
+      renderBody: () => {
+        const histCount = (window.appState && Array.isArray(window.appState.telemetryHistory)) ? window.appState.telemetryHistory.length : 0;
+        return `
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between">${getProvenanceChip()}<span class="font-mono text-[var(--ds-text-muted)]">${histCount} samples</span></div>
+            <p class="text-[var(--ds-text-secondary)] leading-relaxed">Review continuous SQLite sensor history curves, NPK radar deviation, and downloadable CSV logs.</p>
+            <button type="button" onclick="showSection('analytics')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Historical Analytics →</button>
+          </div>
+        `;
+      },
+    },
+    {
+      id: "widget-predictive-forecast",
+      title: "Depletion & AI Forecast",
+      category: "ai",
+      defaultSpan: 4,
+      coreStatic: false,
+      desc: "Deterministic evapotranspiration decay forecast and days until next irrigation.",
+      renderBody: () => {
+        const pred = (window.AgriPredictions && window.AgriPredictions.calculateDepletionForecast)
+          ? window.AgriPredictions.calculateDepletionForecast()
+          : { dailyLossRate: "4.2", daysUntilIrrigation: "2.0", stressRisk: "LOW" };
+        return `
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--ds-accent-soft)] text-[var(--ds-accent)]">DETERMINISTIC MODEL</span>
+              <span class="font-bold font-mono">${pred.stressRisk} RISK</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="os-subcard p-2.5"><div class="text-[var(--ds-text-muted)]">Daily Loss</div><div class="font-bold font-mono">-${pred.dailyLossRate}%/d</div></div>
+              <div class="os-subcard p-2.5"><div class="text-[var(--ds-text-muted)]">Next Cycle</div><div class="font-bold font-mono">${pred.daysUntilIrrigation == 0 ? "Due Now" : `~${pred.daysUntilIrrigation}d`}</div></div>
+            </div>
+            <button type="button" onclick="showSection('predictions')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Predictive Analytics →</button>
+          </div>
+        `;
+      },
+    },
     {
       id: "widget-agrisoil-quick",
-      title: "Soil Carbon & EC Summary",
+      title: "AgriSoil Health & Lab Index",
       category: "soil",
       defaultSpan: 4,
       coreStatic: false,
-      desc: "Latest SQLite lab organic carbon, electrical conductivity & testing method.",
+      desc: "Soil carbon, electrical conductivity & automated amendment maintenance schedule.",
       renderBody: () => {
         const s = window.appState || {};
         return `
           <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between">${getProvenanceChip()}</div>
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-3 rounded-xl bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)]">
-                <div class="text-[var(--ds-text-muted)]">Target Soil Profile</div>
-                <div class="text-sm font-bold mt-0.5">${s.activeCrop ? s.activeCrop.soilType || "Loam" : "Alluvial Loam"}</div>
+              <div class="os-subcard p-2.5">
+                <div class="text-[var(--ds-text-muted)]">Crop Soil Class</div>
+                <div class="font-bold mt-0.5">${s.cropProfile ? s.cropProfile.soilType || "Loam" : "Loam"}</div>
               </div>
-              <div class="p-3 rounded-xl bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)]">
-                <div class="text-[var(--ds-text-muted)]">NPK Ratio Index</div>
-                <div class="text-sm font-bold font-mono mt-0.5">${Math.round(s.telemetry?.n || 0)}-${Math.round(s.telemetry?.p || 0)}-${Math.round(s.telemetry?.k || 0)}</div>
+              <div class="os-subcard p-2.5">
+                <div class="text-[var(--ds-text-muted)]">NPK Index</div>
+                <div class="font-bold font-mono mt-0.5">${Math.round(s.telemetry?.n || 0)}-${Math.round(s.telemetry?.p || 0)}-${Math.round(s.telemetry?.k || 0)}</div>
               </div>
             </div>
-            <button type="button" onclick="showSection('agrisoil')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-              Open AgriSoil Lab &amp; Assays →
-            </button>
+            <button type="button" onclick="showSection('agrisoil')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open AgriSoil Lab →</button>
           </div>
         `;
       },
     },
     {
       id: "widget-field-status",
-      title: "Phenology & Sowing Window",
+      title: "Crop Growth & Multi-Farm Status",
       category: "agriculture",
       defaultSpan: 4,
       coreStatic: false,
-      desc: "Active farm plot area, planting date & days after sowing.",
+      desc: "Active farm profile, plot area, planting date & days after sowing.",
       renderBody: () => {
-        const farm = window.currentActiveFarm || { name: "Default Field", areaAcres: 2.5, plantingDate: "" };
-        let daysText = "Not set";
+        const farm = window.currentActiveFarm || { name: "Green Horizon Agro", areaAcres: 12.5, plantingDate: "" };
+        let daysText = "Not configured";
         if (farm.plantingDate) {
           const diff = Math.max(0, Math.floor((Date.now() - new Date(farm.plantingDate).getTime()) / 86400000));
-          daysText = `${diff} Days After Sowing`;
+          daysText = `${diff} Days Elapsed`;
         }
         return `
           <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--ds-bg-subtle)]">
+            <div class="os-subcard p-2.5 flex items-center justify-between">
               <span class="text-[var(--ds-text-muted)]">Active Plot</span>
               <span class="font-bold">${farm.name || "Primary Plot"}</span>
             </div>
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--ds-bg-subtle)]">
-              <span class="text-[var(--ds-text-muted)]">Crop Stage Age</span>
+            <div class="os-subcard p-2.5 flex items-center justify-between">
+              <span class="text-[var(--ds-text-muted)]">Phenology Age</span>
               <span class="font-mono font-bold text-[var(--ds-accent)]">${daysText}</span>
             </div>
-            <button type="button" onclick="showSection('growth')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-              Open Growth Tracker →
-            </button>
+            <button type="button" onclick="showSection('growth')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Growth Tracker →</button>
           </div>
         `;
       },
     },
     {
       id: "widget-agribot-quick",
-      title: "AgriBot Grounded AI Copilot",
+      title: "AgriBot AI Assistant",
       category: "ai",
       defaultSpan: 6,
       coreStatic: false,
-      desc: "Ask grounded agronomic questions using live telemetry context.",
+      desc: "Grounded Gemini agronomic advisor reading your measured telemetry context.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
-          <p class="text-[var(--ds-text-secondary)] leading-relaxed">
-            Inspect current nutrient balance, heat risk, or irrigation schedule with Gemini AI grounded in your verified telemetry.
-          </p>
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--ds-accent-soft)] text-[var(--ds-accent)]">AI ADVISORY</span>
+            <span class="text-[var(--ds-text-muted)]">google-genai SDK</span>
+          </div>
+          <p class="text-[var(--ds-text-secondary)] leading-relaxed">Ask questions grounded in your crop targets, weather forecasts, and soil telemetry without fabricating field readings.</p>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="AgriWidgets.askAgriBotPreset('Summarize my current soil NPK and moisture status cleanly without inventing numbers.')" class="px-2.5 py-1.5 rounded-lg bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)] hover:border-[var(--ds-accent)]">Soil Status Brief</button>
             <button type="button" onclick="AgriWidgets.askAgriBotPreset('What irrigation considerations apply given the current weather and moisture levels?')" class="px-2.5 py-1.5 rounded-lg bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)] hover:border-[var(--ds-accent)]">Watering Advice</button>
           </div>
-          <button type="button" onclick="showSection('agribot')" class="w-full py-2 rounded-xl lime-pill-btn text-xs">
-            Open Full AgriBot Workspace →
-          </button>
+          <button type="button" onclick="showSection('agribot')" class="w-full py-2 lime-pill-btn text-xs">Open AgriBot Workspace →</button>
         </div>
       `,
     },
@@ -186,35 +263,32 @@
       category: "ai",
       defaultSpan: 6,
       coreStatic: false,
-      desc: "Upload plant leaf imagery for structured pathological & stress analysis.",
+      desc: "Capture or upload plant foliage for multimodal pathogen inspection.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
-          <p class="text-[var(--ds-text-secondary)]">Upload leaf or stem photos to identify stress indicators, differential diagnoses, and recommended scouting checks.</p>
-          <button type="button" onclick="showSection('crop-doctor')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-            Launch Crop Doctor Camera &amp; Upload →
-          </button>
+          <div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--ds-accent-soft)] text-[var(--ds-accent)]">GEMINI VISION</span></div>
+          <p class="text-[var(--ds-text-secondary)]">Upload leaf imagery for structured disease differentials and safe management interventions.</p>
+          <button type="button" onclick="showSection('crop-doctor')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Crop Doctor Stage →</button>
         </div>
       `,
     },
     {
       id: "widget-twin-snapshot",
-      title: "3D Farm Studio Digital Twin",
+      title: "3D Digital Twin Viewport Link",
       category: "twin",
       defaultSpan: 6,
       coreStatic: false,
-      desc: "Interactive Three.js spatial field canopy, moisture contours & reservoir model.",
+      desc: "Interactive Three.js spatial farm & village digital twin with live telemetry overlays.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)] flex items-center justify-between">
+          <div class="os-subcard p-3 flex items-center justify-between">
             <div>
-              <div class="font-bold">Volumetric Spatial Twin</div>
-              <div class="text-[var(--ds-text-muted)]">Moisture map · Soil depth · Sprinkler vectors</div>
+              <div class="font-bold">Three.js Spatial Farm Twin</div>
+              <div class="text-[var(--ds-text-muted)]">Volumetric moisture contours &amp; drip sub-mains</div>
             </div>
             <span class="px-2 py-0.5 rounded-full bg-[var(--ds-accent-soft)] text-[var(--ds-accent)] font-mono">WebGL 3D</span>
           </div>
-          <button type="button" onclick="showSection('farm-studio')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-            Open 3D Farm Studio →
-          </button>
+          <button type="button" onclick="showSection('farm-studio')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Launch 3D Farm Studio →</button>
         </div>
       `,
     },
@@ -224,13 +298,11 @@
       category: "twin",
       defaultSpan: 6,
       coreStatic: false,
-      desc: "Test drought, heatwave & rain scenarios deterministically without touching hardware.",
+      desc: "Deterministic drought, acid shock & rain lockout sandbox isolated from real relays.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
-          <p class="text-[var(--ds-text-secondary)]">Explore simulated moisture drops, high VPD stress, and controller lockouts safely in software sandbox mode.</p>
-          <button type="button" onclick="showSection('simulator')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-            Launch What-If Simulator →
-          </button>
+          <p class="text-[var(--ds-text-secondary)]">Evaluate closed-loop controller responses under stress scenarios safely in simulation.</p>
+          <button type="button" onclick="showSection('simulator')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open What-If Simulator →</button>
         </div>
       `,
     },
@@ -240,22 +312,14 @@
       category: "village",
       defaultSpan: 6,
       coreStatic: false,
-      desc: "Cross-village watershed, energy, biosecurity & crop resilience digest.",
+      desc: "Village-wide solar, watershed, shelter & biosecurity telemetry coordinator.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-2">
-            <div class="p-2.5 rounded-xl bg-[var(--ds-bg-subtle)]">
-              <div class="text-[var(--ds-text-muted)]">Subsystems Linked</div>
-              <div class="font-bold mt-0.5">5 Rural Nodes</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-[var(--ds-bg-subtle)]">
-              <div class="text-[var(--ds-text-muted)]">Telemetry Stream</div>
-              <div class="font-bold text-[var(--ds-accent)] mt-0.5">Pi 4 Aggregator</div>
-            </div>
+            <div class="os-subcard p-2.5"><div class="text-[var(--ds-text-muted)]">Subsystems</div><div class="font-bold mt-0.5">5 Rural Nodes</div></div>
+            <div class="os-subcard p-2.5"><div class="text-[var(--ds-text-muted)]">Gateway</div><div class="font-bold text-[var(--ds-accent)] mt-0.5">Pi 4 Aggregator</div></div>
           </div>
-          <button type="button" onclick="showSection('village-command')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-            Open Village Command Hub →
-          </button>
+          <button type="button" onclick="showSection('village-command')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Village Command Hub →</button>
         </div>
       `,
     },
@@ -265,13 +329,11 @@
       category: "village",
       defaultSpan: 4,
       coreStatic: false,
-      desc: "DC bus generation, LiFePO4 storage state & priority pump load scheduling.",
+      desc: "DC solar generation, LiFePO4 battery state & pump load priority schedule.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
-          <p class="text-[var(--ds-text-muted)]">Monitor solar panel yield and autonomous irrigation inverter headroom.</p>
-          <button type="button" onclick="showSection('solar-energy')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-            Inspect Solar Microgrid →
-          </button>
+          <p class="text-[var(--ds-text-muted)]">Inspect photovoltaic output, battery headroom and inverter priority shedding.</p>
+          <button type="button" onclick="showSection('solar-energy')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Inspect Solar Microgrid →</button>
         </div>
       `,
     },
@@ -281,28 +343,43 @@
       category: "village",
       defaultSpan: 4,
       coreStatic: false,
-      desc: "Passive reservoir EC, nutrient pH drift & Raspberry Pi sensor telemetry.",
+      desc: "Passive hydroponic EC, solution pH drift & reservoir headspace telemetry.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
-          <p class="text-[var(--ds-text-muted)]">Track non-circulating hydroponic EC and solution level stability.</p>
-          <button type="button" onclick="showSection('hydroponics')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-            Open AgriHydro Kratky →
-          </button>
+          <p class="text-[var(--ds-text-muted)]">Monitor non-circulating Kratky reservoirs without soil media.</p>
+          <button type="button" onclick="showSection('hydroponics')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Hydroponics →</button>
         </div>
       `,
     },
     {
       id: "widget-security-animal",
-      title: "Security & Wildlife Perimeter",
+      title: "Farm Security & Animal Safety",
       category: "village",
       defaultSpan: 4,
       coreStatic: false,
-      desc: "Motion perimeter zones & non-lethal ultrasonic animal deterrence.",
+      desc: "PIR perimeter zones & non-lethal ultrasonic animal rescue monitors.",
       renderBody: () => `
         <div class="space-y-3 text-xs">
           <div class="flex gap-2">
-            <button type="button" onclick="showSection('animal-safety')" class="flex-1 py-2 rounded-xl border border-[var(--ds-border)] hover:bg-[var(--ds-bg-subtle)] font-semibold">Animal Rescue</button>
-            <button type="button" onclick="showSection('village-security')" class="flex-1 py-2 rounded-xl border border-[var(--ds-border)] hover:bg-[var(--ds-bg-subtle)] font-semibold">Security PIR</button>
+            <button type="button" onclick="showSection('animal-safety')" class="flex-1 py-2 rounded-xl os-btn-secondary text-xs">Animal Safety</button>
+            <button type="button" onclick="showSection('village-security')" class="flex-1 py-2 rounded-xl os-btn-secondary text-xs">Farm Security</button>
+          </div>
+        </div>
+      `,
+    },
+    {
+      id: "widget-sustainability-index",
+      title: "Sustainability & Circular Score",
+      category: "village",
+      defaultSpan: 4,
+      coreStatic: false,
+      desc: "Water conservation efficiency, fertilizer runoff avoidance & AGRI-MAT loops.",
+      renderBody: () => `
+        <div class="space-y-3 text-xs">
+          <p class="text-[var(--ds-text-muted)]">Track ecological stewardship and bio-composite residue metrics cleanly.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="showSection('sustainability')" class="flex-1 py-2 rounded-xl os-btn-secondary text-xs">Sustainability</button>
+            <button type="button" onclick="showSection('agri-mat')" class="flex-1 py-2 rounded-xl os-btn-secondary text-xs">AGRI-MAT</button>
           </div>
         </div>
       `,
@@ -318,13 +395,11 @@
         const mode = window.AgriPiHub && window.AgriPiHub.online ? "ONLINE · Pi 4 Gateway" : "SIMULATION / Offline Hub";
         return `
           <div class="space-y-3 text-xs">
-            <div class="p-3 rounded-xl bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)] flex items-center justify-between">
+            <div class="os-subcard p-3 flex items-center justify-between">
               <span class="font-semibold">Gateway Status</span>
               <span class="font-mono font-bold text-[var(--ds-accent)]">${mode}</span>
             </div>
-            <button type="button" onclick="showSection('hardware')" class="w-full py-2 rounded-xl border border-[var(--ds-border-strong)] hover:bg-[var(--ds-accent-soft)] font-semibold">
-              Open Hardware Gateway Monitor →
-            </button>
+            <button type="button" onclick="showSection('hardware')" class="w-full py-2 rounded-xl os-btn-secondary text-xs">Open Hardware Gateway →</button>
           </div>
         `;
       },
@@ -335,17 +410,33 @@
       category: "hardware",
       defaultSpan: 6,
       coreStatic: false,
-      desc: "Read-only pin assignments: D2 Float Interlock, D4–D8 Pumps/Valves, A0–A2 Sensors.",
+      desc: "Protected read-only pin assignments: D2 Float Interlock, D4–D8 Pumps/Valves, A0–A2.",
       renderBody: () => `
         <div class="space-y-2.5 text-xs">
-          <div class="p-2.5 rounded-xl bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)] font-mono text-[11px]">
-            D2 Float Interlock · D4 Water · D5 N · D6 P · D7 K · D8 Lime · A0–A2 Analog
+          <div class="os-subcard p-2.5 font-mono text-[11px]">
+            D2 Float Interlock · D4 Water · D5 N · D6 P · D7 K · D8 Lime · A0–A2 Sensors
           </div>
-          <p class="text-[11px] text-[var(--ds-text-muted)]">Protected Hardware Rule: Dashboard themes and widget layouts cannot alter thresholds or fire relays.</p>
+          <p class="text-[11px] text-[var(--ds-text-muted)]">Protected Hardware Guarantee: Themes and layout widgets never alter firmware thresholds or actuate relays.</p>
         </div>
       `,
     },
   ];
+
+  function buildEditControlsHTML(def) {
+    const icon = (n, cls) => (window.AgriIcons ? window.AgriIcons.svg(n, cls) : n);
+    return `
+      <span class="font-bold text-[var(--ds-accent)] truncate flex items-center gap-1.5">
+        <span class="opacity-70" aria-hidden="true">::</span>
+        <span class="truncate">${def.title}</span>
+      </span>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="AgriCustom.moveWidget('${def.id}', -1)" aria-label="Move ${def.title} earlier" title="Move Up" class="p-1.5 rounded-lg border border-[var(--ds-border)] hover:bg-[var(--ds-bg-subtle)]">${icon("up", "w-3.5 h-3.5")}</button>
+        <button type="button" onclick="AgriCustom.moveWidget('${def.id}', 1)" aria-label="Move ${def.title} later" title="Move Down" class="p-1.5 rounded-lg border border-[var(--ds-border)] hover:bg-[var(--ds-bg-subtle)]">${icon("down", "w-3.5 h-3.5")}</button>
+        <button type="button" onclick="AgriCustom.cycleWidgetSpan('${def.id}')" aria-label="Resize width of ${def.title}" title="Resize width (3/4/6/8/12 col)" class="px-2 py-1 rounded-lg border border-[var(--ds-border)] hover:bg-[var(--ds-bg-subtle)] font-mono text-[10px]">Width</button>
+        <button type="button" onclick="AgriCustom.toggleWidgetVisibility('${def.id}')" aria-label="Remove ${def.title} from dashboard" title="Remove widget" class="px-2 py-1 rounded-lg border border-[var(--ds-border)] text-rose-400 hover:bg-rose-500/15 text-[10px] font-semibold">Hide</button>
+      </div>
+    `;
+  }
 
   function createDynamicWidgetElement(def) {
     const el = document.createElement("div");
@@ -354,13 +445,7 @@
     el.setAttribute("data-widget-id", def.id);
     el.innerHTML = `
       <div class="widget-edit-controls items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--ds-border)] text-[11px]">
-        <span class="font-bold text-[var(--ds-accent)] truncate">⋮⋮ ${def.title}</span>
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" onclick="AgriCustom.moveWidget('${def.id}', -1)" title="Move earlier" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)]">↑</button>
-          <button type="button" onclick="AgriCustom.moveWidget('${def.id}', 1)" title="Move later" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)]">↓</button>
-          <button type="button" onclick="AgriCustom.cycleWidgetSpan('${def.id}')" title="Resize width" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)] font-mono">↔</button>
-          <button type="button" onclick="AgriCustom.toggleWidgetVisibility('${def.id}')" title="Hide widget" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)] text-rose-400">✕</button>
-        </div>
+        ${buildEditControlsHTML(def)}
       </div>
       <div class="flex items-center justify-between gap-2 mb-3">
         <h4 class="font-bold text-sm">${def.title}</h4>
@@ -375,15 +460,7 @@
     if (!el || el.querySelector(":scope > .widget-edit-controls")) return;
     const bar = document.createElement("div");
     bar.className = "widget-edit-controls items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--ds-border)] text-[11px]";
-    bar.innerHTML = `
-      <span class="font-bold text-[var(--ds-accent)] truncate">⋮⋮ ${def.title}</span>
-      <div class="flex items-center gap-1 shrink-0">
-        <button type="button" onclick="AgriCustom.moveWidget('${def.id}', -1)" title="Move earlier" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)]">↑</button>
-        <button type="button" onclick="AgriCustom.moveWidget('${def.id}', 1)" title="Move later" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)]">↓</button>
-        <button type="button" onclick="AgriCustom.cycleWidgetSpan('${def.id}')" title="Resize column width" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)] font-mono">↔</button>
-        <button type="button" onclick="AgriCustom.toggleWidgetVisibility('${def.id}')" title="Hide widget" class="px-1.5 py-0.5 rounded border border-[var(--ds-border)] text-rose-400">✕</button>
-      </div>
-    `;
+    bar.innerHTML = buildEditControlsHTML(def);
     el.insertBefore(bar, el.firstChild);
   }
 
@@ -406,11 +483,9 @@
       container.classList.add("widget-grid-12");
       container.classList.toggle("is-layout-editing", Boolean(isEditing));
 
-      // Keep known widget elements updated in order, visibility, span, and drag handles
       const configuredMap = new Map();
       (widgetItems || []).forEach((w, idx) => configuredMap.set(w.id, { ...w, orderIdx: idx }));
 
-      // Ensure edit handles exist on core HTML widgets & materialize missing add-on widgets if visible
       WIDGET_CATALOG.forEach((def) => {
         let el = document.getElementById(def.id);
         const cfg = configuredMap.get(def.id);

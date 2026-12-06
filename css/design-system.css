@@ -1,61 +1,73 @@
 /* ============================================================================
-   AgriAI Pro v4.6 — Unified Global Design System (css/design-system.css)
-   Central Token Architecture + Cross-Module Surface Harmonization + AgrixAI Aesthetic
-   Applies across Public Landing, Auth, Dashboard, Studio, Village OS & All 29 Modules
-============================================================================ */
+   AgriAI Pro — Unified Design System & Inner Application Shell (css/design-system.css)
+   Combines AgrixAI Visual Reference Direction + UI UX Pro Max Design Intelligence:
+   - Default Reference Aesthetic ("agriai-signature" / "agri-emerald"): Organic olive-emerald
+     translucent glass surfaces over atmospheric agricultural terrain with hairline borders
+     and warm-lime action highlights.
+   - 8 Coordinated Design Packs (AgriAI Signature, Enterprise, Research, Minimal, Nature,
+     Midnight, Modern, Professional Light) + full Light/Dark/System contrast parity.
+   - 3 Typography Presets (Simple, Modern, Classic) + Comfortable/Compact Density.
+   - Layout-driven CSS archetypes for 24 Dashboard Templates & Custom Builder.
+   ============================================================================ */
 
 :root {
-  /* Core Semantic Palette — Default: Agri Emerald */
-  --ds-bg-page: #06140e;
-  --ds-bg-surface: rgba(10, 31, 22, 0.72);
-  --ds-bg-card: rgba(11, 34, 24, 0.66);
-  --ds-bg-elevated: rgba(15, 45, 32, 0.84);
-  --ds-bg-subtle: rgba(16, 185, 129, 0.08);
-  --ds-bg-input: rgba(6, 22, 15, 0.78);
-  --ds-border: rgba(167, 243, 208, 0.14);
-  --ds-border-strong: rgba(52, 211, 153, 0.34);
+  /* Core Semantic Tokens — Default: AgriAI Signature (AgrixAI Reference) */
+  --ds-bg-page: #0b1b13;
+  --ds-bg-surface: rgba(14, 38, 26, 0.72);
+  --ds-bg-card: rgba(18, 46, 32, 0.58);
+  --ds-bg-subcard: rgba(12, 32, 22, 0.54);
+  --ds-bg-elevated: rgba(20, 52, 36, 0.90);
+  --ds-bg-subtle: rgba(255, 255, 255, 0.06);
+  --ds-bg-input: rgba(8, 24, 16, 0.74);
+  --ds-border: rgba(232, 246, 236, 0.14);
+  --ds-border-strong: rgba(163, 230, 53, 0.36);
 
-  /* Typography Colors */
-  --ds-text-primary: #f2f9f5;
-  --ds-text-secondary: #c3ddd0;
-  --ds-text-muted: #86b39d;
-  --ds-text-inverse: #04120c;
+  /* Nav Pill Active Tokens (Reference Top Capsule Pill) */
+  --ds-pill-active-bg: rgba(255, 255, 255, 0.95);
+  --ds-pill-active-fg: #10261a;
 
-  /* Brand & Agronomic Accents */
+  /* Typography Colors (>= 4.5:1 AA contrast) */
+  --ds-text-primary: #f3f9f5;
+  --ds-text-secondary: #d0e4d8;
+  --ds-text-muted: #93b7a4;
+  --ds-text-inverse: #071910;
+
+  /* Brand & Semantic Telemetry Colors */
   --ds-accent: #10b981;
   --ds-accent-hover: #059669;
   --ds-accent-soft: rgba(16, 185, 129, 0.18);
   --ds-lime: #a3e635;
-  --ds-lime-soft: rgba(163, 230, 53, 0.16);
+  --ds-lime-soft: rgba(163, 230, 53, 0.18);
   --ds-secondary: #34d399;
   --ds-info: #38bdf8;
   --ds-warn: #f59e0b;
   --ds-danger: #ef4444;
 
-  /* Atmospheric Background Layer */
+  /* Atmospheric Landscape Layer */
   --ds-bg-image: url('../assets/backgrounds/emerald-fields.svg');
-  --ds-bg-opacity: 0.72;
-  --ds-bg-overlay: 0.56;
+  --ds-bg-opacity: 0.78;
+  --ds-bg-overlay: 0.42;
   --ds-bg-position: center center;
 
-  /* Geometry, Glassmorphism, Shadows & Spacing */
+  /* Geometry, Glass & Elevation */
   --ds-blur: 18px;
   --ds-radius-sm: 10px;
-  --ds-radius: 16px;
-  --ds-radius-lg: 22px;
-  --ds-shadow: 0 12px 32px rgba(2, 10, 6, 0.38);
-  --ds-shadow-card: 0 8px 24px rgba(2, 10, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --ds-radius: 18px;
+  --ds-radius-lg: 24px;
+  --ds-shadow: 0 12px 32px rgba(2, 10, 6, 0.32);
+  --ds-shadow-card: 0 10px 28px rgba(3, 12, 8, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --ds-space-card: 1.25rem;
-  --ds-grid-gap: 1.125rem;
+  --ds-grid-gap: 1rem;
+  --ds-section-gap: 1.35rem;
 
   /* Typography */
-  --ds-font-sans: 'Plus Jakarta Sans', 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
-  --ds-font-display: 'Plus Jakarta Sans', 'Manrope', 'Inter', system-ui, sans-serif;
-  --ds-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ds-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --ds-font-display: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+  --ds-font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --ds-font-scale: 1;
   --ds-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Bridge legacy theme-engine tokens seamlessly */
+  /* Legacy Variable Bridge */
   --theme-bg: var(--ds-bg-page);
   --theme-bg-color: var(--ds-bg-page);
   --theme-card-bg: var(--ds-bg-card);
@@ -69,143 +81,87 @@
   --theme-radius: var(--ds-radius);
   --theme-blur: var(--ds-blur);
   --theme-font: var(--ds-font-sans);
-  --theme-overlay-color: rgba(2, 10, 6, var(--ds-bg-overlay));
+  --theme-overlay-color: rgba(4, 16, 10, var(--ds-bg-overlay));
   --color-bg-dark: var(--ds-bg-page);
   --color-primary: var(--ds-accent);
 }
 
-/* ---------------- THEME 1: AGRI EMERALD (DEFAULT DARK ORGANIC) ---------------- */
+/* ============================================================================
+   8 COORDINATED DESIGN PACKS (+ Backward-Compatible Core Theme IDs)
+   ============================================================================ */
+
+/* 1. AGRIAI SIGNATURE (Default Reference-Inspired Olive-Emerald Glass) */
+html[data-ds-theme="agriai-signature"],
 html[data-ds-theme="agri-emerald"] {
   color-scheme: dark;
-  --ds-bg-page: #06140e;
-  --ds-bg-surface: rgba(9, 30, 21, 0.72);
-  --ds-bg-card: rgba(11, 35, 25, 0.64);
-  --ds-bg-elevated: rgba(14, 46, 33, 0.86);
-  --ds-bg-subtle: rgba(16, 185, 129, 0.10);
-  --ds-bg-input: rgba(5, 20, 14, 0.80);
-  --ds-border: rgba(167, 243, 208, 0.14);
-  --ds-border-strong: rgba(52, 211, 153, 0.36);
-  --ds-text-primary: #f2f9f5;
-  --ds-text-secondary: #c3ddd0;
-  --ds-text-muted: #86b39d;
+  --ds-bg-page: #0a1b12;
+  --ds-bg-surface: rgba(14, 38, 26, 0.72);
+  --ds-bg-card: rgba(17, 45, 31, 0.58);
+  --ds-bg-subcard: rgba(12, 32, 22, 0.56);
+  --ds-bg-elevated: rgba(19, 51, 35, 0.90);
+  --ds-bg-subtle: rgba(255, 255, 255, 0.07);
+  --ds-bg-input: rgba(8, 25, 17, 0.78);
+  --ds-border: rgba(226, 245, 232, 0.14);
+  --ds-border-strong: rgba(163, 230, 53, 0.38);
+  --ds-pill-active-bg: rgba(255, 255, 255, 0.94);
+  --ds-pill-active-fg: #0e2418;
+  --ds-text-primary: #f3f9f5;
+  --ds-text-secondary: #cfe3d7;
+  --ds-text-muted: #93b7a4;
   --ds-accent: #10b981;
   --ds-accent-hover: #059669;
   --ds-lime: #a3e635;
   --ds-bg-image: url('../assets/backgrounds/emerald-fields.svg');
+  --ds-bg-opacity: 0.78;
+  --ds-bg-overlay: 0.42;
 }
 
-/* ---------------- THEME 2: NATURAL EARTH (WARM LIGHT ORGANIC) ---------------- */
-html[data-ds-theme="natural-earth"] {
-  color-scheme: light;
-  --ds-bg-page: #f3efe6;
-  --ds-bg-surface: rgba(251, 248, 241, 0.86);
-  --ds-bg-card: rgba(255, 253, 248, 0.84);
-  --ds-bg-elevated: #fffdf8;
-  --ds-bg-subtle: rgba(63, 98, 66, 0.08);
-  --ds-bg-input: rgba(246, 242, 233, 0.96);
-  --ds-border: rgba(53, 75, 52, 0.14);
-  --ds-border-strong: rgba(47, 107, 63, 0.34);
-  --ds-text-primary: #1f2b21;
-  --ds-text-secondary: #3f4f41;
-  --ds-text-muted: #607262;
-  --ds-text-inverse: #ffffff;
-  --ds-accent: #2f6b3f;
-  --ds-accent-hover: #245531;
-  --ds-accent-soft: rgba(47, 107, 63, 0.14);
-  --ds-lime: #65a30d;
-  --ds-secondary: #4d7c54;
-  --ds-shadow: 0 12px 28px rgba(45, 59, 43, 0.10);
-  --ds-shadow-card: 0 6px 20px rgba(45, 59, 43, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --ds-bg-image: url('../assets/backgrounds/earth-terraces.svg');
-  --ds-bg-opacity: 0.45;
-  --ds-bg-overlay: 0.12;
-}
-
-/* ---------------- THEME 3: MINIMAL COMFORT (AIRY SAGE LIGHT) ---------------- */
-html[data-ds-theme="minimal-comfort"] {
-  color-scheme: light;
-  --ds-bg-page: #f6f8f6;
-  --ds-bg-surface: rgba(255, 255, 255, 0.90);
-  --ds-bg-card: rgba(255, 255, 255, 0.92);
-  --ds-bg-elevated: #ffffff;
-  --ds-bg-subtle: rgba(16, 185, 129, 0.07);
-  --ds-bg-input: #f8faf9;
-  --ds-border: rgba(15, 23, 42, 0.10);
-  --ds-border-strong: rgba(16, 185, 129, 0.30);
-  --ds-text-primary: #14221a;
-  --ds-text-secondary: #33483c;
-  --ds-text-muted: #5a7064;
-  --ds-text-inverse: #ffffff;
-  --ds-accent: #0f766e;
-  --ds-accent-hover: #115e59;
-  --ds-accent-soft: rgba(15, 118, 110, 0.12);
-  --ds-lime: #65a30d;
-  --ds-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
-  --ds-shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
-  --ds-blur: 10px;
-  --ds-bg-image: url('../assets/backgrounds/greenhouse-canopy.svg');
-  --ds-bg-opacity: 0.35;
-  --ds-bg-overlay: 0.08;
-}
-
-/* ---------------- THEME 4: MIDNIGHT FARM OS (NOCTURNAL TELEMETRY) ---------------- */
-html[data-ds-theme="midnight-farm"] {
+/* 2. ENTERPRISE COMMAND */
+html[data-ds-theme="enterprise"] {
   color-scheme: dark;
-  --ds-bg-page: #040911;
-  --ds-bg-surface: rgba(10, 18, 30, 0.80);
-  --ds-bg-card: rgba(13, 24, 39, 0.72);
-  --ds-bg-elevated: rgba(18, 32, 51, 0.90);
-  --ds-bg-subtle: rgba(56, 189, 248, 0.09);
-  --ds-bg-input: rgba(7, 13, 22, 0.86);
-  --ds-border: rgba(148, 163, 184, 0.15);
-  --ds-border-strong: rgba(16, 185, 129, 0.42);
-  --ds-text-primary: #eef6fc;
-  --ds-text-secondary: #bfd2e2;
-  --ds-text-muted: #829cb3;
+  --ds-bg-page: #0c121b;
+  --ds-bg-surface: rgba(15, 23, 34, 0.88);
+  --ds-bg-card: rgba(20, 30, 44, 0.86);
+  --ds-bg-subcard: rgba(14, 22, 33, 0.88);
+  --ds-bg-elevated: #162233;
+  --ds-bg-subtle: rgba(148, 163, 184, 0.09);
+  --ds-bg-input: rgba(10, 16, 26, 0.92);
+  --ds-border: rgba(148, 163, 184, 0.18);
+  --ds-border-strong: rgba(34, 197, 94, 0.42);
+  --ds-pill-active-bg: #22c55e;
+  --ds-pill-active-fg: #06180d;
+  --ds-text-primary: #f8fafc;
+  --ds-text-secondary: #cbd5e1;
+  --ds-text-muted: #94a3b8;
   --ds-accent: #22c55e;
   --ds-accent-hover: #16a34a;
-  --ds-lime: #a3e635;
-  --ds-secondary: #38bdf8;
-  --ds-bg-image: url('../assets/backgrounds/midnight-farm.svg');
+  --ds-lime: #84cc16;
+  --ds-secondary: #3b82f6;
+  --ds-radius: 12px;
+  --ds-blur: 10px;
+  --ds-bg-image: url('../assets/backgrounds/scientific-grid.svg');
+  --ds-bg-opacity: 0.34;
+  --ds-bg-overlay: 0.72;
 }
 
-/* ---------------- THEME 5: PREMIUM GLASS (FROSTED CANOPY) ---------------- */
-html[data-ds-theme="premium-glass"] {
-  color-scheme: dark;
-  --ds-bg-page: #071915;
-  --ds-bg-surface: rgba(255, 255, 255, 0.08);
-  --ds-bg-card: rgba(255, 255, 255, 0.09);
-  --ds-bg-elevated: rgba(15, 42, 34, 0.78);
-  --ds-bg-subtle: rgba(255, 255, 255, 0.06);
-  --ds-bg-input: rgba(6, 22, 18, 0.56);
-  --ds-border: rgba(255, 255, 255, 0.16);
-  --ds-border-strong: rgba(163, 230, 53, 0.42);
-  --ds-text-primary: #f7fcf9;
-  --ds-text-secondary: #d4ebe0;
-  --ds-text-muted: #9ac5b2;
-  --ds-accent: #10b981;
-  --ds-accent-hover: #34d399;
-  --ds-lime: #bef264;
-  --ds-blur: 24px;
-  --ds-bg-image: url('../assets/backgrounds/village-landscape.svg');
-  --ds-bg-opacity: 0.82;
-  --ds-bg-overlay: 0.48;
-}
-
-/* ---------------- THEME 6: SCIENTIFIC INTELLIGENCE (PRECISION GIS) ---------------- */
+/* 3. RESEARCH LABORATORY (alias scientific-intelligence) */
+html[data-ds-theme="research"],
 html[data-ds-theme="scientific-intelligence"] {
   color-scheme: dark;
-  --ds-bg-page: #07131d;
-  --ds-bg-surface: rgba(10, 25, 38, 0.84);
-  --ds-bg-card: rgba(12, 31, 47, 0.78);
-  --ds-bg-elevated: rgba(16, 40, 61, 0.92);
-  --ds-bg-subtle: rgba(14, 165, 233, 0.10);
-  --ds-bg-input: rgba(6, 17, 27, 0.88);
+  --ds-bg-page: #06121c;
+  --ds-bg-surface: rgba(9, 24, 38, 0.84);
+  --ds-bg-card: rgba(12, 31, 49, 0.78);
+  --ds-bg-subcard: rgba(8, 21, 34, 0.84);
+  --ds-bg-elevated: rgba(15, 38, 60, 0.94);
+  --ds-bg-subtle: rgba(56, 189, 248, 0.09);
+  --ds-bg-input: rgba(5, 16, 26, 0.88);
   --ds-border: rgba(125, 211, 252, 0.16);
-  --ds-border-strong: rgba(56, 189, 248, 0.42);
+  --ds-border-strong: rgba(56, 189, 248, 0.45);
+  --ds-pill-active-bg: #38bdf8;
+  --ds-pill-active-fg: #051829;
   --ds-text-primary: #eff8ff;
-  --ds-text-secondary: #c2dff2;
-  --ds-text-muted: #7da9c7;
+  --ds-text-secondary: #c5e0f4;
+  --ds-text-muted: #84adc9;
   --ds-accent: #0ea5e9;
   --ds-accent-hover: #0284c7;
   --ds-accent-soft: rgba(14, 165, 233, 0.18);
@@ -213,40 +169,244 @@ html[data-ds-theme="scientific-intelligence"] {
   --ds-radius: 12px;
   --ds-blur: 14px;
   --ds-bg-image: url('../assets/backgrounds/scientific-grid.svg');
+  --ds-bg-opacity: 0.65;
+  --ds-bg-overlay: 0.56;
 }
 
-/* Light-mode overrides when ANY theme is toggled into Light mode */
-html[data-color-mode="light"]:not([data-ds-theme="natural-earth"]):not([data-ds-theme="minimal-comfort"]) {
+/* 4. MINIMAL COMFORT (alias minimal-comfort) */
+html[data-ds-theme="minimal"],
+html[data-ds-theme="minimal-comfort"] {
+  color-scheme: light;
+  --ds-bg-page: #f5f7f5;
+  --ds-bg-surface: rgba(255, 255, 255, 0.94);
+  --ds-bg-card: rgba(255, 255, 255, 0.96);
+  --ds-bg-subcard: #f8faf8;
+  --ds-bg-elevated: #ffffff;
+  --ds-bg-subtle: rgba(15, 118, 110, 0.07);
+  --ds-bg-input: #f8faf9;
+  --ds-border: rgba(15, 23, 42, 0.10);
+  --ds-border-strong: rgba(15, 118, 110, 0.34);
+  --ds-pill-active-bg: #0f766e;
+  --ds-pill-active-fg: #ffffff;
+  --ds-text-primary: #112018;
+  --ds-text-secondary: #33473c;
+  --ds-text-muted: #586e62;
+  --ds-text-inverse: #ffffff;
+  --ds-accent: #0f766e;
+  --ds-accent-hover: #115e59;
+  --ds-accent-soft: rgba(15, 118, 110, 0.12);
+  --ds-lime: #65a30d;
+  --ds-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --ds-shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05);
+  --ds-radius: 14px;
+  --ds-blur: 8px;
+  --ds-bg-image: url('../assets/backgrounds/greenhouse-canopy.svg');
+  --ds-bg-opacity: 0.22;
+  --ds-bg-overlay: 0.08;
+}
+
+/* 5. NATURAL EARTH (alias natural-earth) */
+html[data-ds-theme="nature"],
+html[data-ds-theme="natural-earth"] {
+  color-scheme: light;
+  --ds-bg-page: #f3efe6;
+  --ds-bg-surface: rgba(251, 248, 241, 0.90);
+  --ds-bg-card: rgba(255, 253, 248, 0.90);
+  --ds-bg-subcard: #f6f1e6;
+  --ds-bg-elevated: #fffdf8;
+  --ds-bg-subtle: rgba(47, 107, 63, 0.08);
+  --ds-bg-input: #f5f0e5;
+  --ds-border: rgba(53, 75, 52, 0.15);
+  --ds-border-strong: rgba(47, 107, 63, 0.36);
+  --ds-pill-active-bg: #2f6b3f;
+  --ds-pill-active-fg: #ffffff;
+  --ds-text-primary: #1d291f;
+  --ds-text-secondary: #3d4e3f;
+  --ds-text-muted: #5e7060;
+  --ds-text-inverse: #ffffff;
+  --ds-accent: #2f6b3f;
+  --ds-accent-hover: #245531;
+  --ds-accent-soft: rgba(47, 107, 63, 0.13);
+  --ds-lime: #65a30d;
+  --ds-secondary: #4d7c54;
+  --ds-shadow: 0 10px 26px rgba(45, 59, 43, 0.09);
+  --ds-shadow-card: 0 4px 16px rgba(45, 59, 43, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --ds-radius: 16px;
+  --ds-blur: 12px;
+  --ds-bg-image: url('../assets/backgrounds/earth-terraces.svg');
+  --ds-bg-opacity: 0.42;
+  --ds-bg-overlay: 0.10;
+}
+
+/* 6. MIDNIGHT FARM OS (alias midnight-farm) */
+html[data-ds-theme="midnight"],
+html[data-ds-theme="midnight-farm"] {
+  color-scheme: dark;
+  --ds-bg-page: #040911;
+  --ds-bg-surface: rgba(9, 16, 28, 0.84);
+  --ds-bg-card: rgba(13, 23, 38, 0.78);
+  --ds-bg-subcard: rgba(8, 15, 26, 0.84);
+  --ds-bg-elevated: rgba(17, 30, 49, 0.94);
+  --ds-bg-subtle: rgba(34, 197, 94, 0.08);
+  --ds-bg-input: rgba(6, 12, 20, 0.90);
+  --ds-border: rgba(148, 163, 184, 0.16);
+  --ds-border-strong: rgba(34, 197, 94, 0.42);
+  --ds-pill-active-bg: #a3e635;
+  --ds-pill-active-fg: #04130a;
+  --ds-text-primary: #eef6fc;
+  --ds-text-secondary: #bfd2e2;
+  --ds-text-muted: #849eb5;
+  --ds-accent: #22c55e;
+  --ds-accent-hover: #16a34a;
+  --ds-lime: #a3e635;
+  --ds-secondary: #38bdf8;
+  --ds-radius: 14px;
+  --ds-blur: 16px;
+  --ds-bg-image: url('../assets/backgrounds/midnight-farm.svg');
+  --ds-bg-opacity: 0.68;
+  --ds-bg-overlay: 0.56;
+}
+
+/* 7. MODERN GLASS (alias premium-glass) */
+html[data-ds-theme="modern"],
+html[data-ds-theme="premium-glass"] {
+  color-scheme: dark;
+  --ds-bg-page: #071915;
+  --ds-bg-surface: rgba(255, 255, 255, 0.08);
+  --ds-bg-card: rgba(255, 255, 255, 0.09);
+  --ds-bg-subcard: rgba(6, 22, 18, 0.44);
+  --ds-bg-elevated: rgba(14, 42, 34, 0.84);
+  --ds-bg-subtle: rgba(255, 255, 255, 0.07);
+  --ds-bg-input: rgba(6, 22, 18, 0.58);
+  --ds-border: rgba(255, 255, 255, 0.17);
+  --ds-border-strong: rgba(190, 242, 100, 0.44);
+  --ds-pill-active-bg: rgba(255, 255, 255, 0.96);
+  --ds-pill-active-fg: #07201a;
+  --ds-text-primary: #f7fcf9;
+  --ds-text-secondary: #d4ebe0;
+  --ds-text-muted: #9bc7b3;
+  --ds-accent: #10b981;
+  --ds-accent-hover: #34d399;
+  --ds-lime: #bef264;
+  --ds-radius: 20px;
+  --ds-blur: 24px;
+  --ds-bg-image: url('../assets/backgrounds/village-landscape.svg');
+  --ds-bg-opacity: 0.84;
+  --ds-bg-overlay: 0.42;
+}
+
+/* 8. PROFESSIONAL LIGHT */
+html[data-ds-theme="professional-light"] {
+  color-scheme: light;
+  --ds-bg-page: #f0f4f1;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-card: #ffffff;
+  --ds-bg-subcard: #f6f9f7;
+  --ds-bg-elevated: #ffffff;
+  --ds-bg-subtle: rgba(21, 128, 61, 0.07);
+  --ds-bg-input: #f8faf8;
+  --ds-border: rgba(20, 48, 30, 0.13);
+  --ds-border-strong: rgba(21, 128, 61, 0.36);
+  --ds-pill-active-bg: #15803d;
+  --ds-pill-active-fg: #ffffff;
+  --ds-text-primary: #0f2417;
+  --ds-text-secondary: #2d4636;
+  --ds-text-muted: #526a5b;
+  --ds-text-inverse: #ffffff;
+  --ds-accent: #15803d;
+  --ds-accent-hover: #166534;
+  --ds-accent-soft: rgba(21, 128, 61, 0.12);
+  --ds-lime: #65a30d;
+  --ds-secondary: #0369a1;
+  --ds-shadow: 0 8px 24px rgba(12, 32, 20, 0.07);
+  --ds-shadow-card: 0 2px 10px rgba(12, 32, 20, 0.05);
+  --ds-radius: 12px;
+  --ds-blur: 6px;
+  --ds-bg-image: url('../assets/backgrounds/emerald-fields.svg');
+  --ds-bg-opacity: 0.14;
+  --ds-bg-overlay: 0.06;
+}
+
+/* Explicit Light-Mode Override for any dark-native Design Pack switched to Light Mode */
+html[data-color-mode="light"]:not([data-ds-theme="minimal"]):not([data-ds-theme="minimal-comfort"]):not([data-ds-theme="nature"]):not([data-ds-theme="natural-earth"]):not([data-ds-theme="professional-light"]) {
   color-scheme: light;
   --ds-bg-page: #f2f6f3;
-  --ds-bg-surface: rgba(255, 255, 255, 0.88);
-  --ds-bg-card: rgba(255, 255, 255, 0.86);
+  --ds-bg-surface: rgba(255, 255, 255, 0.90);
+  --ds-bg-card: rgba(255, 255, 255, 0.88);
+  --ds-bg-subcard: #f6faf7;
   --ds-bg-elevated: #ffffff;
   --ds-bg-subtle: rgba(16, 185, 129, 0.08);
   --ds-bg-input: #f7faf8;
   --ds-border: rgba(15, 23, 42, 0.12);
   --ds-border-strong: rgba(5, 150, 105, 0.34);
+  --ds-pill-active-bg: #10b981;
+  --ds-pill-active-fg: #ffffff;
   --ds-text-primary: #112218;
   --ds-text-secondary: #334b3d;
-  --ds-text-muted: #567061;
+  --ds-text-muted: #556f60;
   --ds-text-inverse: #ffffff;
   --ds-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
   --ds-shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --ds-bg-opacity: 0.25;
-  --ds-bg-overlay: 0.05;
+  --ds-bg-opacity: 0.24;
+  --ds-bg-overlay: 0.06;
 }
 
-/* Density & Reduced Glass Modifiers */
+/* Explicit Dark-Mode Override if Light-native pack switched to Dark Mode */
+html[data-color-mode="dark"][data-ds-theme="minimal"],
+html[data-color-mode="dark"][data-ds-theme="minimal-comfort"],
+html[data-color-mode="dark"][data-ds-theme="nature"],
+html[data-color-mode="dark"][data-ds-theme="natural-earth"],
+html[data-color-mode="dark"][data-ds-theme="professional-light"] {
+  color-scheme: dark;
+  --ds-bg-page: #0c1711;
+  --ds-bg-surface: rgba(16, 30, 22, 0.86);
+  --ds-bg-card: rgba(20, 38, 28, 0.80);
+  --ds-bg-subcard: rgba(13, 25, 18, 0.82);
+  --ds-bg-elevated: #152b1f;
+  --ds-bg-subtle: rgba(255, 255, 255, 0.06);
+  --ds-bg-input: #0a150f;
+  --ds-border: rgba(215, 238, 222, 0.15);
+  --ds-border-strong: rgba(52, 211, 153, 0.38);
+  --ds-pill-active-bg: #f3f9f5;
+  --ds-pill-active-fg: #0c1f15;
+  --ds-text-primary: #f2f7f4;
+  --ds-text-secondary: #c9ddd1;
+  --ds-text-muted: #8fb19e;
+  --ds-text-inverse: #071910;
+  --ds-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --ds-shadow-card: 0 8px 20px rgba(0, 0, 0, 0.25);
+  --ds-bg-opacity: 0.55;
+  --ds-bg-overlay: 0.52;
+}
+
+/* ---------------- TYPOGRAPHY PRESETS (SIMPLE / MODERN / CLASSIC) ---------------- */
+html[data-font-preset="simple"] {
+  --ds-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --ds-font-display: 'Inter', system-ui, sans-serif;
+}
+html[data-font-preset="modern"] {
+  --ds-font-sans: 'Plus Jakarta Sans', 'Fira Sans', 'Inter', system-ui, sans-serif;
+  --ds-font-display: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+}
+html[data-font-preset="classic"] {
+  --ds-font-sans: 'Work Sans', 'Open Sans', system-ui, sans-serif;
+  --ds-font-display: 'Fraunces', 'Georgia', Cambria, serif;
+}
+
+/* ---------------- DENSITY MODES (COMFORTABLE / COMPACT / SPACIOUS) ---------------- */
 html[data-density="compact"] {
-  --ds-space-card: 0.9rem;
-  --ds-grid-gap: 0.75rem;
+  --ds-space-card: 0.85rem;
+  --ds-grid-gap: 0.72rem;
+  --ds-section-gap: 1rem;
 }
 html[data-density="spacious"] {
-  --ds-space-card: 1.55rem;
-  --ds-grid-gap: 1.375rem;
+  --ds-space-card: 1.5rem;
+  --ds-grid-gap: 1.25rem;
+  --ds-section-gap: 1.75rem;
 }
 html[data-glass="off"] .glass-card,
 html[data-glass="off"] .ds-card,
+html[data-glass="off"] .os-panel,
 html[data-glass="off"] .ds-topbar,
 html[data-glass="off"] .ds-sidebar {
   backdrop-filter: none !important;
@@ -254,10 +414,11 @@ html[data-glass="off"] .ds-sidebar {
   background: var(--ds-bg-elevated) !important;
 }
 
-/* ---------------- BASE BODY & AMBIENT BACKDROP ---------------- */
+/* ---------------- BASE DOCUMENT & AMBIENT LANDSCAPE LAYER ---------------- */
 html {
   font-size: calc(16px * var(--ds-font-scale, 1));
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
 }
 
 body {
@@ -265,6 +426,17 @@ body {
   background-color: var(--ds-bg-page) !important;
   color: var(--ds-text-primary) !important;
   transition: none !important;
+}
+
+h1, h2, h3, .os-display-title {
+  font-family: var(--ds-font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-mono,
+.tabular-nums {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 html[data-ds-theme]:not([data-gallery-active="on"]) #app-theme-wallpaper,
@@ -289,16 +461,125 @@ html[data-ds-theme]:not([data-gallery-active="on"]) #app-theme-overlay {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(circle at 20% 10%, transparent 0%, rgba(2, 10, 6, var(--ds-bg-overlay)) 95%);
+  background: radial-gradient(circle at 25% 12%, transparent 0%, rgba(5, 16, 10, var(--ds-bg-overlay)) 92%);
 }
 
 html[data-color-mode="light"] #ds-ambient-scrim {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(244, 246, 243, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(244, 247, 244, 0.78) 100%);
 }
 
-/* ---------------- UNIFIED COMPONENT & LEGACY TAILWIND SURFACE HARMONIZATION ---------------- */
+/* ---------------- ACCESSIBLE FOCUS & BUTTON CURSORS ---------------- */
+button,
+[role="button"],
+a,
+select,
+summary,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ds-accent) !important;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   AGRIXAI APPLICATION CHROME: FLOATING TOP BAR & SIDEBAR RAIL
+   ============================================================================ */
+#app-top-header.ds-topbar,
+.ds-topbar {
+  background: var(--ds-bg-surface) !important;
+  border-bottom: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-primary) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.22);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.22);
+  box-shadow: var(--ds-shadow);
+}
+
+.os-capsule-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: var(--ds-bg-subtle);
+  border: 1px solid var(--ds-border);
+}
+
+.os-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+  transition: background-color var(--ds-transition), color var(--ds-transition), transform var(--ds-transition);
+}
+.os-nav-pill:hover {
+  color: var(--ds-text-primary);
+  background: var(--ds-bg-subtle);
+}
+.os-nav-pill.active {
+  background: var(--ds-pill-active-bg);
+  color: var(--ds-pill-active-fg) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.os-plus-orb {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 30%, var(--ds-lime) 0%, var(--ds-accent) 100%);
+  color: #062112 !important;
+  font-weight: 800;
+  box-shadow: 0 0 18px var(--ds-lime-soft);
+  transition: transform var(--ds-transition), filter var(--ds-transition);
+}
+.os-plus-orb:hover {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+#app-sidebar.ds-sidebar,
+.ds-sidebar {
+  background: var(--ds-bg-surface) !important;
+  border-right: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-primary) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  transition: transform 200ms ease, width 200ms ease !important;
+}
+
+.nav-link {
+  color: var(--ds-text-secondary) !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent;
+  transition: background-color var(--ds-transition), color var(--ds-transition), border-color var(--ds-transition);
+}
+.nav-link:hover {
+  background-color: var(--ds-bg-subtle) !important;
+  color: var(--ds-text-primary) !important;
+}
+.nav-link.active {
+  background: var(--ds-accent-soft) !important;
+  color: var(--ds-accent) !important;
+  border-color: var(--ds-border-strong) !important;
+  font-weight: 700;
+}
+
+/* ============================================================================
+   REUSABLE INNER APPLICATION SURFACES & ARCHITECTURAL PATTERNS
+   ============================================================================ */
 .glass-card,
 .ds-card,
+.os-panel,
 .sensor-card,
 .telemetry-card,
 .weather-quick-card,
@@ -306,8 +587,8 @@ html[data-color-mode="light"] #ds-ambient-scrim {
   background: var(--ds-bg-card) !important;
   border: 1px solid var(--ds-border) !important;
   border-radius: var(--ds-radius) !important;
-  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
-  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.18);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.18);
   box-shadow: var(--ds-shadow-card);
   color: var(--ds-text-primary);
   transition: border-color var(--ds-transition), transform var(--ds-transition), box-shadow var(--ds-transition);
@@ -318,41 +599,106 @@ html[data-color-mode="light"] #ds-ambient-scrim {
   border-color: var(--ds-border-strong) !important;
 }
 
-#app-top-header.ds-topbar,
-.ds-topbar {
-  background: var(--ds-bg-surface) !important;
-  border-bottom: 1px solid var(--ds-border) !important;
-  color: var(--ds-text-primary) !important;
+.os-subcard {
+  background: var(--ds-bg-subcard) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: calc(var(--ds-radius) - 4px) !important;
+  color: var(--ds-text-primary);
+}
+
+.os-hero-header {
+  background: linear-gradient(125deg, var(--ds-bg-card) 0%, var(--ds-accent-soft) 100%) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  border-radius: var(--ds-radius-lg) !important;
+  padding: calc(var(--ds-space-card) * 1.15);
   backdrop-filter: blur(var(--ds-blur)) saturate(1.2);
   -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.2);
-  box-shadow: var(--ds-shadow);
+  box-shadow: var(--ds-shadow-card);
 }
 
-#app-sidebar.ds-sidebar,
-.ds-sidebar {
-  background: var(--ds-bg-surface) !important;
-  border-right: 1px solid var(--ds-border) !important;
+.os-divider-row {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--ds-border);
+}
+.os-divider-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.os-empty-state {
+  padding: 2.75rem 1.5rem;
+  text-align: center;
+  border-radius: var(--ds-radius);
+  border: 1px dashed var(--ds-border-strong);
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text-secondary);
+}
+
+/* Primary & Secondary Unified Action Buttons */
+.os-btn-primary {
+  background: var(--ds-accent);
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 0.52rem 1rem;
+  transition: filter var(--ds-transition), transform var(--ds-transition);
+}
+.os-btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.os-btn-secondary {
+  background: var(--ds-bg-subtle);
+  border: 1px solid var(--ds-border-strong);
   color: var(--ds-text-primary) !important;
-  backdrop-filter: blur(var(--ds-blur)) saturate(1.1);
-  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.1);
-  transition: transform 200ms ease !important;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  transition: background-color var(--ds-transition), border-color var(--ds-transition);
+}
+.os-btn-secondary:hover {
+  background: var(--ds-accent-soft);
 }
 
-/* Map raw legacy dark slate classes inside #app-workspace & modals to active theme tokens */
+/* ============================================================================
+   LEGACY TAILWIND DARK-CLASS HARMONIZATION ACROSS ALL 29 INNER MODULES
+   Prevents hardcoded bg-slate-900 / bg-gradient-to-r dark classes from breaking
+   Light Mode, Research Mode, Nature Earth, or AgrixAI Signature glass!
+   ============================================================================ */
 #app-workspace .bg-slate-900,
 #app-workspace .bg-slate-950,
+#app-workspace .bg-slate-900\/95,
+#app-workspace .bg-slate-900\/90,
+#app-workspace .bg-slate-900\/85,
 #app-workspace .bg-slate-900\/80,
+#app-workspace .bg-slate-900\/75,
 #app-workspace .bg-slate-900\/70,
 #app-workspace .bg-slate-900\/60,
 #app-workspace .bg-slate-900\/50,
 #app-workspace .bg-slate-900\/40,
+#app-workspace .bg-slate-950\/90,
 #app-workspace .bg-slate-950\/80,
+#app-workspace .bg-slate-950\/70,
 #app-workspace .bg-slate-950\/60,
 #app-workspace .bg-slate-950\/50,
 #app-workspace .bg-slate-950\/40,
 #app-workspace .bg-\[\#090d14\],
 #app-workspace .bg-\[\#060d18\] {
   background-color: var(--ds-bg-card) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.12);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.12);
+}
+
+#app-workspace .bg-gradient-to-r.from-emerald-950\/60,
+#app-workspace .bg-gradient-to-r.from-emerald-950\/40,
+#app-workspace .bg-gradient-to-r.from-slate-900,
+#app-workspace .bg-gradient-to-r.from-purple-950\/60,
+#app-workspace .bg-gradient-to-r.from-amber-950\/60,
+#app-workspace .bg-gradient-to-r.from-cyan-950\/60 {
+  background-image: linear-gradient(125deg, var(--ds-bg-card) 0%, var(--ds-accent-soft) 100%) !important;
+  border-color: var(--ds-border-strong) !important;
 }
 
 #app-workspace .bg-slate-800,
@@ -370,6 +716,11 @@ html[data-color-mode="light"] #ds-ambient-scrim {
 #app-workspace .border-slate-700,
 #app-workspace .border-slate-700\/80,
 #app-workspace .border-slate-700\/50,
+#app-workspace .border-emerald-950\/70,
+#app-workspace .border-emerald-950\/60,
+#app-workspace .border-emerald-800\/40,
+#app-workspace .border-cyan-800\/40,
+#app-workspace .border-purple-800\/40,
 #app-workspace .border-white\/10 {
   border-color: var(--ds-border) !important;
 }
@@ -378,56 +729,52 @@ html[data-color-mode="light"] #ds-ambient-scrim {
 #app-workspace .text-slate-200 {
   color: var(--ds-text-primary) !important;
 }
-
 #app-workspace .text-slate-300 {
   color: var(--ds-text-secondary) !important;
 }
-
 #app-workspace .text-slate-400,
 #app-workspace .text-slate-500 {
   color: var(--ds-text-muted) !important;
 }
 
-/* Preserve white text on explicit accent/danger buttons, badges & emergency stops */
-#app-workspace .text-white:not(.bg-emerald-500):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-rose-600):not(.bg-rose-500):not(.bg-red-600):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-amber-600):not(.bg-cyan-600):not(.btn-primary-agri):not(.ds-preserve-white) {
+#app-workspace .text-white:not(.bg-emerald-500):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-rose-600):not(.bg-rose-500):not(.bg-red-600):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-amber-600):not(.bg-cyan-600):not(.bg-purple-600):not(.os-btn-primary):not(.ds-preserve-white) {
   color: var(--ds-text-primary) !important;
 }
 
+/* Light-mode accessible semantic ink adjustments (guarantees >= 4.5:1 AA contrast) */
 html[data-color-mode="light"] #app-workspace .text-emerald-300,
-html[data-color-mode="light"] #app-workspace .text-emerald-400 {
+html[data-color-mode="light"] #app-workspace .text-emerald-400,
+html[data-color-mode="light"] #app-workspace .text-lime-300 {
   color: #047857 !important;
 }
-
 html[data-color-mode="light"] #app-workspace .text-cyan-300,
 html[data-color-mode="light"] #app-workspace .text-cyan-400,
-html[data-color-mode="light"] #app-workspace .text-sky-300 {
+html[data-color-mode="light"] #app-workspace .text-sky-300,
+html[data-color-mode="light"] #app-workspace .text-teal-300,
+html[data-color-mode="light"] #app-workspace .text-teal-400 {
   color: #0369a1 !important;
 }
-
 html[data-color-mode="light"] #app-workspace .text-amber-300,
 html[data-color-mode="light"] #app-workspace .text-amber-400 {
   color: #b45309 !important;
 }
-
-html[data-color-mode="light"] #app-workspace .text-purple-300,
 html[data-color-mode="light"] #app-workspace .text-rose-300,
 html[data-color-mode="light"] #app-workspace .text-rose-400 {
   color: #be123c !important;
 }
-html[data-color-mode="light"] #app-workspace .text-purple-300 {
+html[data-color-mode="light"] #app-workspace .text-purple-300,
+html[data-color-mode="light"] #app-workspace .text-purple-400 {
   color: #6d28d9 !important;
 }
-
 html[data-color-mode="light"] #app-workspace table th {
   background-color: var(--ds-bg-subtle) !important;
   color: var(--ds-text-secondary) !important;
 }
-
 html[data-color-mode="light"] #app-workspace table td {
   border-color: var(--ds-border) !important;
 }
 
-/* Form Controls */
+/* Form Inputs & Selects */
 #app-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 #app-workspace select,
 #app-workspace textarea,
@@ -437,34 +784,17 @@ html[data-color-mode="light"] #app-workspace table td {
   color: var(--ds-text-primary) !important;
   border-radius: var(--ds-radius-sm);
 }
-
 #app-workspace input:focus,
 #app-workspace select:focus,
 #app-workspace textarea:focus,
 .ds-input:focus {
-  outline: none;
   border-color: var(--ds-accent) !important;
   box-shadow: 0 0 0 3px var(--ds-accent-soft);
 }
 
-/* Nav Links */
-.nav-link {
-  color: var(--ds-text-secondary) !important;
-  border-radius: 11px !important;
-  transition: background-color var(--ds-transition), color var(--ds-transition), border-color var(--ds-transition);
-}
-.nav-link:hover {
-  background-color: var(--ds-bg-subtle) !important;
-  color: var(--ds-text-primary) !important;
-}
-.nav-link.active {
-  background: var(--ds-accent-soft) !important;
-  color: var(--ds-accent) !important;
-  border: 1px solid var(--ds-border-strong) !important;
-  font-weight: 600;
-}
-
-/* ---------------- DASHBOARD 12-COL DRAG-AND-DROP WIDGET GRID ---------------- */
+/* ============================================================================
+   12-COL DRAG-AND-DROP WIDGET GRID & TEMPLATE LAYOUT ARCHETYPES
+   ============================================================================ */
 .widget-grid-12 {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -483,6 +813,28 @@ html[data-color-mode="light"] #app-workspace table td {
 .widget-span-6 { grid-column: span 6 / span 6; }
 .widget-span-8 { grid-column: span 8 / span 8; }
 .widget-span-12 { grid-column: span 12 / span 12; }
+
+/* Distinct Template Structural Modes */
+html[data-dashboard-layout="minimal-zen"] .widget-grid-12 {
+  max-width: 1080px;
+  gap: 1.35rem;
+}
+html[data-dashboard-layout="compact-dense"] .widget-grid-12 {
+  gap: 0.65rem;
+}
+html[data-dashboard-layout="compact-dense"] .widget-card {
+  padding: 0.78rem;
+}
+html[data-dashboard-layout="enterprise-kpi"] .widget-grid-12 > .widget-card:first-child {
+  border-top: 3px solid var(--ds-accent) !important;
+}
+html[data-dashboard-layout="research-wide"] .widget-card {
+  border-radius: 10px !important;
+}
+html[data-dashboard-layout="twin-hero"] .widget-grid-12 > .widget-card:first-child {
+  grid-column: span 12 / span 12;
+  min-height: 220px;
+}
 
 @media (max-width: 1279px) {
   .widget-span-3 { grid-column: span 6 / span 6; }
@@ -516,18 +868,20 @@ html[data-color-mode="light"] #app-workspace table td {
   box-shadow: 0 0 0 3px var(--ds-lime-soft);
 }
 
-/* ---------------- PUBLIC SHELL & AUTH CARDS ---------------- */
+/* ============================================================================
+   PUBLIC SHELL, COMMAND PALETTE & PILL BUTTONS
+   ============================================================================ */
 #public-shell {
   min-height: 100vh;
   color: var(--ds-text-primary);
 }
 .public-glass-nav {
-  background: rgba(6, 20, 14, 0.72);
+  background: rgba(8, 24, 16, 0.76);
   border-bottom: 1px solid var(--ds-border);
   backdrop-filter: blur(18px);
 }
 html[data-color-mode="light"] .public-glass-nav {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
 }
 .lime-pill-btn {
   background: var(--ds-lime);
@@ -539,6 +893,12 @@ html[data-color-mode="light"] .public-glass-nav {
 .lime-pill-btn:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
+}
+
+/* Command Palette & Modal Scrims */
+.os-modal-backdrop {
+  background: rgba(3, 10, 6, 0.72);
+  backdrop-filter: blur(10px);
 }
 
 /* Scrollbar & Reduced Motion */

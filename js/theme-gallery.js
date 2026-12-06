@@ -859,7 +859,7 @@ const ThemeManager = {
   },
 
   renderGalleryUI() {
-    const container = document.getElementById("theme-gallery-cards-grid");
+    const container = document.getElementById("theme-legacy-palette-grid") || document.getElementById("theme-gallery-cards-grid");
     if (!container) return;
 
     let customThemes = [];

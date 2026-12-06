@@ -171,27 +171,28 @@ const CropDoctor = {
   },
 
   formatDiagnosisMarkdown(text) {
+    const chatIcon = window.AgriIcons ? window.AgriIcons.svg("bot", "w-3.5 h-3.5") : "";
     let html = escapeHtml(text)
-      .replace(/^### (.*$)/gim, '<h4 class="text-sm font-bold text-emerald-400 mt-3 mb-1">$1</h4>')
-      .replace(/^## (.*$)/gim, '<h3 class="text-base font-bold text-white mt-4 mb-2">$1</h3>')
-      .replace(/^# (.*$)/gim, '<h2 class="text-lg font-bold text-white mt-4 mb-2">$1</h2>')
-      .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-white font-bold">$1</strong>')
-      .replace(/\*(.*?)\*/gim, '<em class="text-slate-300">$1</em>')
-      .replace(/^\- (.*$)/gim, '<li class="ml-4 text-xs text-slate-300 list-disc">$1</li>')
-      .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 text-xs text-slate-300 list-decimal">$1</li>');
+      .replace(/^### (.*$)/gim, '<h4 class="text-sm font-bold text-[var(--ds-accent)] mt-3 mb-1">$1</h4>')
+      .replace(/^## (.*$)/gim, '<h3 class="text-base font-bold mt-4 mb-2">$1</h3>')
+      .replace(/^# (.*$)/gim, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
+      .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-bold">$1</strong>')
+      .replace(/\*(.*?)\*/gim, '<em class="text-[var(--ds-text-muted)]">$1</em>')
+      .replace(/^\- (.*$)/gim, '<li class="ml-4 text-xs text-[var(--ds-text-muted)] list-disc">$1</li>')
+      .replace(/^\d+\. (.*$)/gim, '<li class="ml-4 text-xs text-[var(--ds-text-muted)] list-decimal">$1</li>');
 
     return `
       <div class="space-y-2 leading-relaxed text-xs">
-        <div class="mb-3 flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+        <div class="mb-3 flex items-center justify-between gap-2 border-b border-[var(--ds-border)] pb-2">
           ${renderSourceBadge(DataSources.AI_ESTIMATE)}
-          <span class="text-[10px] text-slate-400">Multimodal Gemini Vision</span>
+          <span class="text-[10px] text-[var(--ds-text-muted)]">Multimodal Gemini Vision</span>
         </div>
         ${html}
-        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-          <button onclick="CropDoctor.askAgriBotAboutThis()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-black font-bold text-xs transition-all flex items-center gap-1.5">
-            <span>💬</span> Ask AgriBot Follow-Up
+        <div class="mt-4 pt-3 border-t border-[var(--ds-border)] flex flex-wrap items-center justify-between gap-2">
+          <button onclick="CropDoctor.askAgriBotAboutThis()" class="os-btn-primary text-xs inline-flex items-center gap-1.5">
+            ${chatIcon}<span>Ask AgriBot Follow-Up</span>
           </button>
-          <span class="text-[10px] text-slate-500 italic">Field scouting & lab tests recommended</span>
+          <span class="text-[10px] text-[var(--ds-text-muted)] italic">Field scouting &amp; lab verification recommended</span>
         </div>
       </div>
     `;
@@ -214,8 +215,9 @@ const CropDoctor = {
 
     if (records.length === 0) {
       historyContainer.innerHTML = `
-        <div class="py-6 text-center text-slate-500 text-xs">
-          No diagnostic history for this farm yet.
+        <div class="os-empty-state py-6">
+          <p class="text-xs font-semibold">No diagnostic scans saved yet</p>
+          <p class="text-[11px] text-[var(--ds-text-muted)] mt-1">Upload a leaf photo to store structured field diagnoses here.</p>
         </div>
       `;
       return;
@@ -224,14 +226,14 @@ const CropDoctor = {
     historyContainer.innerHTML = records.slice(0, 10).map(rec => {
       const dateStr = new Date(rec.timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       return `
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex items-center gap-3 transition-all">
-          <img src="${rec.imageThumb}" class="w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0" alt="Plant sample" />
+        <div class="os-subcard p-3 flex items-center gap-3">
+          <img src="${rec.imageThumb}" class="w-12 h-12 rounded-lg object-cover border border-[var(--ds-border)] shrink-0" alt="Plant sample" />
           <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-white text-xs truncate">${rec.cropName || "Plant Sample"}</span>
-              <span class="text-[10px] text-slate-500">${dateStr}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs truncate">${rec.cropName || "Plant Sample"}</span>
+              <span class="text-[10px] font-mono text-[var(--ds-text-muted)]">${dateStr}</span>
             </div>
-            <p class="text-[11px] text-slate-400 line-clamp-1 mt-0.5">${rec.symptomsNote || "AI Photographic Diagnosis"}</p>
+            <p class="text-[11px] text-[var(--ds-text-muted)] line-clamp-1 mt-0.5">${rec.symptomsNote || "AI Photographic Diagnosis"}</p>
           </div>
         </div>
       `;
