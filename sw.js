@@ -2,7 +2,7 @@
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
 // Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v9';
+const CACHE_NAME = 'agriAI-static-v9.6';
 
 const SHELL_URLS = [
   '/',
@@ -16,6 +16,7 @@ const SHELL_URLS = [
   '/css/analytics.css',
   '/css/customization.css',
   '/css/farms.css',
+  '/css/design-system.css',
   '/js/app.js',
   '/js/api.js',
   '/js/navigation.js',
@@ -55,6 +56,19 @@ const SHELL_URLS = [
   '/js/village-core.js',
   '/js/pi-hub.js',
   '/js/historical-db.js',
+  '/js/design-system.js',
+  '/js/auth.js',
+  '/js/landing.js',
+  '/js/widgets.js',
+  '/js/reports.js',
+  '/js/all-features.js',
+  '/js/settings.js',
+  '/assets/backgrounds/emerald-fields.svg',
+  '/assets/backgrounds/earth-terraces.svg',
+  '/assets/backgrounds/greenhouse-canopy.svg',
+  '/assets/backgrounds/midnight-farm.svg',
+  '/assets/backgrounds/scientific-grid.svg',
+  '/assets/backgrounds/village-landscape.svg',
   '/js/pwa.js',
   '/manifest.webmanifest',
   '/icons/icon-192.png',

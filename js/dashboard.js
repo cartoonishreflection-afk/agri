@@ -1,73 +1,96 @@
 /**
- * AgriAI Pro v4.5 - Dashboard Orchestration Engine
- * Coordinates live telemetry, target indicators, actuator relay statuses,
- * and data integrity provenance badges.
+ * AgriAI Pro v4.6 - Dashboard Operational Bridge & Live DOM Sync
+ * Delegates actuation/stop commands cleanly to existing simulation/hardware handlers
+ * without modifying thresholds, pins, or controller logic.
  */
 
-const Dashboard = {
-  telemetryHistoryTimer: null,
-
-  init() {
-    this.updateTargetDisplays();
-    this.bindActionControls();
-
-    // Start 15s history persistence timer
-    this.telemetryHistoryTimer = setInterval(() => {
-      this.recordCurrentTelemetrySnapshot();
-    }, 15000);
-  },
-
-  updateTargetDisplays() {
-    if (typeof appState === "undefined") return;
-    const crop = appState.cropProfile;
-    if (!crop) return;
-
-    // Selected Crop Name in header & dashboard
-    const cropNameEl = document.getElementById("selectedCropDisplay");
-    const cropCatEl = document.getElementById("cropCategoryBadge");
-    const cropScEl = document.getElementById("cropScientificDisplay");
-    if (cropNameEl) cropNameEl.textContent = crop.name;
-    if (cropCatEl) cropCatEl.textContent = crop.categoryName || "Crop Profile";
-    if (cropScEl) cropScEl.textContent = crop.scientific || "";
-
-    // Target values
-    const targetMoist = document.getElementById("targetMoistureDisplay");
-    const targetPh = document.getElementById("targetPhDisplay");
-    const targetN = document.getElementById("targetNDisplay");
-    const targetP = document.getElementById("targetPDisplay");
-    const targetK = document.getElementById("targetKDisplay");
-
-    if (targetMoist) targetMoist.textContent = `${crop.targetMoisture}%`;
-    if (targetPh) targetPh.textContent = crop.targetPh;
-    if (targetN) targetN.textContent = `${crop.targetN} ppm`;
-    if (targetP) targetP.textContent = `${crop.targetP} ppm`;
-    if (targetK) targetK.textContent = `${crop.targetK} ppm`;
-  },
-
-  bindActionControls() {
-    // Auto Dose toggle
-    const autoDoseBtn = document.getElementById("btn-toggle-autodose");
-    if (autoDoseBtn) {
-      autoDoseBtn.onclick = () => {
-        if (typeof toggleAutoDosing === "function") toggleAutoDosing();
-      };
-    }
-
-    // Emergency Stop
-    const eStopBtn = document.getElementById("btn-emergency-stop");
-    if (eStopBtn) {
-      eStopBtn.onclick = () => {
-        if (typeof emergencyStop === "function") emergencyStop();
-      };
-    }
-  },
-
-  async recordCurrentTelemetrySnapshot() {
-    if (typeof appState === "undefined" || !window.currentActiveFarm) return;
-    const farmId = window.currentActiveFarm.id;
-    const source = appState.simulationMode ? DataSources.SIMULATED : DataSources.REAL_HARDWARE;
-    await AgriDB.History.recordTelemetry(farmId, appState.telemetry, source);
+window.emergencyStop = function () {
+  const estopBtn = document.getElementById("btn-e-stop");
+  if (estopBtn) {
+    estopBtn.click();
+  }
+  const decisionEl = document.getElementById("autopilot-live-decision");
+  if (decisionEl) {
+    decisionEl.textContent = "EMERGENCY STOP ENGAGED: All pump relays and soak timers deactivated.";
   }
 };
 
-window.Dashboard = Dashboard;
+window.toggleAutoDosing = function () {
+  const autoBtn = document.getElementById("btn-toggle-auto");
+  if (autoBtn) {
+    autoBtn.click();
+  }
+  window.syncOperationalUI();
+};
+
+window.syncOperationalUI = function () {
+  if (typeof appState === "undefined") return;
+
+  // Sync Autopilot Live Decision Mirror
+  const reasoningEl = document.getElementById("ai-reasoning-text");
+  const autopilotEl = document.getElementById("autopilot-live-decision");
+  if (reasoningEl && autopilotEl && reasoningEl.textContent) {
+    autopilotEl.textContent = reasoningEl.textContent;
+  }
+
+  // Sync Water Intelligence Live Flow & Conservation Metrics
+  const flowEl = document.getElementById("water-cumulative-flow");
+  if (flowEl && appState.telemetry) {
+    const liters = ((appState.telemetry.flowMl || 0) / 1000).toFixed(2);
+    flowEl.textContent = `${liters} L`;
+  }
+  const runtimeEl = document.getElementById("water-pump-runtime");
+  if (runtimeEl) {
+    const cycles = appState.doseCount || 0;
+    runtimeEl.textContent = `${cycles} cycle${cycles === 1 ? "" : "s"}`;
+  }
+
+  // Sync Top Pill Crop & Gateway Indicator
+  const topCropEl = document.getElementById("topbar-active-crop");
+  if (topCropEl && appState.cropProfile) {
+    topCropEl.textContent = appState.cropProfile.name || "Wheat";
+  }
+
+  const topAutoEl = document.getElementById("btn-toggle-autodose");
+  if (topAutoEl) {
+    topAutoEl.textContent = appState.autoDose ? "⚡ Auto-Dose: ON" : "⏸ Auto-Dose: PAUSED";
+  }
+
+  if (window.AgriWidgets && typeof window.AgriWidgets.refreshDynamicBodies === "function") {
+    window.AgriWidgets.refreshDynamicBodies();
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btnAuto = document.getElementById("btn-toggle-autodose");
+  if (btnAuto) btnAuto.addEventListener("click", () => window.toggleAutoDosing());
+
+  const btnEmergency = document.getElementById("btn-emergency-stop");
+  if (btnEmergency) btnEmergency.addEventListener("click", () => window.emergencyStop());
+
+  // Wrap updateDashboardUI / evaluateAgronomicDecision safely post-load to keep UI mirrors live
+  if (typeof window.updateDashboardUI === "function") {
+    const origUpdate = window.updateDashboardUI;
+    window.updateDashboardUI = function (...args) {
+      const res = origUpdate.apply(this, args);
+      window.syncOperationalUI();
+      return res;
+    };
+  }
+  if (typeof window.evaluateAgronomicDecision === "function") {
+    const origEval = window.evaluateAgronomicDecision;
+    window.evaluateAgronomicDecision = function (...args) {
+      const res = origEval.apply(this, args);
+      window.syncOperationalUI();
+      return res;
+    };
+  }
+
+  window.syncOperationalUI();
+});
+
+window.Dashboard = {
+  init() {
+    window.syncOperationalUI();
+  }
+};

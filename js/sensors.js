@@ -290,4 +290,9 @@ function syncFieldSliders() {
 
 window.updateDashboardUI = updateDashboardUI;
 window.updateGaugesAndSparklines = updateGaugesAndSparklines;
+window.updateDashboardUI = updateDashboardUI;
+window.updateGaugesAndSparklines = updateGaugesAndSparklines;
 window.syncFieldSliders = syncFieldSliders;
+if (typeof appState !== "undefined" && !appState.cropProfile && typeof ALL_CROPS !== "undefined" && ALL_CROPS.length > 0) {
+  appState.cropProfile = ALL_CROPS[0];
+}

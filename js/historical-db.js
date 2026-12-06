@@ -15,11 +15,11 @@ const HistoricalDB = {
 
   subsystems: {
     all: { label: "🌐 All Subsystems (Village Matrix)", unit: "mixed", color: "#10b981" },
-    smart_agriculture: { label: "🌱 Soil & Agriculture (Mega)", unit: "% / ppm", color: "#10b981" },
-    animal_rescue: { label: "🐄 Animal Rescue (Uno 1)", unit: "°C / % / ppm", color: "#f59e0b" },
-    farm_security: { label: "🛡️ Farm Security (Uno 2)", unit: "Lux / Triggers", color: "#ef4444" },
-    solar_microgrid: { label: "☀️ Solar Microgrid (Uno 3)", unit: "kW / % SOC", color: "#38bdf8" },
-    agrihydro_kratky: { label: "💧 AgriHydro Kratky (RPi 4)", unit: "pH / mS/cm / L", color: "#06b6d4" }
+    agriculture: { label: "🌱 Soil & Agriculture (Mega)", unit: "% / ppm", color: "#10b981" },
+    animal_safety: { label: "🐄 Animal Rescue (Uno 1)", unit: "°C / % / ppm", color: "#f59e0b" },
+    village_security: { label: "🛡️ Farm Security (Uno 2)", unit: "Lux / Triggers", color: "#ef4444" },
+    solar_energy: { label: "☀️ Solar Microgrid (Uno 3)", unit: "kW / % SOC", color: "#38bdf8" },
+    hydroponics: { label: "💧 AgriHydro Kratky (RPi 4)", unit: "pH / mS/cm / L", color: "#06b6d4" }
   },
 
   async init() {
@@ -59,7 +59,8 @@ const HistoricalDB = {
       const res = await fetch(url);
       if (res.ok) {
         const payload = await res.json();
-        this.historyData = payload.data || [];
+        const rows = payload.history || payload.data || [];
+        this.historyData = rows.map(r => ({ ...r, data_provenance: r.data_provenance || r.provenance || "SIMULATED" }));
         return;
       }
     } catch (err) {
@@ -80,13 +81,13 @@ const HistoricalDB = {
       const ts = new Date(now - i * stepMs).toISOString();
       const prov = (i % 5 === 0) ? "USER ENTERED" : (i % 3 === 0) ? "SIMULATED" : "LIVE SENSOR";
 
-      if (subsystem === "solar_microgrid" || subsystem === "all") {
+      if (subsystem === "solar_energy" || subsystem === "all") {
         const hour = new Date(ts).getHours();
         const gen = (hour >= 6 && hour <= 18) ? Math.max(0, 14.5 * Math.sin(((hour - 6) / 12) * Math.PI)) : 0;
         list.push({
           id: 1000 + i,
           timestamp: ts,
-          subsystem: "solar_microgrid",
+          subsystem: "solar_energy",
           metric_name: "pv_generation_kw",
           value: parseFloat(gen.toFixed(2)),
           unit: "kW",
@@ -96,7 +97,7 @@ const HistoricalDB = {
         list.push({
           id: 2000 + i,
           timestamp: ts,
-          subsystem: "solar_microgrid",
+          subsystem: "solar_energy",
           metric_name: "battery_soc_pct",
           value: Math.min(100, Math.max(20, Math.round(55 + gen * 3 - (hour > 18 || hour < 6 ? 15 : 0)))),
           unit: "%",
@@ -105,11 +106,11 @@ const HistoricalDB = {
         });
       }
 
-      if (subsystem === "smart_agriculture" || subsystem === "all") {
+      if (subsystem === "agriculture" || subsystem === "all") {
         list.push({
           id: 3000 + i,
           timestamp: ts,
-          subsystem: "smart_agriculture",
+          subsystem: "agriculture",
           metric_name: "soil_moisture_pct",
           value: Math.round(52 + Math.sin(i / 4) * 12),
           unit: "%",
@@ -119,7 +120,7 @@ const HistoricalDB = {
         list.push({
           id: 4000 + i,
           timestamp: ts,
-          subsystem: "smart_agriculture",
+          subsystem: "agriculture",
           metric_name: "nitrogen_ppm",
           value: Math.round(135 + Math.cos(i / 3) * 15),
           unit: "ppm",
@@ -128,11 +129,11 @@ const HistoricalDB = {
         });
       }
 
-      if (subsystem === "agrihydro_kratky" || subsystem === "all") {
+      if (subsystem === "hydroponics" || subsystem === "all") {
         list.push({
           id: 5000 + i,
           timestamp: ts,
-          subsystem: "agrihydro_kratky",
+          subsystem: "hydroponics",
           metric_name: "solution_ph",
           value: parseFloat((6.2 + Math.sin(i / 5) * 0.3).toFixed(2)),
           unit: "pH",
@@ -402,11 +403,11 @@ const HistoricalDB = {
 
   getActiveControllerLabel() {
     switch (this.activeSubsystem) {
-      case "smart_agriculture": return "Arduino Mega (Soil & Actuators)";
-      case "animal_rescue": return "Arduino Uno 1 (Sensors & Servos)";
-      case "farm_security": return "Arduino Uno 2 (PIR, LDR, Voice)";
-      case "solar_microgrid": return "Arduino Uno 3 (PV & Battery)";
-      case "agrihydro_kratky": return "Raspberry Pi 4 (I2C/1-Wire ADS1115)";
+      case "agriculture": return "Arduino Mega (Soil & Actuators)";
+      case "animal_safety": return "Arduino Uno 1 (Sensors & Servos)";
+      case "village_security": return "Arduino Uno 2 (PIR, LDR, Voice)";
+      case "solar_energy": return "Arduino Uno 3 (PV & Battery)";
+      case "hydroponics": return "Raspberry Pi 4 (I2C/1-Wire ADS1115)";
       default: return "Raspberry Pi 4 Master Gateway";
     }
   },

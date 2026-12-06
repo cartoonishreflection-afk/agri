@@ -1,17 +1,23 @@
 # Dependencies
 node_modules/
+.venv/
 __pycache__/
 *.pyc
 
 # Environment & Secret Keys
 .env
 *.local
+server/data/.session_secret
 
 # System & Editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+# Tooling & Tests
+.impeccable/
+*.bak
 
 # Logs & Temporary Files
 *.log

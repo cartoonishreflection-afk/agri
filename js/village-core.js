@@ -39,7 +39,7 @@ const VillageCore = (function () {
     const fireAlert = (window.AnimalSafety && window.AnimalSafety.data && window.AnimalSafety.data.fireAlert) || false;
     const barnTemp = (window.AnimalSafety && window.AnimalSafety.data && window.AnimalSafety.data.barnTemp) || 24.5;
     const perimeterAlert = (window.VillageSecurity && window.VillageSecurity.data && window.VillageSecurity.data.nightAlert) || false;
-    const reservoirLevel = (window.VillageResources && window.VillageResources.getData().water.reservoirLevelPct) || 72;
+    const reservoirLevel = (window.VillageResources && typeof window.VillageResources.getData === 'function' ? window.VillageResources.getData().water.reservoirLevelPct : window.VillageResources?.inventory?.water?.fillPct) || 72;
 
     // Rule 1: Heavy Rain / Storm Coordination
     if (isRaining || soilMoisture > 75) {

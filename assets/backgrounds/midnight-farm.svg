@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#030712"/>
+      <stop offset="50%" stop-color="#06141f"/>
+      <stop offset="100%" stop-color="#020a0d"/>
+    </linearGradient>
+    <radialGradient id="aurora" cx="65%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.24"/>
+      <stop offset="45%" stop-color="#0ea5e9" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#030712" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#nightSky)"/>
+  <rect width="1920" height="1080" fill="url(#aurora)"/>
+  <!-- Telemetry horizon & nocturnal terrain -->
+  <path d="M0,620 Q480,550 960,625 T1920,590 L1920,1080 L0,1080 Z" fill="#071923"/>
+  <path d="M0,740 Q540,680 1120,755 T1920,715 L1920,1080 L0,1080 Z" fill="#041017"/>
+  <!-- Glowing smart dome silhouettes & sensor nodes -->
+  <g stroke="#22d3ee" stroke-opacity="0.28" fill="#10b981" fill-opacity="0.06">
+    <path d="M320,740 Q420,610 520,740 Z"/>
+    <path d="M560,750 Q690,590 820,750 Z"/>
+    <path d="M1180,730 Q1300,600 1420,730 Z"/>
+  </g>
+  <g fill="#34d399" opacity="0.65">
+    <circle cx="420" cy="655" r="3"/>
+    <circle cx="690" cy="645" r="3.5"/>
+    <circle cx="1300" cy="640" r="3"/>
+    <circle cx="960" cy="625" r="2.5"/>
+  </g>
+</svg>

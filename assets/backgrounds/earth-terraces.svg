@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="earthSky" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#f3efe6"/>
+      <stop offset="48%" stop-color="#e4dccb"/>
+      <stop offset="100%" stop-color="#cbbd9f"/>
+    </linearGradient>
+    <radialGradient id="warmSun" cx="76%" cy="20%" r="42%">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#d97706" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#f3efe6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sageHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b8e6e"/>
+      <stop offset="100%" stop-color="#48634a"/>
+    </linearGradient>
+    <linearGradient id="loamHill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#52704e"/>
+      <stop offset="100%" stop-color="#354b34"/>
+    </linearGradient>
+    <filter id="haze"><feGaussianBlur stdDeviation="20"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#earthSky)"/>
+  <rect width="1920" height="1080" fill="url(#warmSun)"/>
+  <path d="M0,450 Q460,360 960,440 T1920,390 L1920,1080 L0,1080 Z" fill="#a8b89b" opacity="0.65"/>
+  <ellipse cx="860" cy="470" rx="950" ry="70" fill="#ffffff" opacity="0.32" filter="url(#haze)"/>
+  <path d="M0,565 Q440,485 1020,575 T1920,525 L1920,1080 L0,1080 Z" fill="url(#sageHill)"/>
+  <path d="M0,695 Q520,625 1100,710 T1920,665 L1920,1080 L0,1080 Z" fill="url(#loamHill)"/>
+  <g stroke="#d9e5cf" stroke-opacity="0.28" stroke-width="2" fill="none">
+    <path d="M0,745 Q520,675 1100,760 T1920,715"/>
+    <path d="M0,795 Q520,725 1100,810 T1920,765"/>
+    <path d="M0,845 Q520,775 1100,860 T1920,815"/>
+  </g>
+  <path d="M0,880 Q460,820 960,895 T1920,855 L1920,1080 L0,1080 Z" fill="#2d3b2b"/>
+</svg>

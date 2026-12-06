@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#071911"/>
+      <stop offset="45%" stop-color="#0d2e20"/>
+      <stop offset="100%" stop-color="#05130c"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="72%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#a3e635" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#05130c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d1fae5" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#145338"/>
+      <stop offset="100%" stop-color="#082417"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f3d28"/>
+      <stop offset="100%" stop-color="#05160e"/>
+    </linearGradient>
+    <filter id="softBlur"><feGaussianBlur stdDeviation="24"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#sunGlow)"/>
+  <!-- Distant mist ridges -->
+  <path d="M0,410 Q320,310 680,385 T1360,350 T1920,390 L1920,1080 L0,1080 Z" fill="#0b291c" opacity="0.9"/>
+  <ellipse cx="960" cy="430" rx="1100" ry="120" fill="url(#mist)" filter="url(#softBlur)"/>
+  <!-- Agricultural terraces -->
+  <path d="M0,520 Q420,430 920,515 T1920,475 L1920,1080 L0,1080 Z" fill="url(#hill1)"/>
+  <path d="M0,610 Q500,540 1040,630 T1920,585 L1920,1080 L0,1080 Z" fill="url(#hill2)"/>
+  <!-- Subtle irrigated crop furrow lines -->
+  <g stroke="#34d399" stroke-opacity="0.14" stroke-width="2" fill="none">
+    <path d="M-40,680 Q480,600 1050,690 T1960,645"/>
+    <path d="M-40,725 Q480,645 1050,735 T1960,690"/>
+    <path d="M-40,770 Q480,690 1050,780 T1960,735"/>
+    <path d="M-40,815 Q480,735 1050,825 T1960,780"/>
+    <path d="M-40,860 Q480,780 1050,870 T1960,825"/>
+  </g>
+  <!-- Foreground canopy & foliage -->
+  <path d="M0,780 Q360,710 780,825 T1620,760 T1920,835 L1920,1080 L0,1080 Z" fill="#04120b"/>
+  <ellipse cx="420" cy="790" rx="680" ry="70" fill="url(#mist)" opacity="0.55" filter="url(#softBlur)"/>
+</svg>

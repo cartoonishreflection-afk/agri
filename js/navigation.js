@@ -1,411 +1,383 @@
 /**
- * AgriAI Pro v4.5 - Navigation & View Routing Engine
- * Manages 20 core platform sections, responsive sidebar collapse,
- * touch gestures, mobile bottom navigation bar, and active view indicator.
+ * AgriAI Pro v4.6 - Unified Navigation, Route Guard & Categorized Sidebar Controller
+ * Supports Public Views (Landing, About, Features, Google Auth) and
+ * Authenticated OS Modules (29 sections across 6 categorized domains).
  */
 
+const PUBLIC_VIEW_IDS = new Set([
+  "landing",
+  "public-about",
+  "public-features",
+  "auth-signin",
+  "auth-signup",
+]);
+
+const ROUTE_ALIASES = {
+  "section-irrigation": "section-water",
+  "irrigation": "section-water",
+  "section-farm-security": "section-village-security",
+  "farm-security": "section-village-security",
+  "profile": "section-settings",
+  "account": "section-settings",
+  "features": "section-all-features",
+};
+
 const NAV_SECTIONS = [
-  { id: "section-overview", name: "Overview", icon: "🌐" },
-  { id: "section-farms", name: "My Farms", icon: "🚜" },
+  { id: "section-overview", name: "Command Overview", icon: "🌐" },
   { id: "section-dashboard", name: "Live Dashboard", icon: "📊" },
+  { id: "section-all-features", name: "All Features Directory", icon: "🧭" },
+  { id: "section-farms", name: "My Farms", icon: "🚜" },
   { id: "section-autopilot", name: "Field Autopilot", icon: "⚡" },
-  { id: "section-farm-studio", name: "Farm Studio 3D", icon: "🏗️" },
+  { id: "section-farm-studio", name: "Farm Studio 3D", icon: "🗺️" },
   { id: "section-crop-doctor", name: "AI Crop Doctor", icon: "🔬" },
-  { id: "section-crops", name: "Crop Library", icon: "🌿" },
+  { id: "section-crops", name: "Crop Library (171+)", icon: "🌿" },
   { id: "section-growth", name: "Crop Growth", icon: "🌱" },
   { id: "section-water", name: "Water Intelligence", icon: "💧" },
-  { id: "section-reports", name: "Field Intelligence", icon: "📑" },
+  { id: "section-reports", name: "Field Reports", icon: "📋" },
   { id: "section-predictions", name: "Predictive Analytics", icon: "📈" },
-  { id: "section-simulator", name: "What-If Simulator", icon: "🧪" },
+  { id: "section-simulator", name: "What-If Simulator", icon: "🔮" },
   { id: "section-sustainability", name: "Sustainability", icon: "♻️" },
-  { id: "section-analytics", name: "Historical Analytics", icon: "📉" },
-  { id: "section-weather", name: "Weather Intelligence", icon: "☀️" },
+  { id: "section-analytics", name: "Historical Analytics", icon: "🗄️" },
+  { id: "section-weather", name: "Weather Intelligence", icon: "🌦️" },
   { id: "section-alerts", name: "Alert Centre", icon: "🔔" },
   { id: "section-agribot", name: "AgriBot Assistant", icon: "🤖" },
-  { id: "section-hardware", name: "Hardware & Settings", icon: "📟" },
-  { id: "section-templates", name: "Themes & Templates", icon: "🎨" },
-  { id: "section-customization", name: "Widget Layout", icon: "🧩" },
+  { id: "section-hardware", name: "Hardware Gateway", icon: "🔌" },
+  { id: "section-customization", name: "Dashboard Studio", icon: "🎨" },
+  { id: "section-templates", name: "Theme Templates", icon: "🧩" },
+  { id: "section-settings", name: "Account & Settings", icon: "⚙️" },
   { id: "section-village-command", name: "Village Command Hub", icon: "🏘️" },
   { id: "section-animal-safety", name: "Animal Safety & Barns", icon: "🐄" },
   { id: "section-solar-energy", name: "Solar Microgrid OS", icon: "☀️" },
   { id: "section-village-security", name: "Village Security & LDR", icon: "🛡️" },
-  { id: "section-hydroponics", name: "AgriHydro (Kratky)", icon: "💧" },
+  { id: "section-hydroponics", name: "AgriHydro (Kratky)", icon: "🧪" },
   { id: "section-agri-mat", name: "AGRI-MAT Bio-Materials", icon: "🧱" },
-  { id: "section-agrisoil", name: "AgriSoil Health Advisor", icon: "🌱" }
+  { id: "section-agrisoil", name: "AgriSoil Health Advisor", icon: "🔬" },
 ];
 
 const NAV_CATEGORIES = [
   {
+    id: "cat-core",
     title: "Core Operations",
-    icon: "🌾",
-    sectionIds: ["section-overview", "section-dashboard", "section-autopilot", "section-farms"]
+    sectionIds: ["section-overview", "section-dashboard", "section-all-features", "section-farms"],
   },
   {
+    id: "cat-agronomy",
+    title: "Precision Agronomy",
+    sectionIds: ["section-autopilot", "section-crops", "section-growth", "section-agrisoil", "section-water", "section-sustainability"],
+  },
+  {
+    id: "cat-ai",
+    title: "AI & Intelligence",
+    sectionIds: ["section-agribot", "section-crop-doctor", "section-weather", "section-reports", "section-analytics", "section-predictions", "section-alerts"],
+  },
+  {
+    id: "cat-twin",
+    title: "Digital Twin & 3D",
+    sectionIds: ["section-farm-studio", "section-simulator"],
+  },
+  {
+    id: "cat-village",
     title: "Smart Village & Rural OS",
-    icon: "🏘️",
     sectionIds: [
       "section-village-command",
-      "section-agrisoil",
       "section-animal-safety",
       "section-solar-energy",
       "section-village-security",
       "section-hydroponics",
-      "section-agri-mat"
-    ]
+      "section-agri-mat",
+    ],
   },
   {
-    title: "Digital Twin & 3D",
-    icon: "🏗️",
-    sectionIds: ["section-farm-studio", "section-crop-doctor", "section-crops", "section-growth"]
+    id: "cat-studio",
+    title: "Hardware & Customization",
+    sectionIds: ["section-hardware", "section-customization", "section-templates", "section-settings"],
   },
-  {
-    title: "Telemetry & Intelligence",
-    icon: "💧",
-    sectionIds: ["section-water", "section-reports", "section-predictions", "section-analytics", "section-weather"]
-  },
-  {
-    title: "Hardware & Autopilot",
-    icon: "⚙️",
-    sectionIds: ["section-simulator", "section-sustainability", "section-alerts", "section-hardware", "section-customization"]
-  },
-  {
-    title: "AI & Customization",
-    icon: "🎨",
-    sectionIds: ["section-agribot", "section-templates"]
-  }
 ];
 
+let collapsedCategories = {};
+try {
+  collapsedCategories = JSON.parse(localStorage.getItem("agriai_collapsed_nav_cats") || "{}");
+} catch (e) {}
+
 const AgriNav = {
-  switchSection(sectionId) {
-    this.navigateTo(sectionId);
-  },
   activeSection: "section-dashboard",
-  sidebarCollapsed: false,
+  isSidebarCollapsed: false,
+  isMobileMenuOpen: false,
 
   init() {
     this.renderSidebarItems();
     this.bindEvents();
+    this.handleInitialRoute();
+  },
 
-    // Check URL hash or path for direct deep linking / refresh retention
-    let initialSection = "section-dashboard";
-    const hash = (typeof window !== "undefined" && window.location.hash) ? window.location.hash.replace("#", "").trim() : "";
-    const pathPart = (typeof window !== "undefined" && window.location.pathname) ? window.location.pathname.replace(/^\//, "").split("/")[0].trim() : "";
+  handleInitialRoute() {
+    const rawHash = (window.location.hash || "").split("?")[0].replace(/^#/, "").trim();
+    const isAuthed = Boolean(window.AgriAuth && window.AgriAuth.isAuthenticated());
 
-    const candidates = [hash, `section-${hash}`, pathPart, `section-${pathPart}`];
-    for (const cand of candidates) {
-      if (cand && NAV_SECTIONS.some(s => s.id === cand)) {
-        initialSection = cand;
-        break;
+    if (!rawHash) {
+      if (isAuthed) {
+        this.navigateTo("section-dashboard", false);
+      } else if (window.AgriLanding) {
+        window.AgriLanding.showPublicView("landing");
       }
+      return;
     }
 
-    this.navigateTo(initialSection, false);
+    if (PUBLIC_VIEW_IDS.has(rawHash)) {
+      if (window.AgriLanding) window.AgriLanding.showPublicView(rawHash);
+      return;
+    }
 
-    // Support browser back/forward history buttons
-    if (typeof window !== "undefined") {
-      window.addEventListener("hashchange", () => {
-        const curHash = window.location.hash.replace("#", "").trim();
-        const match = NAV_SECTIONS.find(s => s.id === curHash || s.id === `section-${curHash}`);
-        if (match && match.id !== this.activeSection) {
-          this.navigateTo(match.id, false);
-        }
-      });
+    const mapped = ROUTE_ALIASES[rawHash] || rawHash;
+    const targetId = mapped.startsWith("section-") ? mapped : `section-${mapped}`;
+    const valid = NAV_SECTIONS.find((s) => s.id === targetId);
+    if (valid) {
+      if (!isAuthed && window.AgriAuth) {
+        window.AgriAuth.requireAuthenticatedOrRedirect(targetId);
+      } else {
+        this.navigateTo(valid.id, false);
+      }
+    } else if (window.AgriLanding) {
+      window.AgriLanding.showPublicView("landing");
     }
   },
 
   renderSidebarItems() {
-    const navContainer = document.getElementById("sidebar-nav-items");
-    if (!navContainer) return;
+    const navList = document.getElementById("sidebar-nav-items") || document.getElementById("sidebar-nav-list");
+    if (!navList) return;
 
-    let html = "";
-    NAV_CATEGORIES.forEach(cat => {
-      html += `
-        <div class="drawer-group-title text-slate-500 font-extrabold text-[10px] uppercase tracking-wider px-3 pt-3 pb-1 flex items-center gap-1.5 sidebar-text">
-          <span>${cat.icon}</span> <span>${cat.title}</span>
+    navList.innerHTML = NAV_CATEGORIES.map((cat) => {
+      const collapsed = Boolean(collapsedCategories[cat.id]);
+      const itemsHtml = cat.sectionIds
+        .map((sid) => {
+          const s = NAV_SECTIONS.find((x) => x.id === sid);
+          if (!s) return "";
+          const isActive = s.id === this.activeSection;
+          return `
+            <button type="button" onclick="AgriNav.navigateTo('${s.id}')" id="nav-btn-${s.id}"
+              class="nav-link w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-left ${isActive ? "active" : ""}">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="text-sm shrink-0">${s.icon}</span>
+                <span class="truncate">${s.name}</span>
+              </span>
+              ${s.id === "section-alerts" ? '<span id="sidebar-alert-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>' : ""}
+            </button>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="space-y-1">
+          <button type="button" onclick="AgriNav.toggleCategory('${cat.id}')"
+            class="w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]">
+            <span class="truncate">${cat.title}</span>
+            <span class="text-[10px]">${collapsed ? "+" : "−"}</span>
+          </button>
+          <div class="space-y-0.5 ${collapsed ? "hidden" : ""}">${itemsHtml}</div>
         </div>
       `;
-      cat.sectionIds.forEach(id => {
-        const s = NAV_SECTIONS.find(item => item.id === id);
-        if (!s) return;
-        html += `
-          <button onclick="AgriNav.navigateTo('${s.id}')" id="nav-btn-${s.id}" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all text-left">
-            <span class="text-base shrink-0">${s.icon}</span>
-            <span class="sidebar-text truncate">${s.name}</span>
-          </button>
-        `;
-      });
-    });
+    }).join("");
+  },
 
-    navContainer.innerHTML = html;
+  toggleCategory(catId) {
+    collapsedCategories[catId] = !collapsedCategories[catId];
+    try {
+      localStorage.setItem("agriai_collapsed_nav_cats", JSON.stringify(collapsedCategories));
+    } catch (e) {}
+    this.renderSidebarItems();
   },
 
   bindEvents() {
-    const toggleBtn = document.getElementById("btn-toggle-sidebar");
-    if (toggleBtn) {
-      toggleBtn.onclick = () => this.toggleSidebar();
-    }
-    const mobileClose = document.getElementById("btn-close-mobile-sidebar");
-    if (mobileClose) {
-      mobileClose.onclick = () => this.closeMobileSidebar();
-    }
-    const mobileOpen = document.getElementById("btn-open-mobile-sidebar");
-    if (mobileOpen) {
-      mobileOpen.onclick = () => this.openMobileSidebar();
-    }
-    const backdrop = document.getElementById("app-sidebar-backdrop");
-    if (backdrop) {
-      backdrop.onclick = () => this.closeMobileSidebar();
-    }
+    const btnDesk = document.getElementById("btn-toggle-sidebar");
+    if (btnDesk) btnDesk.addEventListener("click", () => this.toggleSidebar());
+    const btnMobOpen = document.getElementById("btn-open-mobile-sidebar");
+    if (btnMobOpen) btnMobOpen.addEventListener("click", () => this.openMobileSidebar());
+    const btnMobClose = document.getElementById("btn-close-mobile-sidebar");
+    if (btnMobClose) btnMobClose.addEventListener("click", () => this.closeMobileSidebar());
 
-    // Keyboard ESC to close mobile drawer
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        this.closeMobileSidebar();
-        const tray = document.getElementById("mobile-actions-tray");
-        if (tray) tray.classList.replace("expanded", "collapsed");
+    window.addEventListener("hashchange", () => {
+      const curHash = (window.location.hash || "").split("?")[0].replace(/^#/, "").trim();
+      if (!curHash) return;
+      if (PUBLIC_VIEW_IDS.has(curHash)) {
+        if (window.AgriLanding) window.AgriLanding.showPublicView(curHash);
+        return;
+      }
+      const mapped = ROUTE_ALIASES[curHash] || curHash;
+      const targetId = mapped.startsWith("section-") ? mapped : `section-${mapped}`;
+      const match = NAV_SECTIONS.find((s) => s.id === targetId);
+      if (match && match.id !== this.activeSection) {
+        this.navigateTo(match.id, false);
       }
     });
-
-    // Touch swipe-left to close drawer on mobile
-    let touchStartX = 0;
-    const sidebar = document.getElementById("app-sidebar");
-    if (sidebar) {
-      sidebar.addEventListener("touchstart", (e) => {
-        touchStartX = e.touches[0].clientX;
-      }, { passive: true });
-
-      sidebar.addEventListener("touchend", (e) => {
-        const touchEndX = e.changedTouches[0].clientX;
-        if (touchStartX - touchEndX > 50) {
-          this.closeMobileSidebar();
-        }
-      }, { passive: true });
-    }
   },
 
   toggleSidebar() {
-    const sidebar = document.getElementById("app-sidebar");
-    const texts = document.querySelectorAll(".sidebar-text");
-    this.sidebarCollapsed = !this.sidebarCollapsed;
-
-    if (sidebar) {
-      if (this.sidebarCollapsed) {
-        sidebar.classList.add("w-16");
-        sidebar.classList.remove("w-64");
-        texts.forEach(t => t.classList.add("hidden"));
-      } else {
-        sidebar.classList.remove("w-16");
-        sidebar.classList.add("w-64");
-        texts.forEach(t => t.classList.remove("hidden"));
-      }
+    this.isSidebarCollapsed = !this.isSidebarCollapsed;
+    const sb = document.getElementById("app-sidebar");
+    if (sb) {
+      sb.classList.toggle("hidden", this.isSidebarCollapsed);
     }
   },
 
   openMobileSidebar() {
-    const sidebar = document.getElementById("app-sidebar");
-    const backdrop = document.getElementById("app-sidebar-backdrop");
-    if (sidebar) {
-      sidebar.classList.remove("-translate-x-full");
-      sidebar.classList.add("translate-x-0");
+    this.isMobileMenuOpen = true;
+    const sb = document.getElementById("app-sidebar");
+    const bd = document.getElementById("app-sidebar-backdrop");
+    if (sb) {
+      sb.classList.remove("hidden");
+      sb.classList.add("fixed", "inset-y-0", "left-0", "z-50");
     }
-    if (backdrop) {
-      backdrop.classList.remove("hidden");
-    }
-    document.body.classList.add("mobile-drawer-open");
+    if (bd) bd.classList.remove("hidden");
   },
 
   closeMobileSidebar() {
-    const sidebar = document.getElementById("app-sidebar");
-    const backdrop = document.getElementById("app-sidebar-backdrop");
-    if (sidebar) {
-      sidebar.classList.add("-translate-x-full");
-      sidebar.classList.remove("translate-x-0");
+    this.isMobileMenuOpen = false;
+    const sb = document.getElementById("app-sidebar");
+    const bd = document.getElementById("app-sidebar-backdrop");
+    if (sb) {
+      sb.classList.remove("fixed", "inset-y-0", "left-0", "z-50");
+      if (window.innerWidth < 768) sb.classList.add("hidden");
     }
-    if (backdrop) {
-      backdrop.classList.add("hidden");
-    }
-    document.body.classList.remove("mobile-drawer-open");
+    if (bd) bd.classList.add("hidden");
+  },
+
+  switchSection(sectionId) {
+    return this.navigateTo(sectionId, true);
   },
 
   navigateTo(sectionId, updateHash = true) {
-    this.activeSection = sectionId;
+    const cleanRaw = String(sectionId || "").replace(/^#/, "").split("?")[0].trim();
 
-    // Update browser URL hash for shareable links and reload preservation
-    if (updateHash && typeof window !== "undefined" && window.history && window.history.replaceState) {
-      const shortCode = sectionId.replace("section-", "");
-      try {
-        window.history.replaceState(null, "", `#${shortCode}`);
-      } catch (e) {}
+    if (PUBLIC_VIEW_IDS.has(cleanRaw)) {
+      if (window.AgriLanding) window.AgriLanding.showPublicView(cleanRaw);
+      return;
     }
 
-    // Hide all sections
-    NAV_SECTIONS.forEach(s => {
+    const mapped = ROUTE_ALIASES[cleanRaw] || cleanRaw;
+    const resolvedId = mapped.startsWith("section-") ? mapped : `section-${mapped}`;
+
+    // Strict Route Protection for authenticated OS modules
+    if (window.AgriAuth && !window.AgriAuth.isAuthenticated()) {
+      window.AgriAuth.requireAuthenticatedOrRedirect(resolvedId);
+      return;
+    }
+
+    const publicShell = document.getElementById("public-shell");
+    const appWorkspace = document.getElementById("app-workspace");
+    if (publicShell && appWorkspace) {
+      publicShell.classList.add("hidden");
+      appWorkspace.classList.remove("hidden");
+    }
+
+    // Hide all section views and reveal target
+    NAV_SECTIONS.forEach((s) => {
       const el = document.getElementById(s.id);
-      if (el) el.classList.add("hidden");
-
-      const btn = document.getElementById(`nav-btn-${s.id}`);
-      if (btn) {
-        btn.classList.remove("bg-emerald-500/15", "text-emerald-400", "font-bold", "border", "border-emerald-500/30");
-        btn.classList.add("text-slate-400");
-      }
+      if (el) el.classList.toggle("hidden", s.id !== resolvedId);
     });
 
-    // Show target section
-    const target = document.getElementById(sectionId);
-    if (target) {
-      target.classList.remove("hidden");
-    }
+    this.activeSection = resolvedId;
+    this.renderSidebarItems();
+    this.closeMobileSidebar();
 
-    // Refresh dynamic module rendering on navigation
-    if (sectionId === "section-village-command") {
-      if (window.VillageCore && window.VillageCore.init) window.VillageCore.init();
-      else if (window.VillageCommand && window.VillageCommand.render) window.VillageCommand.render();
-    }
-    if (sectionId === "section-agrisoil" && window.AgriSoil && window.AgriSoil.renderDashboard) {
-      window.AgriSoil.renderDashboard('agrisoil-container');
-    }
-    if (sectionId === "section-simulator" && window.VillageSimulator && window.VillageSimulator.init) {
-      window.VillageSimulator.init();
-    }
-    if (sectionId === "section-sustainability" && window.SustainabilityScore && window.SustainabilityScore.renderDashboard) {
-      window.SustainabilityScore.renderDashboard('sustainability-dashboard-container');
-    }
-    if (sectionId === "section-animal-safety" && window.AnimalSafety && window.AnimalSafety.render) window.AnimalSafety.render();
-    if (sectionId === "section-solar-energy" && window.SolarEnergy && window.SolarEnergy.render) window.SolarEnergy.render();
-    if (sectionId === "section-village-security" && window.VillageSecurity && window.VillageSecurity.render) window.VillageSecurity.render();
-    if (sectionId === "section-hydroponics" && window.HydroponicsManager && window.HydroponicsManager.render) window.HydroponicsManager.render();
-    if (sectionId === "section-agri-mat" && window.AgriMat && window.AgriMat.render) window.AgriMat.render();
-
-    // Highlight nav button in drawer/sidebar
-    const activeBtn = document.getElementById(`nav-btn-${sectionId}`);
-    if (activeBtn) {
-      activeBtn.classList.add("bg-emerald-500/15", "text-emerald-400", "font-bold", "border", "border-emerald-500/30");
-      activeBtn.classList.remove("text-slate-400");
-    }
-
-    // Update active page title in compact mobile top bar
-    const sectionObj = NAV_SECTIONS.find(s => s.id === sectionId);
-    const mobileTitleEl = document.getElementById("mobile-page-title");
-    if (mobileTitleEl && sectionObj) {
-      mobileTitleEl.textContent = sectionObj.name;
-    }
-
-    // Sync Bottom Navigation Bar active highlights
-    const bnavItems = [
-      { id: "bnav-dashboard", target: "section-dashboard" },
-      { id: "bnav-farms", target: "section-farms" },
-      { id: "bnav-studio", target: "section-farm-studio" },
-      { id: "bnav-crops", target: "section-crops" },
-      { id: "bnav-alerts", target: "section-alerts" }
-    ];
-
-    bnavItems.forEach(item => {
-      const el = document.getElementById(item.id);
-      if (el) {
-        if (item.target === sectionId) {
-          el.classList.add("text-emerald-400", "font-bold", "active-tab");
-          el.classList.remove("text-slate-400");
-        } else {
-          el.classList.remove("text-emerald-400", "font-bold", "active-tab");
-          el.classList.add("text-slate-400");
-        }
+    if (updateHash && window.location.hash !== `#${resolvedId}`) {
+      try {
+        window.history.replaceState(null, "", `#${resolvedId}`);
+      } catch (e) {
+        window.location.hash = `#${resolvedId}`;
       }
-    });
+    }
 
-    // Section specific init callbacks
-    try {
-      if (sectionId === "section-farm-studio" && window.FarmStudio) {
-        setTimeout(() => window.FarmStudio.init("farm-3d-viewport"), 50);
-      } else if (sectionId === "section-analytics") {
-        if (window.AgriAnalytics) setTimeout(() => window.AgriAnalytics.init(), 50);
-        if (window.HistoricalDB) setTimeout(() => window.HistoricalDB.render(), 70);
-      } else if (sectionId === "section-hardware" && window.PiHub) {
+    // Sync active section pill in header if present
+    const meta = NAV_SECTIONS.find((s) => s.id === resolvedId);
+    const breadcrumb = document.getElementById("topbar-active-section");
+    if (breadcrumb && meta) {
+      breadcrumb.textContent = `${meta.icon} ${meta.name}`;
+    }
+    const mobTitle = document.getElementById("mobile-page-title");
+    if (mobTitle && meta) {
+      mobTitle.textContent = meta.name;
+    }
+
+    // Trigger lazy / interactive controller renders cleanly
+    if (resolvedId === "section-dashboard") {
+      if (window.AgriCustom && window.AgriCustom.syncDashboardDOM) window.AgriCustom.syncDashboardDOM();
+      if (typeof window.updateDashboardUI === "function") window.updateDashboardUI();
+    } else if (resolvedId === "section-all-features") {
+      if (window.AgriAllFeatures && window.AgriAllFeatures.init) window.AgriAllFeatures.init();
+    } else if (resolvedId === "section-settings") {
+      if (window.AgriSettings && window.AgriSettings.render) window.AgriSettings.render();
+    } else if (resolvedId === "section-reports") {
+      if (window.AgriReports && window.AgriReports.render) window.AgriReports.render();
+    } else if (resolvedId === "section-agribot") {
+      if (window.AgriBotWorkspace && window.AgriBotWorkspace.render) window.AgriBotWorkspace.render();
+    } else if (resolvedId === "section-customization") {
+      if (window.AgriTheme && window.AgriTheme.renderStudioPanel) window.AgriTheme.renderStudioPanel();
+      if (window.AgriCustom && window.AgriCustom.renderStudio) window.AgriCustom.renderStudio();
+    } else if (resolvedId === "section-templates") {
+      if (window.ThemeManager && window.ThemeManager.renderGalleryUI) window.ThemeManager.renderGalleryUI();
+    } else if (resolvedId === "section-farm-studio") {
+      if (window.FarmStudio) {
+        setTimeout(() => {
+          window.FarmStudio.init("farm-3d-viewport");
+          if (window.FarmStudio.handleResize) window.FarmStudio.handleResize();
+        }, 50);
+      }
+    } else if (resolvedId === "section-hardware") {
+      if (window.PiHub && window.PiHub.renderDiagnosticsPanel) {
         setTimeout(() => window.PiHub.renderDiagnosticsPanel("pi-hub-diagnostics-container"), 50);
-      } else if (sectionId === "section-village-command") {
-        if (window.VillageCommand) window.VillageCommand.render();
-        if (window.PiHub) setTimeout(() => window.PiHub.renderDiagnosticsPanel("pi-hub-status-container"), 50);
-      } else if (sectionId === "section-weather" && window.WeatherIntelligence) {
-        window.WeatherIntelligence.init();
-      } else if (sectionId === "section-growth" && window.GrowthTracker) {
-        window.GrowthTracker.init();
-      } else if (sectionId === "section-predictions" && window.AgriPredictions) {
-        window.AgriPredictions.renderPredictiveView();
-      } else if (sectionId === "section-alerts" && window.AlertCenter) {
-        window.AlertCenter.evaluateAlerts();
-      } else if (sectionId === "section-customization" && window.DashboardCustomizer) {
-        window.DashboardCustomizer.renderCustomizerList();
-      } else if (sectionId === "section-templates" && window.ThemeManager) {
-        window.ThemeManager.renderGalleryUI();
-        window.ThemeManager.renderCustomizerUI();
-      } else if (sectionId === "section-crops" && typeof renderVegetableGrid === "function") {
-        renderVegetableGrid();
-      } else if (sectionId === "section-farms" && window.FarmManager && FarmManager.renderFarmList) {
-        FarmManager.renderFarmList();
-      } else if (sectionId === "section-dashboard" && typeof updateDashboardUI === "function") {
-        updateDashboardUI();
-      } else if (sectionId === "section-simulator" && typeof syncFieldSliders === "function") {
-        syncFieldSliders();
       }
-    } catch (cbErr) {
-      console.warn("Navigation callback error for section:", sectionId, cbErr);
+    } else if (resolvedId === "section-simulator") {
+      if (typeof window.syncFieldSliders === "function") window.syncFieldSliders();
+      if (window.VillageSimulator && window.VillageSimulator.init) window.VillageSimulator.init("village-simulator-container");
+    } else if (resolvedId === "section-crops") {
+      if (typeof window.renderVegetableGrid === "function") window.renderVegetableGrid();
+    } else if (resolvedId === "section-growth") {
+      if (window.GrowthTracker && window.GrowthTracker.renderTrackerUI) window.GrowthTracker.renderTrackerUI();
+    } else if (resolvedId === "section-analytics") {
+      if (window.HistoricalDB && window.HistoricalDB.render) window.HistoricalDB.render();
+      if (window.AnalyticsEngine && window.AnalyticsEngine.render) window.AnalyticsEngine.render();
+    } else if (resolvedId === "section-agrisoil") {
+      if (window.AgriSoil && window.AgriSoil.render) window.AgriSoil.render();
+    } else if (resolvedId === "section-weather") {
+      if (window.WeatherEngine && window.WeatherEngine.render) window.WeatherEngine.render();
+    } else if (resolvedId === "section-village-command") {
+      if (window.VillageCommand && window.VillageCommand.render) window.VillageCommand.render();
+    } else if (resolvedId === "section-animal-safety") {
+      if (window.AnimalSafety && window.AnimalSafety.render) window.AnimalSafety.render();
+    } else if (resolvedId === "section-solar-energy") {
+      if (window.SolarEnergy && window.SolarEnergy.render) window.SolarEnergy.render();
+    } else if (resolvedId === "section-village-security") {
+      if (window.VillageSecurity && window.VillageSecurity.render) window.VillageSecurity.render();
+    } else if (resolvedId === "section-hydroponics") {
+      if (window.HydroponicsManager && window.HydroponicsManager.render) window.HydroponicsManager.render();
+    } else if (resolvedId === "section-agri-mat") {
+      if (window.AgriMat && window.AgriMat.render) window.AgriMat.render();
     }
 
-    // Close mobile drawer on selection
-    if (window.innerWidth < 768) {
-      this.closeMobileSidebar();
-    }
-
-    // Scroll to top smoothly
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const mainScroll = document.querySelector("#app-workspace main");
+    if (mainScroll) mainScroll.scrollTop = 0;
   },
 
   updateAlertBadges(count) {
-    const headerBadge = document.getElementById("header-alert-badge");
-    const bnavBadge = document.getElementById("bnav-alert-badge");
-    const n = parseInt(count, 10) || 0;
-
-    [headerBadge, bnavBadge].forEach(badge => {
-      if (!badge) return;
-      if (n > 0) {
-        badge.textContent = n > 99 ? "99+" : n;
-        badge.classList.remove("hidden");
-        badge.classList.add("flex");
-      } else {
-        badge.classList.add("hidden");
-        badge.classList.remove("flex");
-      }
+    const badges = [
+      document.getElementById("sidebar-alert-badge"),
+      document.getElementById("header-alert-badge"),
+      document.getElementById("mobile-alert-badge"),
+    ];
+    badges.forEach((b) => {
+      if (!b) return;
+      b.textContent = String(count || 0);
+      b.classList.toggle("hidden", !count || count <= 0);
     });
-  }
-};
-
-// Mobile Quick Actions Drawer Toggle
-window.toggleMobileActionDrawer = function() {
-  const tray = document.getElementById("mobile-actions-tray");
-  if (!tray) return;
-  if (tray.classList.contains("expanded")) {
-    tray.classList.replace("expanded", "collapsed");
-  } else {
-    tray.classList.replace("collapsed", "expanded");
-  }
-};
-
-// Global legacy alias compatibility
-window.switchTab = function(tabName) {
-  const map = {
-    dashboard: "section-dashboard",
-    crops: "section-crops",
-    field: "section-simulator",
-    hardware: "section-hardware",
-    farms: "section-farms",
-    doctor: "section-crop-doctor",
-    studio: "section-farm-studio",
-    templates: "section-templates",
-    themes: "section-templates"
-  };
-  const targetId = map[tabName] || `section-${tabName}`;
-  AgriNav.navigateTo(targetId);
+  },
 };
 
 window.AgriNav = AgriNav;
-
-window.AgriNavigation = AgriNav;
+window.NAV_SECTIONS = NAV_SECTIONS;
+window.NAV_CATEGORIES = NAV_CATEGORIES;
+window.showSection = function (id) {
+  AgriNav.navigateTo(id);
+};
+window.switchTab = function (id) {
+  AgriNav.navigateTo(id);
+};

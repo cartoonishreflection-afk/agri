@@ -395,4 +395,11 @@ const VillageResources = {
   }
 };
 
+VillageResources.getData = function () {
+  return {
+    water: { reservoirLevelPct: this.inventory?.water?.fillPct ?? 83.4 },
+    solar: this.inventory?.solar || {},
+    inventory: this.inventory,
+  };
+};
 window.VillageResources = VillageResources;

@@ -6440,7 +6440,7 @@ window.getCropById = function(id) {
     function showToast(msg) {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      toast.className = "glass-card border border-emerald-500/50 text-white text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 animate-bounce";
+      if (!container) return; while (container.children.length >= 2) { container.removeChild(container.firstElementChild); } toast.className = "glass-card border border-emerald-500/40 text-xs px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-2";
       toast.innerHTML = `<span class="text-base">🌱</span> <span class="font-medium">${msg}</span>`;
       container.appendChild(toast);
       setTimeout(() => {

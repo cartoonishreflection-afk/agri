@@ -212,3 +212,53 @@ docker run -d -p 3000:3000 -e GEMINI_API_KEY="your_key" agriai-pro:v4.5
 - **Pin A0**: Capacitive Soil Moisture Sensor (Analog: 0–1023)
 - **Pin A1**: Analog Rain Sensor (Precipitation threshold: >15%)
 - **Pin A2**: Soil pH Glass Electrode (0–14 pH)
+
+
+## 7. Unified Global Design System & Dashboard Studio
+
+AgriAI Pro v4.6 unifies styling across the Public Landing Page, Authentication flows, Live Dashboard, Crop Lab, Soil Intelligence, Irrigation, Weather, AgriBot, 3D Farm Twin, Smart Village OS, Reports, and Settings through central CSS custom properties (`css/design-system.css`) and `AgriTheme` (`js/design-system.js`).
+
+### Six Master Visual Themes
+1. **Agri Emerald** (Dark) — Deep emerald forest surfaces, frosted glassmorphism & lime highlights.
+2. **Natural Earth** (Light) — Warm loam beige, forest olive & sage agricultural contrast.
+3. **Minimal Comfort** (Light) — Botanical off-white, teal accents & generous spacing.
+4. **Midnight Farm OS** (Dark) — Low-glare nocturnal command console for automated polyhouses.
+5. **Premium Glass** (Dark) — High-blur frosted layers over terraced agricultural landscapes.
+6. **Scientific Intelligence** (Dark) — Precision GIS cyan contours & compact tabular density.
+
+### Dashboard Studio & Presets (`js/dashboard-customization.js`, `js/widgets.js`)
+- **Six Ready-Made Presets**: *Smart Farmer*, *Scientific Research*, *Automation Control*, *Premium Natural*, *Smart Village*, and *Minimal Comfort* synchronize both visual theme and tailored widget configurations.
+- **Drag-and-Drop Builder**: Toggle *Edit Layout* on the dashboard or open *Dashboard Studio* to drag-reorder widgets, resize 12-column spans, pick modules across 7 categories, save/rename/duplicate/delete named workspace layouts, and restore defaults.
+
+---
+
+## 8. Google Authentication & Server-Side RBAC Setup
+
+All workspace routes (`Dashboard`, `Crops`, `Soil`, `Irrigation`, `Weather`, `AgriBot`, `Crop Doctor`, `Farm Studio`, `Smart Village`, `Reports`, `Settings`) are protected behind genuine Google authentication (`server/auth.py`, `js/auth.js`), while Landing, About, Public Features, Sign In, and Sign Up remain publicly accessible.
+
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Create an OAuth 2.0 Web Client in **Google Cloud Console -> APIs & Services -> Credentials**:
+   - **Authorized JavaScript origins**: `http://localhost:3000` (and your production HTTPS origin)
+   - **Authorized redirect URIs**: `http://localhost:3000/api/auth/google/callback` (and your production callback)
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and a strong random `AUTH_SESSION_SECRET` inside `.env`.
+4. **Role Security**: New Google accounts always receive `General User`. `Administrator`, `Farm Manager`, `Operator`, and `Researcher` privileges are never granted automatically on sign-up. Administrators manage roles inside `#section-settings` (`/api/admin/users/role`).
+
+---
+
+## 9. Gemini AI Configuration (`google-genai` SDK)
+
+AgriAI Pro integrates Gemini exclusively server-side via the official `google-genai` Python SDK (`server/gemini_service.py`) using the Interactions API (`gemini-4-hydrogen` default).
+1. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Set `GEMINI_API_KEY` inside `.env` (never place keys in frontend JavaScript or Git commits).
+3. Optional tuning in `.env`:
+   - `GEMINI_MODEL=gemini-4-hydrogen`
+   - `AI_RATE_LIMIT_PER_MIN=30`
+   - `AGRIAI_REQUIRE_API_AUTH=true`
+
+AI endpoints (`/api/chat`, `/api/diagnose`, `/api/report`, `/api/explain`, `/api/ai/insight`) enforce anti-hallucination system prompts so measured sensor data, simulated values, and AI-generated recommendations stay clearly separated.

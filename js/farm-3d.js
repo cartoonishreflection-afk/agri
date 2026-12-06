@@ -2474,7 +2474,7 @@ const FarmStudio = {
         accent: "border-emerald-500/40", titleColor: "text-emerald-400", sectionTitle: "Environmental Monitoring Station",
         readings: [
           { label: "Ambient / Soil Temp", val: `${telemetry.temp}°C` },
-          { label: "Soil Moisture", val: `${telemetry.moisture}%` },
+          { label: "Soil Moisture:", val: `${telemetry.moisture}%` },
           { label: "Rain Sensor", val: telemetry.rain ? "RAINING" : "DRY" },
           { label: "Active USB Nodes", val: `${onlineCount || 0} / 6 Bound` }
         ],
@@ -2521,7 +2521,7 @@ const FarmStudio = {
       history: dbStats ? `${dbStats.soil_measurements || 0} soil lab assays • ${dbStats.telemetry_history || 0} field logs` : "Tracked in AgriSoil & Field Command",
       accent: "border-emerald-950/60", titleColor: "text-emerald-400", sectionTitle: "Agronomic Field Telemetry",
       readings: [
-        { label: "Soil Moisture", val: `${actualMoisture}% (Target ${targetMoisture}%)` },
+        { label: "Soil Moisture:", val: `${actualMoisture}% (Target ${targetMoisture}%)` },
         { label: "Soil Temp / pH", val: `${telemetry.temp}°C • ${telemetry.ph} pH` },
         { label: "Nitrogen (N)", val: `${telemetry.n} ppm` },
         { label: "P / K (ppm)", val: `${telemetry.p} P • ${telemetry.k} K` }

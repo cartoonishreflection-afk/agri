@@ -1,0 +1,554 @@
+/* ============================================================================
+   AgriAI Pro v4.6 — Unified Global Design System (css/design-system.css)
+   Central Token Architecture + Cross-Module Surface Harmonization + AgrixAI Aesthetic
+   Applies across Public Landing, Auth, Dashboard, Studio, Village OS & All 29 Modules
+============================================================================ */
+
+:root {
+  /* Core Semantic Palette — Default: Agri Emerald */
+  --ds-bg-page: #06140e;
+  --ds-bg-surface: rgba(10, 31, 22, 0.72);
+  --ds-bg-card: rgba(11, 34, 24, 0.66);
+  --ds-bg-elevated: rgba(15, 45, 32, 0.84);
+  --ds-bg-subtle: rgba(16, 185, 129, 0.08);
+  --ds-bg-input: rgba(6, 22, 15, 0.78);
+  --ds-border: rgba(167, 243, 208, 0.14);
+  --ds-border-strong: rgba(52, 211, 153, 0.34);
+
+  /* Typography Colors */
+  --ds-text-primary: #f2f9f5;
+  --ds-text-secondary: #c3ddd0;
+  --ds-text-muted: #86b39d;
+  --ds-text-inverse: #04120c;
+
+  /* Brand & Agronomic Accents */
+  --ds-accent: #10b981;
+  --ds-accent-hover: #059669;
+  --ds-accent-soft: rgba(16, 185, 129, 0.18);
+  --ds-lime: #a3e635;
+  --ds-lime-soft: rgba(163, 230, 53, 0.16);
+  --ds-secondary: #34d399;
+  --ds-info: #38bdf8;
+  --ds-warn: #f59e0b;
+  --ds-danger: #ef4444;
+
+  /* Atmospheric Background Layer */
+  --ds-bg-image: url('../assets/backgrounds/emerald-fields.svg');
+  --ds-bg-opacity: 0.72;
+  --ds-bg-overlay: 0.56;
+  --ds-bg-position: center center;
+
+  /* Geometry, Glassmorphism, Shadows & Spacing */
+  --ds-blur: 18px;
+  --ds-radius-sm: 10px;
+  --ds-radius: 16px;
+  --ds-radius-lg: 22px;
+  --ds-shadow: 0 12px 32px rgba(2, 10, 6, 0.38);
+  --ds-shadow-card: 0 8px 24px rgba(2, 10, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --ds-space-card: 1.25rem;
+  --ds-grid-gap: 1.125rem;
+
+  /* Typography */
+  --ds-font-sans: 'Plus Jakarta Sans', 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
+  --ds-font-display: 'Plus Jakarta Sans', 'Manrope', 'Inter', system-ui, sans-serif;
+  --ds-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ds-font-scale: 1;
+  --ds-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Bridge legacy theme-engine tokens seamlessly */
+  --theme-bg: var(--ds-bg-page);
+  --theme-bg-color: var(--ds-bg-page);
+  --theme-card-bg: var(--ds-bg-card);
+  --theme-header-bg: var(--ds-bg-surface);
+  --theme-sidebar-bg: var(--ds-bg-surface);
+  --theme-text: var(--ds-text-primary);
+  --theme-text-main: var(--ds-text-primary);
+  --theme-text-muted: var(--ds-text-muted);
+  --theme-border: var(--ds-border);
+  --theme-accent: var(--ds-accent);
+  --theme-radius: var(--ds-radius);
+  --theme-blur: var(--ds-blur);
+  --theme-font: var(--ds-font-sans);
+  --theme-overlay-color: rgba(2, 10, 6, var(--ds-bg-overlay));
+  --color-bg-dark: var(--ds-bg-page);
+  --color-primary: var(--ds-accent);
+}
+
+/* ---------------- THEME 1: AGRI EMERALD (DEFAULT DARK ORGANIC) ---------------- */
+html[data-ds-theme="agri-emerald"] {
+  color-scheme: dark;
+  --ds-bg-page: #06140e;
+  --ds-bg-surface: rgba(9, 30, 21, 0.72);
+  --ds-bg-card: rgba(11, 35, 25, 0.64);
+  --ds-bg-elevated: rgba(14, 46, 33, 0.86);
+  --ds-bg-subtle: rgba(16, 185, 129, 0.10);
+  --ds-bg-input: rgba(5, 20, 14, 0.80);
+  --ds-border: rgba(167, 243, 208, 0.14);
+  --ds-border-strong: rgba(52, 211, 153, 0.36);
+  --ds-text-primary: #f2f9f5;
+  --ds-text-secondary: #c3ddd0;
+  --ds-text-muted: #86b39d;
+  --ds-accent: #10b981;
+  --ds-accent-hover: #059669;
+  --ds-lime: #a3e635;
+  --ds-bg-image: url('../assets/backgrounds/emerald-fields.svg');
+}
+
+/* ---------------- THEME 2: NATURAL EARTH (WARM LIGHT ORGANIC) ---------------- */
+html[data-ds-theme="natural-earth"] {
+  color-scheme: light;
+  --ds-bg-page: #f3efe6;
+  --ds-bg-surface: rgba(251, 248, 241, 0.86);
+  --ds-bg-card: rgba(255, 253, 248, 0.84);
+  --ds-bg-elevated: #fffdf8;
+  --ds-bg-subtle: rgba(63, 98, 66, 0.08);
+  --ds-bg-input: rgba(246, 242, 233, 0.96);
+  --ds-border: rgba(53, 75, 52, 0.14);
+  --ds-border-strong: rgba(47, 107, 63, 0.34);
+  --ds-text-primary: #1f2b21;
+  --ds-text-secondary: #3f4f41;
+  --ds-text-muted: #607262;
+  --ds-text-inverse: #ffffff;
+  --ds-accent: #2f6b3f;
+  --ds-accent-hover: #245531;
+  --ds-accent-soft: rgba(47, 107, 63, 0.14);
+  --ds-lime: #65a30d;
+  --ds-secondary: #4d7c54;
+  --ds-shadow: 0 12px 28px rgba(45, 59, 43, 0.10);
+  --ds-shadow-card: 0 6px 20px rgba(45, 59, 43, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --ds-bg-image: url('../assets/backgrounds/earth-terraces.svg');
+  --ds-bg-opacity: 0.45;
+  --ds-bg-overlay: 0.12;
+}
+
+/* ---------------- THEME 3: MINIMAL COMFORT (AIRY SAGE LIGHT) ---------------- */
+html[data-ds-theme="minimal-comfort"] {
+  color-scheme: light;
+  --ds-bg-page: #f6f8f6;
+  --ds-bg-surface: rgba(255, 255, 255, 0.90);
+  --ds-bg-card: rgba(255, 255, 255, 0.92);
+  --ds-bg-elevated: #ffffff;
+  --ds-bg-subtle: rgba(16, 185, 129, 0.07);
+  --ds-bg-input: #f8faf9;
+  --ds-border: rgba(15, 23, 42, 0.10);
+  --ds-border-strong: rgba(16, 185, 129, 0.30);
+  --ds-text-primary: #14221a;
+  --ds-text-secondary: #33483c;
+  --ds-text-muted: #5a7064;
+  --ds-text-inverse: #ffffff;
+  --ds-accent: #0f766e;
+  --ds-accent-hover: #115e59;
+  --ds-accent-soft: rgba(15, 118, 110, 0.12);
+  --ds-lime: #65a30d;
+  --ds-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+  --ds-shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --ds-blur: 10px;
+  --ds-bg-image: url('../assets/backgrounds/greenhouse-canopy.svg');
+  --ds-bg-opacity: 0.35;
+  --ds-bg-overlay: 0.08;
+}
+
+/* ---------------- THEME 4: MIDNIGHT FARM OS (NOCTURNAL TELEMETRY) ---------------- */
+html[data-ds-theme="midnight-farm"] {
+  color-scheme: dark;
+  --ds-bg-page: #040911;
+  --ds-bg-surface: rgba(10, 18, 30, 0.80);
+  --ds-bg-card: rgba(13, 24, 39, 0.72);
+  --ds-bg-elevated: rgba(18, 32, 51, 0.90);
+  --ds-bg-subtle: rgba(56, 189, 248, 0.09);
+  --ds-bg-input: rgba(7, 13, 22, 0.86);
+  --ds-border: rgba(148, 163, 184, 0.15);
+  --ds-border-strong: rgba(16, 185, 129, 0.42);
+  --ds-text-primary: #eef6fc;
+  --ds-text-secondary: #bfd2e2;
+  --ds-text-muted: #829cb3;
+  --ds-accent: #22c55e;
+  --ds-accent-hover: #16a34a;
+  --ds-lime: #a3e635;
+  --ds-secondary: #38bdf8;
+  --ds-bg-image: url('../assets/backgrounds/midnight-farm.svg');
+}
+
+/* ---------------- THEME 5: PREMIUM GLASS (FROSTED CANOPY) ---------------- */
+html[data-ds-theme="premium-glass"] {
+  color-scheme: dark;
+  --ds-bg-page: #071915;
+  --ds-bg-surface: rgba(255, 255, 255, 0.08);
+  --ds-bg-card: rgba(255, 255, 255, 0.09);
+  --ds-bg-elevated: rgba(15, 42, 34, 0.78);
+  --ds-bg-subtle: rgba(255, 255, 255, 0.06);
+  --ds-bg-input: rgba(6, 22, 18, 0.56);
+  --ds-border: rgba(255, 255, 255, 0.16);
+  --ds-border-strong: rgba(163, 230, 53, 0.42);
+  --ds-text-primary: #f7fcf9;
+  --ds-text-secondary: #d4ebe0;
+  --ds-text-muted: #9ac5b2;
+  --ds-accent: #10b981;
+  --ds-accent-hover: #34d399;
+  --ds-lime: #bef264;
+  --ds-blur: 24px;
+  --ds-bg-image: url('../assets/backgrounds/village-landscape.svg');
+  --ds-bg-opacity: 0.82;
+  --ds-bg-overlay: 0.48;
+}
+
+/* ---------------- THEME 6: SCIENTIFIC INTELLIGENCE (PRECISION GIS) ---------------- */
+html[data-ds-theme="scientific-intelligence"] {
+  color-scheme: dark;
+  --ds-bg-page: #07131d;
+  --ds-bg-surface: rgba(10, 25, 38, 0.84);
+  --ds-bg-card: rgba(12, 31, 47, 0.78);
+  --ds-bg-elevated: rgba(16, 40, 61, 0.92);
+  --ds-bg-subtle: rgba(14, 165, 233, 0.10);
+  --ds-bg-input: rgba(6, 17, 27, 0.88);
+  --ds-border: rgba(125, 211, 252, 0.16);
+  --ds-border-strong: rgba(56, 189, 248, 0.42);
+  --ds-text-primary: #eff8ff;
+  --ds-text-secondary: #c2dff2;
+  --ds-text-muted: #7da9c7;
+  --ds-accent: #0ea5e9;
+  --ds-accent-hover: #0284c7;
+  --ds-accent-soft: rgba(14, 165, 233, 0.18);
+  --ds-lime: #34d399;
+  --ds-radius: 12px;
+  --ds-blur: 14px;
+  --ds-bg-image: url('../assets/backgrounds/scientific-grid.svg');
+}
+
+/* Light-mode overrides when ANY theme is toggled into Light mode */
+html[data-color-mode="light"]:not([data-ds-theme="natural-earth"]):not([data-ds-theme="minimal-comfort"]) {
+  color-scheme: light;
+  --ds-bg-page: #f2f6f3;
+  --ds-bg-surface: rgba(255, 255, 255, 0.88);
+  --ds-bg-card: rgba(255, 255, 255, 0.86);
+  --ds-bg-elevated: #ffffff;
+  --ds-bg-subtle: rgba(16, 185, 129, 0.08);
+  --ds-bg-input: #f7faf8;
+  --ds-border: rgba(15, 23, 42, 0.12);
+  --ds-border-strong: rgba(5, 150, 105, 0.34);
+  --ds-text-primary: #112218;
+  --ds-text-secondary: #334b3d;
+  --ds-text-muted: #567061;
+  --ds-text-inverse: #ffffff;
+  --ds-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  --ds-shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --ds-bg-opacity: 0.25;
+  --ds-bg-overlay: 0.05;
+}
+
+/* Density & Reduced Glass Modifiers */
+html[data-density="compact"] {
+  --ds-space-card: 0.9rem;
+  --ds-grid-gap: 0.75rem;
+}
+html[data-density="spacious"] {
+  --ds-space-card: 1.55rem;
+  --ds-grid-gap: 1.375rem;
+}
+html[data-glass="off"] .glass-card,
+html[data-glass="off"] .ds-card,
+html[data-glass="off"] .ds-topbar,
+html[data-glass="off"] .ds-sidebar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--ds-bg-elevated) !important;
+}
+
+/* ---------------- BASE BODY & AMBIENT BACKDROP ---------------- */
+html {
+  font-size: calc(16px * var(--ds-font-scale, 1));
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--ds-font-sans) !important;
+  background-color: var(--ds-bg-page) !important;
+  color: var(--ds-text-primary) !important;
+  transition: none !important;
+}
+
+html[data-ds-theme]:not([data-gallery-active="on"]) #app-theme-wallpaper,
+html[data-ds-theme]:not([data-gallery-active="on"]) #app-theme-overlay {
+  display: none !important;
+}
+
+#ds-ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--ds-bg-image);
+  background-size: cover;
+  background-position: var(--ds-bg-position);
+  background-repeat: no-repeat;
+  opacity: var(--ds-bg-opacity);
+}
+
+#ds-ambient-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 10%, transparent 0%, rgba(2, 10, 6, var(--ds-bg-overlay)) 95%);
+}
+
+html[data-color-mode="light"] #ds-ambient-scrim {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(244, 246, 243, 0.72) 100%);
+}
+
+/* ---------------- UNIFIED COMPONENT & LEGACY TAILWIND SURFACE HARMONIZATION ---------------- */
+.glass-card,
+.ds-card,
+.sensor-card,
+.telemetry-card,
+.weather-quick-card,
+.modal-card {
+  background: var(--ds-bg-card) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: var(--ds-radius) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  box-shadow: var(--ds-shadow-card);
+  color: var(--ds-text-primary);
+  transition: border-color var(--ds-transition), transform var(--ds-transition), box-shadow var(--ds-transition);
+}
+
+.glass-card:hover,
+.ds-card-interactive:hover {
+  border-color: var(--ds-border-strong) !important;
+}
+
+#app-top-header.ds-topbar,
+.ds-topbar {
+  background: var(--ds-bg-surface) !important;
+  border-bottom: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-primary) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.2);
+  box-shadow: var(--ds-shadow);
+}
+
+#app-sidebar.ds-sidebar,
+.ds-sidebar {
+  background: var(--ds-bg-surface) !important;
+  border-right: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-primary) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.1);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.1);
+  transition: transform 200ms ease !important;
+}
+
+/* Map raw legacy dark slate classes inside #app-workspace & modals to active theme tokens */
+#app-workspace .bg-slate-900,
+#app-workspace .bg-slate-950,
+#app-workspace .bg-slate-900\/80,
+#app-workspace .bg-slate-900\/70,
+#app-workspace .bg-slate-900\/60,
+#app-workspace .bg-slate-900\/50,
+#app-workspace .bg-slate-900\/40,
+#app-workspace .bg-slate-950\/80,
+#app-workspace .bg-slate-950\/60,
+#app-workspace .bg-slate-950\/50,
+#app-workspace .bg-slate-950\/40,
+#app-workspace .bg-\[\#090d14\],
+#app-workspace .bg-\[\#060d18\] {
+  background-color: var(--ds-bg-card) !important;
+}
+
+#app-workspace .bg-slate-800,
+#app-workspace .bg-slate-800\/90,
+#app-workspace .bg-slate-800\/80,
+#app-workspace .bg-slate-800\/60,
+#app-workspace .bg-slate-800\/50,
+#app-workspace .bg-slate-800\/40 {
+  background-color: var(--ds-bg-subtle) !important;
+}
+
+#app-workspace .border-slate-800,
+#app-workspace .border-slate-800\/80,
+#app-workspace .border-slate-800\/60,
+#app-workspace .border-slate-700,
+#app-workspace .border-slate-700\/80,
+#app-workspace .border-slate-700\/50,
+#app-workspace .border-white\/10 {
+  border-color: var(--ds-border) !important;
+}
+
+#app-workspace .text-slate-100,
+#app-workspace .text-slate-200 {
+  color: var(--ds-text-primary) !important;
+}
+
+#app-workspace .text-slate-300 {
+  color: var(--ds-text-secondary) !important;
+}
+
+#app-workspace .text-slate-400,
+#app-workspace .text-slate-500 {
+  color: var(--ds-text-muted) !important;
+}
+
+/* Preserve white text on explicit accent/danger buttons, badges & emergency stops */
+#app-workspace .text-white:not(.bg-emerald-500):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-rose-600):not(.bg-rose-500):not(.bg-red-600):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-amber-600):not(.bg-cyan-600):not(.btn-primary-agri):not(.ds-preserve-white) {
+  color: var(--ds-text-primary) !important;
+}
+
+html[data-color-mode="light"] #app-workspace .text-emerald-300,
+html[data-color-mode="light"] #app-workspace .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html[data-color-mode="light"] #app-workspace .text-cyan-300,
+html[data-color-mode="light"] #app-workspace .text-cyan-400,
+html[data-color-mode="light"] #app-workspace .text-sky-300 {
+  color: #0369a1 !important;
+}
+
+html[data-color-mode="light"] #app-workspace .text-amber-300,
+html[data-color-mode="light"] #app-workspace .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html[data-color-mode="light"] #app-workspace .text-purple-300,
+html[data-color-mode="light"] #app-workspace .text-rose-300,
+html[data-color-mode="light"] #app-workspace .text-rose-400 {
+  color: #be123c !important;
+}
+html[data-color-mode="light"] #app-workspace .text-purple-300 {
+  color: #6d28d9 !important;
+}
+
+html[data-color-mode="light"] #app-workspace table th {
+  background-color: var(--ds-bg-subtle) !important;
+  color: var(--ds-text-secondary) !important;
+}
+
+html[data-color-mode="light"] #app-workspace table td {
+  border-color: var(--ds-border) !important;
+}
+
+/* Form Controls */
+#app-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+#app-workspace select,
+#app-workspace textarea,
+.ds-input {
+  background-color: var(--ds-bg-input) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-primary) !important;
+  border-radius: var(--ds-radius-sm);
+}
+
+#app-workspace input:focus,
+#app-workspace select:focus,
+#app-workspace textarea:focus,
+.ds-input:focus {
+  outline: none;
+  border-color: var(--ds-accent) !important;
+  box-shadow: 0 0 0 3px var(--ds-accent-soft);
+}
+
+/* Nav Links */
+.nav-link {
+  color: var(--ds-text-secondary) !important;
+  border-radius: 11px !important;
+  transition: background-color var(--ds-transition), color var(--ds-transition), border-color var(--ds-transition);
+}
+.nav-link:hover {
+  background-color: var(--ds-bg-subtle) !important;
+  color: var(--ds-text-primary) !important;
+}
+.nav-link.active {
+  background: var(--ds-accent-soft) !important;
+  color: var(--ds-accent) !important;
+  border: 1px solid var(--ds-border-strong) !important;
+  font-weight: 600;
+}
+
+/* ---------------- DASHBOARD 12-COL DRAG-AND-DROP WIDGET GRID ---------------- */
+.widget-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--ds-grid-gap);
+  align-items: stretch;
+}
+.widget-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--ds-space-card);
+  transition: transform var(--ds-transition), box-shadow var(--ds-transition), border-color var(--ds-transition), opacity var(--ds-transition);
+}
+.widget-span-3 { grid-column: span 3 / span 3; }
+.widget-span-4 { grid-column: span 4 / span 4; }
+.widget-span-6 { grid-column: span 6 / span 6; }
+.widget-span-8 { grid-column: span 8 / span 8; }
+.widget-span-12 { grid-column: span 12 / span 12; }
+
+@media (max-width: 1279px) {
+  .widget-span-3 { grid-column: span 6 / span 6; }
+  .widget-span-4 { grid-column: span 6 / span 6; }
+}
+@media (max-width: 767px) {
+  .widget-span-3,
+  .widget-span-4,
+  .widget-span-6,
+  .widget-span-8,
+  .widget-span-12 { grid-column: span 12 / span 12; }
+}
+
+.widget-edit-controls {
+  display: none;
+}
+.is-layout-editing .widget-edit-controls {
+  display: flex;
+}
+.is-layout-editing .widget-card {
+  border-style: dashed !important;
+  border-color: var(--ds-border-strong) !important;
+  cursor: grab;
+}
+.widget-card.widget-dragging {
+  opacity: 0.45;
+  transform: scale(0.985);
+}
+.widget-card.widget-drag-over {
+  border-color: var(--ds-lime) !important;
+  box-shadow: 0 0 0 3px var(--ds-lime-soft);
+}
+
+/* ---------------- PUBLIC SHELL & AUTH CARDS ---------------- */
+#public-shell {
+  min-height: 100vh;
+  color: var(--ds-text-primary);
+}
+.public-glass-nav {
+  background: rgba(6, 20, 14, 0.72);
+  border-bottom: 1px solid var(--ds-border);
+  backdrop-filter: blur(18px);
+}
+html[data-color-mode="light"] .public-glass-nav {
+  background: rgba(255, 255, 255, 0.85);
+}
+.lime-pill-btn {
+  background: var(--ds-lime);
+  color: #052012 !important;
+  font-weight: 700;
+  border-radius: 9999px;
+  transition: transform var(--ds-transition), filter var(--ds-transition);
+}
+.lime-pill-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Scrollbar & Reduced Motion */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ds-border-strong); border-radius: 9999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -214,7 +214,7 @@ const VillageSimulator = (function () {
    * Render UI inside target container
    */
   function renderDashboard(containerId) {
-    const target = document.getElementById(containerId || 'section-simulator');
+    const target = document.getElementById(containerId || 'village-simulator-container') || document.getElementById('section-simulator');
     if (!target) return;
 
     target.innerHTML = `
@@ -682,7 +682,7 @@ const VillageSimulator = (function () {
 
   return {
     init: function () {
-      renderDashboard('section-simulator');
+      renderDashboard(arguments[0] || 'village-simulator-container');
     },
     renderDashboard: renderDashboard,
     setPreset: setPreset,

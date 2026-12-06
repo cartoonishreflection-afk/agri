@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="vSky" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#062016"/>
+      <stop offset="52%" stop-color="#0d3525"/>
+      <stop offset="100%" stop-color="#05170f"/>
+    </linearGradient>
+    <radialGradient id="vGlow" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#84cc16" stop-opacity="0.20"/>
+      <stop offset="50%" stop-color="#14b8a6" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#05170f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#vSky)"/>
+  <rect width="1920" height="1080" fill="url(#vGlow)"/>
+  <!-- Watershed & smart village horizon -->
+  <path d="M0,520 Q420,455 880,535 T1920,485 L1920,1080 L0,1080 Z" fill="#0b3021"/>
+  <path d="M0,670 Q560,600 1120,690 T1920,645 L1920,1080 L0,1080 Z" fill="#072116"/>
+  <!-- Solar microgrid ridge silhouettes -->
+  <g fill="#0ea5e9" fill-opacity="0.22" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5">
+    <polygon points="1220,625 1300,605 1330,635 1250,655"/>
+    <polygon points="1325,602 1405,582 1435,612 1355,632"/>
+    <polygon points="1430,579 1510,559 1540,589 1460,609"/>
+  </g>
+  <!-- Water canal & farm plots -->
+  <path d="M0,840 Q620,760 1200,825 T1920,790" fill="none" stroke="#2dd4bf" stroke-opacity="0.32" stroke-width="10"/>
+  <path d="M0,860 Q500,810 1000,870 T1920,840 L1920,1080 L0,1080 Z" fill="#04120c"/>
+</svg>

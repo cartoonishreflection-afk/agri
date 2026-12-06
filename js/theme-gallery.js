@@ -647,7 +647,7 @@ const ThemeManager = {
       if (savedId) {
         this.applyTemplate(savedId, false);
       } else {
-        this.applyTemplate("premium_midnight_glass", false);
+        if (!window.AgriTheme) this.applyTemplate("premium_midnight_glass", false);
       }
     } catch (e) {
       console.warn("Could not load saved theme, using default:", e);
@@ -723,6 +723,10 @@ const ThemeManager = {
     // 8. Density
     body.classList.remove("density-compact", "density-comfortable", "density-spacious");
     body.classList.add(`density-${tokens.density || 'comfortable'}`);
+
+    if (window.AgriTheme && typeof window.AgriTheme.syncFromGalleryTemplate === "function") {
+      window.AgriTheme.syncFromGalleryTemplate(tpl, tokens);
+    }
 
     // Persist
     if (savePref) {
