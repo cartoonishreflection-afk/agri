@@ -48,14 +48,17 @@
   --ds-bg-opacity: 0.78;
   --ds-bg-overlay: 0.42;
   --ds-bg-position: center center;
+  --ds-bg-size: cover;
+  --ds-bg-attachment: fixed;
+  --ds-bg-blur: 0px;
 
   /* Geometry, Glass & Elevation */
-  --ds-blur: 18px;
+  --ds-blur: 20px;
   --ds-radius-sm: 10px;
   --ds-radius: 18px;
   --ds-radius-lg: 24px;
-  --ds-shadow: 0 12px 32px rgba(2, 10, 6, 0.32);
-  --ds-shadow-card: 0 10px 28px rgba(3, 12, 8, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --ds-shadow: 0 14px 36px rgba(2, 10, 6, 0.36);
+  --ds-shadow-card: 0 12px 30px rgba(3, 12, 8, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 1px 0 0 rgba(255, 255, 255, 0.05);
   --ds-space-card: 1.25rem;
   --ds-grid-gap: 1rem;
   --ds-section-gap: 1.35rem;
@@ -446,14 +449,17 @@ html[data-ds-theme]:not([data-gallery-active="on"]) #app-theme-overlay {
 
 #ds-ambient-backdrop {
   position: fixed;
-  inset: 0;
+  inset: -12px;
   z-index: -2;
   pointer-events: none;
   background-image: var(--ds-bg-image);
-  background-size: cover;
-  background-position: var(--ds-bg-position);
+  background-size: var(--ds-bg-size, cover);
+  background-position: var(--ds-bg-position, center center);
+  background-attachment: var(--ds-bg-attachment, fixed);
   background-repeat: no-repeat;
   opacity: var(--ds-bg-opacity);
+  filter: blur(var(--ds-bg-blur, 0px));
+  transition: opacity 260ms ease, filter 260ms ease;
 }
 
 #ds-ambient-scrim {
@@ -462,6 +468,51 @@ html[data-ds-theme]:not([data-gallery-active="on"]) #app-theme-overlay {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(circle at 25% 12%, transparent 0%, rgba(5, 16, 10, var(--ds-bg-overlay)) 92%);
+}
+
+/* ============================================================================
+   CRITICAL LANDING PAGE ISOLATION (#public-shell)
+   Never apply post-login design packs, uploaded wallpapers, typography or style
+   modes while user is viewing the public Landing Page / Auth view.
+   ============================================================================ */
+body:not(.post-login-active),
+body:has(#public-shell:not(.hidden)) {
+  --ds-bg-image: url('../assets/backgrounds/emerald-fields.svg') !important;
+  --ds-bg-opacity: 0.78 !important;
+  --ds-bg-overlay: 0.42 !important;
+  --ds-bg-position: center center !important;
+  --ds-bg-size: cover !important;
+  --ds-bg-attachment: fixed !important;
+  --ds-bg-blur: 0px !important;
+  --ds-blur: 18px !important;
+  --ds-radius: 18px !important;
+  --ds-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+  --ds-font-display: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif !important;
+  --ds-accent: #10b981 !important;
+  --ds-lime: #a3e635 !important;
+  --ds-bg-page: #0a1b12 !important;
+  --ds-bg-surface: rgba(14, 38, 26, 0.72) !important;
+  --ds-bg-card: rgba(17, 45, 31, 0.58) !important;
+  --ds-bg-subcard: rgba(12, 32, 22, 0.56) !important;
+  --ds-text-primary: #f3f9f5 !important;
+  --ds-text-secondary: #d0e4d8 !important;
+  --ds-text-muted: #93b7a4 !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+  background-color: #0a1b12 !important;
+  color: #f3f9f5 !important;
+}
+body:not(.post-login-active) #ds-ambient-backdrop,
+body:has(#public-shell:not(.hidden)) #ds-ambient-backdrop {
+  background-image: url('../assets/backgrounds/emerald-fields.svg') !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  filter: none !important;
+  opacity: 0.78 !important;
+}
+body:not(.post-login-active) #ds-ambient-scrim,
+body:has(#public-shell:not(.hidden)) #ds-ambient-scrim {
+  background: radial-gradient(circle at 25% 12%, transparent 0%, rgba(5, 16, 10, 0.42) 92%) !important;
 }
 
 html[data-color-mode="light"] #ds-ambient-scrim {
@@ -819,26 +870,186 @@ html[data-color-mode="light"] #app-workspace table td {
 .widget-span-8 { grid-column: span 8 / span 8; }
 .widget-span-12 { grid-column: span 12 / span 12; }
 
-/* Distinct Template Structural Modes */
-html[data-dashboard-layout="minimal-zen"] .widget-grid-12 {
-  max-width: 1080px;
-  gap: 1.35rem;
+/* Distinct Template Structural Modes & UI UX Pro Max Style Variations
+   All rooted in Frosted Glassmorphism + distinct spatial archetypes for 24 Templates */
+.widget-grid-12 {
+  grid-auto-flow: dense;
 }
-html[data-dashboard-layout="compact-dense"] .widget-grid-12 {
+
+/* Style Mode 1: Frosted Glassmorphism (Default signature refraction) */
+#app-workspace .glass-card,
+#app-workspace .os-panel,
+#app-workspace .ds-card,
+#app-workspace .modal-card,
+#app-workspace #plot-inspector-drawer,
+#app-workspace #toast-container > div {
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.26) !important;
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.26) !important;
+  box-shadow: var(--ds-shadow-card) !important;
+}
+
+/* Style Mode 2: Claymorphism over Frosted Glass (Soft 3D puffy double rims) */
+html[data-style-mode="clay"] #app-workspace .widget-card,
+html[data-style-mode="clay"] #app-workspace .os-panel {
+  border-radius: 26px !important;
+  border-width: 2px !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.34), inset -4px -5px 14px rgba(0, 0, 0, 0.22), inset 4px 5px 14px rgba(255, 255, 255, 0.14) !important;
+}
+html[data-color-mode="light"][data-style-mode="clay"] #app-workspace .widget-card,
+html[data-color-mode="light"][data-style-mode="clay"] #app-workspace .os-panel {
+  border-color: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 14px 30px rgba(20, 48, 30, 0.10), inset -4px -5px 12px rgba(20, 48, 30, 0.06), inset 4px 5px 14px rgba(255, 255, 255, 0.90) !important;
+}
+
+/* Style Mode 3: Neumorphic Control (Embossed frosted hardware surfaces) */
+html[data-style-mode="neu"] #app-workspace .widget-card,
+html[data-style-mode="neu"] #app-workspace .os-subcard {
+  border-radius: 16px !important;
+  box-shadow: -6px -6px 14px rgba(255, 255, 255, 0.05), 7px 7px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html[data-color-mode="light"][data-style-mode="neu"] #app-workspace .widget-card,
+html[data-color-mode="light"][data-style-mode="neu"] #app-workspace .os-subcard {
+  box-shadow: -6px -6px 14px rgba(255, 255, 255, 0.85), 6px 6px 16px rgba(18, 42, 28, 0.12) !important;
+}
+
+/* Style Mode 4: Editorial Brutalist over Dark Smoked Glass */
+html[data-style-mode="brutalist"] #app-workspace .widget-card,
+html[data-style-mode="brutalist"] #app-workspace .os-hero-header,
+html[data-style-mode="brutalist"] #app-workspace .os-panel {
+  border-radius: 4px !important;
+  border-width: 2px !important;
+  border-color: var(--ds-border-strong) !important;
+  box-shadow: 5px 5px 0px var(--ds-accent-soft) !important;
+}
+html[data-style-mode="brutalist"] #app-workspace h2,
+html[data-style-mode="brutalist"] #app-workspace h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Style Mode 5: Swiss Minimalism over Restrained Frosted Hairlines */
+html[data-style-mode="minimal"] #app-workspace .widget-card,
+html[data-style-mode="minimal"] #app-workspace .os-panel {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+/* Style Mode 6: Nocturnal OLED High-Contrast Glass */
+html[data-style-mode="oled"] #app-workspace .widget-card,
+html[data-style-mode="oled"] #app-workspace .os-panel {
+  background: rgba(5, 9, 14, 0.72) !important;
+  border-color: rgba(52, 211, 153, 0.24) !important;
+}
+
+/* Style Mode 7: Bento Proportions */
+@media (min-width: 1024px) {
+  html[data-dashboard-layout="precision-bento"] .widget-grid-12 > .widget-card:first-child {
+    grid-row: span 2 / span 2;
+    min-height: 310px;
+  }
+  html[data-dashboard-layout="precision-bento"] .widget-grid-12 > .widget-card:nth-child(2) {
+    grid-column: span 8 / span 8;
+  }
+}
+
+/* Structural Layout Composition Modes (Distinct Hierarchies Across 24 Templates) */
+html[data-dashboard-layout="minimal-zen"] .widget-grid-12 {
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+  gap: 1.5rem;
+}
+html[data-dashboard-layout="compact-dense"] .widget-grid-12,
+html[data-dashboard-layout="tech-console"] .widget-grid-12 {
   gap: 0.65rem;
 }
-html[data-dashboard-layout="compact-dense"] .widget-card {
-  padding: 0.78rem;
+html[data-dashboard-layout="compact-dense"] .widget-card,
+html[data-dashboard-layout="tech-console"] .widget-card {
+  padding: 0.82rem;
 }
-html[data-dashboard-layout="enterprise-kpi"] .widget-grid-12 > .widget-card:first-child {
+html[data-dashboard-layout="enterprise-kpi"] .widget-grid-12 > .widget-card:nth-child(-n+4) {
   border-top: 3px solid var(--ds-accent) !important;
 }
+html[data-dashboard-layout="lab-scientific"] .widget-card,
 html[data-dashboard-layout="research-wide"] .widget-card {
   border-radius: 10px !important;
+  font-feature-settings: "tnum" 1;
 }
-html[data-dashboard-layout="twin-hero"] .widget-grid-12 > .widget-card:first-child {
+html[data-dashboard-layout="ops-command"] .widget-grid-12 > .widget-card:first-child {
   grid-column: span 12 / span 12;
-  min-height: 220px;
+  border-left: 4px solid var(--ds-accent) !important;
+}
+html[data-dashboard-layout="twin-hero"] .widget-grid-12 > .widget-card:first-child,
+html[data-dashboard-layout="energy-grid"] .widget-grid-12 > .widget-card:first-child,
+html[data-dashboard-layout="eco-horizon"] .widget-grid-12 > .widget-card:first-child,
+html[data-dashboard-layout="water-cascade"] .widget-grid-12 > .widget-card:first-child {
+  grid-column: span 12 / span 12;
+  min-height: 225px;
+}
+html[data-dashboard-layout="mobile-first"] .widget-grid-12 {
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+html[data-dashboard-layout="mobile-first"] .widget-grid-12 > .widget-card {
+  grid-column: span 12 / span 12 !important;
+  padding: 1.35rem;
+}
+html[data-dashboard-layout="himraksha-immersive"] .widget-grid-12 {
+  gap: 1.15rem;
+}
+html[data-dashboard-layout="future-ai"] .widget-grid-12 > .widget-card:first-child {
+  border: 1px solid var(--ds-lime) !important;
+  box-shadow: 0 0 28px -8px var(--ds-lime-soft), var(--ds-shadow-card) !important;
+}
+
+/* Himraksha Image-Rich Hero & Immersive Photo Cards */
+.himraksha-hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ds-radius-lg);
+  border: 1px solid var(--ds-border-strong);
+  box-shadow: var(--ds-shadow-card);
+  min-height: 270px;
+  background-color: #06180f;
+}
+.himraksha-hero-banner .himraksha-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.12) brightness(0.76);
+}
+.himraksha-hero-banner .himraksha-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(5, 22, 14, 0.88) 0%, rgba(7, 26, 17, 0.54) 55%, rgba(6, 20, 13, 0.72) 100%);
+}
+.himraksha-photo-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ds-radius);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  min-height: 156px;
+}
+.himraksha-photo-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms ease;
+}
+.himraksha-photo-tile:hover img {
+  transform: scale(1.04);
+}
+.himraksha-photo-tile .tile-glass-overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(6, 20, 14, 0.25) 0%, rgba(5, 18, 12, 0.86) 100%);
 }
 
 @media (max-width: 1279px) {
@@ -900,10 +1111,53 @@ html[data-color-mode="light"] .public-glass-nav {
   transform: translateY(-1px);
 }
 
-/* Command Palette & Modal Scrims */
-.os-modal-backdrop {
-  background: rgba(3, 10, 6, 0.72);
-  backdrop-filter: blur(10px);
+/* Stack narrow or Bento-spotlight N-P-K subcards cleanly without label crowding */
+html[data-dashboard-layout="precision-bento"] #dashboard-widgets-container > #widget-npk:first-child > .grid,
+#widget-npk.widget-span-3 > .grid,
+#widget-npk.widget-span-4 > .grid,
+#widget-npk.widget-span-5 > .grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0.75rem;
+}
+
+/* Command Palette, Dynamic Body Modals & Frosted Table Surfaces */
+.os-modal-backdrop,
+body.post-login-active > .fixed.inset-0 {
+  background: rgba(3, 10, 6, 0.72) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+body.post-login-active > .fixed.inset-0 > div {
+  background: var(--ds-bg-elevated) !important;
+  border-color: var(--ds-border-strong) !important;
+  color: var(--ds-text-primary) !important;
+  backdrop-filter: blur(calc(var(--ds-blur) * 1.15)) saturate(1.22);
+  -webkit-backdrop-filter: blur(calc(var(--ds-blur) * 1.15)) saturate(1.22);
+  box-shadow: var(--ds-shadow-panel), var(--ds-specular);
+}
+body.post-login-active > .fixed.inset-0 .bg-slate-950,
+body.post-login-active > .fixed.inset-0 .bg-slate-900 {
+  background: var(--ds-surface-3) !important;
+  border-color: var(--ds-border) !important;
+}
+body.post-login-active > .fixed.inset-0 .text-white {
+  color: var(--ds-text-primary) !important;
+}
+body.post-login-active > .fixed.inset-0 .text-slate-300,
+body.post-login-active > .fixed.inset-0 .text-slate-400 {
+  color: var(--ds-text-secondary) !important;
+}
+#app-workspace table thead {
+  background: var(--ds-surface-3) !important;
+  color: var(--ds-text-secondary) !important;
+  border-bottom: 1px solid var(--ds-border);
+}
+#app-workspace table tbody tr {
+  border-color: var(--ds-border);
+  transition: background var(--ds-transition);
+}
+#app-workspace table tbody tr:hover {
+  background: var(--ds-surface-1) !important;
 }
 
 /* Scrollbar & Reduced Motion */

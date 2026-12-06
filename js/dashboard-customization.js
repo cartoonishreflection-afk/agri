@@ -29,7 +29,7 @@
     { id: "widget-twin-snapshot", visible: true, span: 6 },
   ];
 
-  // 24 Structurally Distinct Dashboard Templates across 6 categories
+  // 24 Structurally & Visually Distinct Dashboard Templates across 6 Categories
   const DASHBOARD_TEMPLATES = [
     // --- A. Agricultural Operations (1-6) ---
     {
@@ -37,23 +37,25 @@
       name: "AgriAI Signature",
       category: "Agricultural Operations",
       layoutMode: "signature-spatial",
+      styleMode: "glass",
       themeId: "agri-emerald",
-      badge: "Default Reference",
-      desc: "Reference-inspired balanced telemetry grid combining moisture, NPK nutrients, weather, alerts & AgriBot.",
+      badge: "Emerald Glass",
+      desc: "Default reference layout pairing translucent olive-emerald frosted cards with live crop targets, NPK, weather & AgriBot.",
       items: JSON.parse(JSON.stringify(DEFAULT_LAYOUT_ITEMS)),
     },
     {
       id: "precision-agriculture",
       name: "Precision Agriculture",
       category: "Agricultural Operations",
-      layoutMode: "split-focus",
+      layoutMode: "precision-bento",
+      styleMode: "glass",
       themeId: "agri-emerald",
-      badge: "Variable-Rate",
-      desc: "Focuses wide Soil N-P-K & Moisture curves beside crop target, evapotranspiration forecast & pH balance.",
+      badge: "Bento Grid",
+      desc: "Asymmetric Bento layout anchoring a double-height Soil N-P-K spotlight beside moisture curves & predictive depletion.",
       items: [
-        { id: "widget-npk", visible: true, span: 8 },
+        { id: "widget-npk", visible: true, span: 4 },
+        { id: "widget-crop-target", visible: true, span: 8 },
         { id: "widget-moisture", visible: true, span: 4 },
-        { id: "widget-crop-target", visible: true, span: 4 },
         { id: "widget-predictive-forecast", visible: true, span: 4 },
         { id: "widget-ph", visible: true, span: 4 },
         { id: "widget-agrisoil-quick", visible: true, span: 6 },
@@ -64,16 +66,17 @@
       id: "farm-operations",
       name: "Farm Operations",
       category: "Agricultural Operations",
-      layoutMode: "ops-control",
+      layoutMode: "ops-command",
+      styleMode: "glass",
       themeId: "enterprise",
-      badge: "Daily Dispatch",
-      desc: "Front-loads live irrigation relays, tank float, rain lockout & field phenology for daily crew execution.",
+      badge: "Command Center",
+      desc: "Operational dispatch console anchoring full-width irrigation relays above tank float, rain guard & daily alerts.",
       items: [
-        { id: "widget-irrigation-actuators", visible: true, span: 8 },
-        { id: "widget-tank-level", visible: true, span: 4 },
-        { id: "widget-rain-lockout", visible: true, span: 4 },
-        { id: "widget-field-status", visible: true, span: 4 },
-        { id: "widget-alerts-summary", visible: true, span: 4 },
+        { id: "widget-irrigation-actuators", visible: true, span: 12 },
+        { id: "widget-tank-level", visible: true, span: 3 },
+        { id: "widget-rain-lockout", visible: true, span: 3 },
+        { id: "widget-field-status", visible: true, span: 3 },
+        { id: "widget-alerts-summary", visible: true, span: 3 },
         { id: "widget-moisture", visible: true, span: 6 },
         { id: "widget-water-intelligence", visible: true, span: 6 },
       ],
@@ -83,9 +86,11 @@
       name: "Crop Intelligence",
       category: "Agricultural Operations",
       layoutMode: "signature-spatial",
+      styleMode: "glass",
+      heroImg: "assets/images/greenhouse-canopy.jpg",
       themeId: "natural-earth",
-      badge: "Agronomic Lifecycle",
-      desc: "Pairs cultivar target setpoints with Growth Tracker timeline, Crop Doctor vision triage & climate VPD.",
+      badge: "Botanical Visual",
+      desc: "Crop-centric visual workspace framing sunlit glasshouse imagery over cultivar targets, growth phase & Crop Doctor triage.",
       items: [
         { id: "widget-crop-target", visible: true, span: 6 },
         { id: "widget-field-status", visible: true, span: 6 },
@@ -100,27 +105,30 @@
       id: "irrigation-control",
       name: "Irrigation Control",
       category: "Agricultural Operations",
-      layoutMode: "ops-control",
+      layoutMode: "ops-command",
+      styleMode: "neu",
       themeId: "enterprise",
-      badge: "Hydro-Lockout",
-      desc: "Dedicated hydro-operation console prioritizing pump relays, tank interlocks, rain guard & water conservation.",
+      badge: "Hydro Industrial",
+      desc: "Industrial embossed control desk front-loading 5-relay manifolds, tank D2 safety float & precipitation interlocks.",
       items: [
+        { id: "widget-irrigation-actuators", visible: true, span: 12 },
         { id: "widget-water-intelligence", visible: true, span: 6 },
         { id: "widget-tank-level", visible: true, span: 3 },
         { id: "widget-rain-lockout", visible: true, span: 3 },
-        { id: "widget-irrigation-actuators", visible: true, span: 12 },
         { id: "widget-moisture", visible: true, span: 6 },
         { id: "widget-predictive-forecast", visible: true, span: 6 },
       ],
     },
     {
       id: "soil-intelligence",
-      name: "Soil Intelligence",
+      name: "Soil Intelligence Lab",
       category: "Agricultural Operations",
-      layoutMode: "research-wide",
-      themeId: "natural-earth",
+      layoutMode: "lab-scientific",
+      styleMode: "minimal",
+      heroImg: "assets/images/fertile-soil-crops.jpg",
+      themeId: "scientific-intelligence",
       badge: "Root-Zone Lab",
-      desc: "Highlights N-P-K macronutrients, pH neutrality, AgriSoil EC/organic carbon assays & moisture retention.",
+      desc: "Scientific chemistry workbench pairing organic soil imaging with N-P-K quantification, pH neutrality & AgriSoil assays.",
       items: [
         { id: "widget-npk", visible: true, span: 12 },
         { id: "widget-ph", visible: true, span: 4 },
@@ -134,12 +142,13 @@
     // --- B. Enterprise Operations (7-10) ---
     {
       id: "enterprise-command-center",
-      name: "Enterprise Command Center",
+      name: "Enterprise Agriculture",
       category: "Enterprise Operations",
       layoutMode: "enterprise-kpi",
-      themeId: "enterprise",
-      badge: "Multi-Site Executive",
-      desc: "Top executive crop & moisture indicators anchored above analytics, village hub & gateway telemetry.",
+      styleMode: "minimal",
+      themeId: "professional-light",
+      badge: "Minimal Executive",
+      desc: "Clean 4-tile KPI scorecard header over structured farm analytics, village hub & gateway telemetry.",
       items: [
         { id: "widget-crop-target", visible: true, span: 3 },
         { id: "widget-moisture", visible: true, span: 3 },
@@ -152,48 +161,51 @@
       ],
     },
     {
-      id: "operations-monitoring",
-      name: "Operations Monitoring",
-      category: "Enterprise Operations",
-      layoutMode: "compact-dense",
-      themeId: "enterprise",
-      badge: "24/7 Watchfloor",
-      desc: "Compact 4-column high-visibility matrix tracking sensors, relays, locks, gateways & weather.",
-      items: [
-        { id: "widget-moisture", visible: true, span: 3 },
-        { id: "widget-ph", visible: true, span: 3 },
-        { id: "widget-temp-vpd", visible: true, span: 3 },
-        { id: "widget-tank-level", visible: true, span: 3 },
-        { id: "widget-rain-lockout", visible: true, span: 4 },
-        { id: "widget-alerts-summary", visible: true, span: 4 },
-        { id: "widget-pi-gateway", visible: true, span: 4 },
-        { id: "widget-irrigation-actuators", visible: true, span: 12 },
-      ],
-    },
-    {
       id: "executive-overview",
       name: "Executive Overview",
       category: "Enterprise Operations",
-      layoutMode: "minimal-zen",
-      themeId: "professional-light",
-      badge: "Leadership Brief",
-      desc: "High-clarity strategic summary spanning crop readiness, water efficiency, sustainability & AI brief.",
+      layoutMode: "enterprise-kpi",
+      styleMode: "glass",
+      themeId: "enterprise",
+      badge: "Portfolio Brief",
+      desc: "High-level leadership overview balancing readiness scorecards, water stewardship, weather & AI insights.",
       items: [
-        { id: "widget-crop-target", visible: true, span: 6 },
-        { id: "widget-sustainability-index", visible: true, span: 6 },
-        { id: "widget-water-intelligence", visible: true, span: 4 },
-        { id: "widget-weather-preview", visible: true, span: 4 },
-        { id: "widget-alerts-summary", visible: true, span: 4 },
+        { id: "widget-crop-target", visible: true, span: 3 },
+        { id: "widget-sustainability-index", visible: true, span: 3 },
+        { id: "widget-water-intelligence", visible: true, span: 3 },
+        { id: "widget-alerts-summary", visible: true, span: 3 },
+        { id: "widget-weather-preview", visible: true, span: 6 },
+        { id: "widget-farm-analytics", visible: true, span: 6 },
         { id: "widget-agribot-quick", visible: true, span: 12 },
       ],
     },
     {
+      id: "smart-farming-overview",
+      name: "Smart Farming Overview",
+      category: "Enterprise Operations",
+      layoutMode: "precision-bento",
+      styleMode: "glass",
+      themeId: "agri-emerald",
+      badge: "Balanced Intelligence",
+      desc: "Balanced agronomic operations cockpit uniting live sensor telemetry, AI triage & autonomous irrigation.",
+      items: [
+        { id: "widget-moisture", visible: true, span: 4 },
+        { id: "widget-npk", visible: true, span: 8 },
+        { id: "widget-crop-target", visible: true, span: 4 },
+        { id: "widget-temp-vpd", visible: true, span: 4 },
+        { id: "widget-weather-preview", visible: true, span: 4 },
+        { id: "widget-irrigation-actuators", visible: true, span: 6 },
+        { id: "widget-agribot-quick", visible: true, span: 6 },
+      ],
+    },
+    {
       id: "resource-management",
-      name: "Resource Management",
+      name: "Resource Intelligence",
       category: "Enterprise Operations",
       layoutMode: "split-focus",
+      styleMode: "glass",
       themeId: "professional-light",
-      badge: "Input Optimization",
+      badge: "Circular Balance",
       desc: "Balances water delivery, overhead reservoir, solar microgrid headroom & circular nutrient efficiency.",
       items: [
         { id: "widget-water-intelligence", visible: true, span: 6 },
@@ -205,143 +217,111 @@
       ],
     },
 
-    // --- C. Research & Analytics (11-14) ---
+    // --- C. Research & Analytics (11-13) ---
     {
       id: "scientific-research",
-      name: "Research Laboratory",
+      name: "Research & Analytics",
       category: "Research & Analytics",
       layoutMode: "research-wide",
+      styleMode: "glass",
       themeId: "scientific-intelligence",
-      badge: "Agronomy Lab",
-      desc: "Full-width soil lab composition, N-P-K quantification, VPD indices, What-If Sandbox & Crop Doctor.",
+      badge: "Scientific Lab",
+      desc: "Tabular analytical layout pairing N-P-K quantification, pH neutrality, What-If simulation & Crop Doctor.",
       items: [
+        { id: "widget-farm-analytics", visible: true, span: 12 },
         { id: "widget-npk", visible: true, span: 8 },
         { id: "widget-ph", visible: true, span: 4 },
         { id: "widget-agrisoil-quick", visible: true, span: 4 },
         { id: "widget-temp-vpd", visible: true, span: 4 },
-        { id: "widget-moisture", visible: true, span: 4 },
-        { id: "widget-simulator-quick", visible: true, span: 6 },
-        { id: "widget-crop-doctor-quick", visible: true, span: 6 },
+        { id: "widget-simulator-quick", visible: true, span: 4 },
       ],
     },
     {
       id: "data-analytics",
-      name: "Data Analytics",
-      category: "Research & Analytics",
-      layoutMode: "research-wide",
-      themeId: "scientific-intelligence",
-      badge: "Time-Series Focus",
-      desc: "Analytics-first console pairing SQLite retention curves, depletion models, moisture trends & weather.",
+      name: "Mobile Operations",
+      category: "Specialised Dashboards",
+      layoutMode: "mobile-first",
+      styleMode: "clay",
+      themeId: "agri-emerald",
+      badge: "Field Ergonomic",
+      desc: "Single-column thumb-first field workflow designed cleanly for field walks on phones & tablets.",
       items: [
-        { id: "widget-farm-analytics", visible: true, span: 8 },
-        { id: "widget-predictive-forecast", visible: true, span: 4 },
-        { id: "widget-moisture", visible: true, span: 4 },
-        { id: "widget-temp-vpd", visible: true, span: 4 },
-        { id: "widget-ph", visible: true, span: 4 },
-        { id: "widget-npk", visible: true, span: 12 },
-      ],
-    },
-    {
-      id: "historical-insights",
-      name: "Historical Insights",
-      category: "Research & Analytics",
-      layoutMode: "split-focus",
-      themeId: "professional-light",
-      badge: "Longitudinal Audits",
-      desc: "Compares historical field telemetry, soil assay trends, water flow logs & phenology timeline.",
-      items: [
-        { id: "widget-farm-analytics", visible: true, span: 6 },
-        { id: "widget-field-status", visible: true, span: 6 },
-        { id: "widget-agrisoil-quick", visible: true, span: 4 },
-        { id: "widget-water-intelligence", visible: true, span: 4 },
-        { id: "widget-weather-preview", visible: true, span: 4 },
+        { id: "widget-moisture", visible: true, span: 12 },
+        { id: "widget-irrigation-actuators", visible: true, span: 12 },
+        { id: "widget-crop-doctor-quick", visible: true, span: 12 },
         { id: "widget-agribot-quick", visible: true, span: 12 },
+        { id: "widget-alerts-summary", visible: true, span: 12 },
       ],
     },
-    {
-      id: "scientific-monitoring",
-      name: "Scientific Monitoring",
-      category: "Research & Analytics",
-      layoutMode: "compact-dense",
-      themeId: "scientific-intelligence",
-      badge: "High-Density Sensors",
-      desc: "Dense technical telemetry matrix exposing every physical channel side-by-side without scrolling clutter.",
-      items: [
-        { id: "widget-moisture", visible: true, span: 3 },
-        { id: "widget-ph", visible: true, span: 3 },
-        { id: "widget-temp-vpd", visible: true, span: 3 },
-        { id: "widget-predictive-forecast", visible: true, span: 3 },
-        { id: "widget-npk", visible: true, span: 6 },
-        { id: "widget-agrisoil-quick", visible: true, span: 3 },
-        { id: "widget-rain-lockout", visible: true, span: 3 },
-        { id: "widget-pi-gateway", visible: true, span: 6 },
-        { id: "widget-arduino-mega", visible: true, span: 6 },
-      ],
-    },
-
-    // --- D. Smart Village (15-17) ---
+    // --- D. Smart Village (13-14) ---
     {
       id: "smart-village",
-      name: "Smart Village Command",
+      name: "Smart Village",
       category: "Smart Village",
-      layoutMode: "village-matrix",
+      layoutMode: "village-orbital",
+      styleMode: "glass",
+      heroImg: "assets/images/rural-smart-village.jpg",
       themeId: "premium-glass",
-      badge: "Rural Ecosystem",
-      desc: "Coordinates Village Command Hub, 3D Digital Twin, Solar Microgrid, Kratky Hydroponics & Perimeter Safety.",
+      badge: "Village Command",
+      desc: "Panoramic rural command hub integrating 3D Digital Twin, Solar Microgrid, Kratky Hydroponics & Perimeter Safety.",
       items: [
-        { id: "widget-village-command", visible: true, span: 6 },
+        { id: "widget-village-command", visible: true, span: 12 },
         { id: "widget-twin-snapshot", visible: true, span: 6 },
-        { id: "widget-solar-microgrid", visible: true, span: 4 },
+        { id: "widget-solar-microgrid", visible: true, span: 6 },
         { id: "widget-hydroponics-quick", visible: true, span: 4 },
         { id: "widget-security-animal", visible: true, span: 4 },
-        { id: "widget-pi-gateway", visible: true, span: 6 },
-        { id: "widget-alerts-summary", visible: true, span: 6 },
-      ],
-    },
-    {
-      id: "village-resource-intelligence",
-      name: "Village Resource Intelligence",
-      category: "Smart Village",
-      layoutMode: "split-focus",
-      themeId: "premium-glass",
-      badge: "Circular Resilience",
-      desc: "Unifies Village water budgets, Solar surplus, Hydroponic EC/pH & Sustainability conservation scores.",
-      items: [
-        { id: "widget-sustainability-index", visible: true, span: 4 },
-        { id: "widget-water-intelligence", visible: true, span: 4 },
-        { id: "widget-solar-microgrid", visible: true, span: 4 },
-        { id: "widget-hydroponics-quick", visible: true, span: 6 },
-        { id: "widget-village-command", visible: true, span: 6 },
-        { id: "widget-weather-preview", visible: true, span: 12 },
+        { id: "widget-pi-gateway", visible: true, span: 4 },
       ],
     },
     {
       id: "solar-energy-management",
-      name: "Solar and Energy Management",
+      name: "Solar Microgrid",
       category: "Smart Village",
-      layoutMode: "enterprise-kpi",
+      layoutMode: "energy-grid",
+      styleMode: "oled",
+      heroImg: "assets/images/solar-microgrid-farm.jpg",
       themeId: "midnight-farm",
-      badge: "15kWp Microgrid",
-      desc: "Centers Solar DC generation, high-load pump schedules, Pi 4 controller link & farm security lights.",
+      badge: "15 kWp Energy OS",
+      desc: "Clean energy cockpit spotlighting solar PV arrays, 48V LiFePO4 battery headroom & pump load scheduling.",
       items: [
-        { id: "widget-solar-microgrid", visible: true, span: 6 },
-        { id: "widget-security-animal", visible: true, span: 6 },
+        { id: "widget-solar-microgrid", visible: true, span: 12 },
         { id: "widget-irrigation-actuators", visible: true, span: 8 },
         { id: "widget-tank-level", visible: true, span: 4 },
+        { id: "widget-security-animal", visible: true, span: 6 },
         { id: "widget-pi-gateway", visible: true, span: 6 },
+      ],
+    },
+    // --- E. Specialised & Image-Rich (15-18) ---
+    {
+      id: "premium-natural",
+      name: "Nature Immersive (Himraksha)",
+      category: "Specialised Dashboards",
+      layoutMode: "himraksha-immersive",
+      styleMode: "glass",
+      heroImg: "assets/images/himraksha-terraces.jpg",
+      isHimraksha: true,
+      themeId: "natural-earth",
+      badge: "Himraksha Photography",
+      desc: "Cinematic Himraksha-inspired image-rich experience pairing lush mountain terraces & farm photography with layered frosted telemetry.",
+      items: [
+        { id: "widget-crop-target", visible: true, span: 4 },
+        { id: "widget-moisture", visible: true, span: 4 },
+        { id: "widget-weather-preview", visible: true, span: 4 },
+        { id: "widget-npk", visible: true, span: 8 },
+        { id: "widget-agribot-quick", visible: true, span: 4 },
+        { id: "widget-sustainability-index", visible: true, span: 6 },
         { id: "widget-alerts-summary", visible: true, span: 6 },
       ],
     },
-
-    // --- E. Specialised Dashboards (18-20) ---
     {
       id: "digital-twin-control",
-      name: "Digital Twin Control",
+      name: "Digital Twin",
       category: "Specialised Dashboards",
       layoutMode: "twin-hero",
+      styleMode: "glass",
       themeId: "premium-glass",
       badge: "Spatial 3D Twin",
-      desc: "Lead 12-column 3D Digital Twin card anchored above What-If Simulator, field moisture & active crop targets.",
+      desc: "Full-width interactive Three.js spatial centerpiece anchored cleanly above What-If Simulator & plot telemetry.",
       items: [
         { id: "widget-twin-snapshot", visible: true, span: 12 },
         { id: "widget-simulator-quick", visible: true, span: 6 },
@@ -353,47 +333,52 @@
     },
     {
       id: "environmental-monitoring",
-      name: "Environmental Monitoring",
+      name: "Environmental Intelligence",
       category: "Specialised Dashboards",
-      layoutMode: "split-focus",
+      layoutMode: "eco-horizon",
+      styleMode: "glass",
       themeId: "natural-earth",
-      badge: "Microclimate Watch",
-      desc: "Tracks canopy temperature, VPD transpiration pressure, rain lockout, soil moisture & 14-day outlook.",
+      badge: "VPD & Atmosphere",
+      desc: "Full-horizon climate monitor pairing 14-day forecasting, VPD stress, precipitation lockout & soil moisture.",
       items: [
+        { id: "widget-weather-preview", visible: true, span: 12 },
         { id: "widget-temp-vpd", visible: true, span: 4 },
         { id: "widget-rain-lockout", visible: true, span: 4 },
         { id: "widget-moisture", visible: true, span: 4 },
-        { id: "widget-weather-preview", visible: true, span: 8 },
-        { id: "widget-predictive-forecast", visible: true, span: 4 },
-        { id: "widget-alerts-summary", visible: true, span: 12 },
+        { id: "widget-predictive-forecast", visible: true, span: 6 },
+        { id: "widget-alerts-summary", visible: true, span: 6 },
       ],
     },
     {
-      id: "weather-intelligence",
-      name: "Weather Intelligence",
+      id: "water-intelligence-ops",
+      name: "Water Intelligence",
       category: "Specialised Dashboards",
-      layoutMode: "signature-spatial",
-      themeId: "minimal-comfort",
-      badge: "Spray & Rain Guard",
-      desc: "Weather-centric cockpit pairing Open-Meteo 14-day forecasts with rain lockouts, VPD & crop risk advisor.",
+      layoutMode: "water-cascade",
+      styleMode: "glass",
+      heroImg: "assets/images/precision-irrigation.jpg",
+      themeId: "agri-emerald",
+      badge: "Hydro Cascade",
+      desc: "Dedicated hydraulic resource workspace uniting drip irrigation photos, D2 tank float, ET0 decay & flow logs.",
       items: [
-        { id: "widget-weather-preview", visible: true, span: 8 },
+        { id: "widget-water-intelligence", visible: true, span: 12 },
+        { id: "widget-tank-level", visible: true, span: 4 },
         { id: "widget-rain-lockout", visible: true, span: 4 },
-        { id: "widget-temp-vpd", visible: true, span: 4 },
-        { id: "widget-predictive-forecast", visible: true, span: 4 },
-        { id: "widget-crop-doctor-quick", visible: true, span: 4 },
+        { id: "widget-moisture", visible: true, span: 4 },
+        { id: "widget-irrigation-actuators", visible: true, span: 6 },
+        { id: "widget-predictive-forecast", visible: true, span: 6 },
       ],
     },
 
-    // --- F. Alternative Experiences (21-24) ---
+    // --- F. Alternative Style Experiences (21-24) ---
     {
       id: "minimal-comfort",
-      name: "Minimal Dashboard",
+      name: "Minimal Farm",
       category: "Alternative Experiences",
       layoutMode: "minimal-zen",
+      styleMode: "minimal",
       themeId: "minimal-comfort",
-      badge: "5 Calm Essentials",
-      desc: "Quiet morning verification board keeping only crop target, moisture, weather, alerts & AgriBot.",
+      badge: "Distraction-Free",
+      desc: "Calm centered single-column-friendly morning checklist keeping only essential field signals.",
       items: [
         { id: "widget-crop-target", visible: true, span: 6 },
         { id: "widget-moisture", visible: true, span: 6 },
@@ -403,34 +388,88 @@
       ],
     },
     {
-      id: "compact-dashboard",
-      name: "Compact Dashboard",
+      id: "experimental-brutalist",
+      name: "Experimental Brutalist",
       category: "Alternative Experiences",
-      layoutMode: "compact-dense",
+      layoutMode: "editorial-brutalist",
+      styleMode: "brutalist",
       themeId: "enterprise",
-      badge: "4-Col Dense View",
-      desc: "Maximizes screen density across wide monitors with crisp 3-col KPI tiles and compact relay grid.",
+      badge: "Bold Editorial",
+      desc: "High-contrast smoked glass with sharp geometric edges, bold editorial headlines & stark structural framing.",
       items: [
-        { id: "widget-crop-target", visible: true, span: 3 },
-        { id: "widget-moisture", visible: true, span: 3 },
-        { id: "widget-ph", visible: true, span: 3 },
-        { id: "widget-temp-vpd", visible: true, span: 3 },
-        { id: "widget-rain-lockout", visible: true, span: 3 },
-        { id: "widget-tank-level", visible: true, span: 3 },
-        { id: "widget-weather-preview", visible: true, span: 3 },
-        { id: "widget-alerts-summary", visible: true, span: 3 },
-        { id: "widget-npk", visible: true, span: 6 },
+        { id: "widget-alerts-summary", visible: true, span: 4 },
+        { id: "widget-moisture", visible: true, span: 4 },
+        { id: "widget-crop-target", visible: true, span: 4 },
+        { id: "widget-npk", visible: true, span: 12 },
         { id: "widget-irrigation-actuators", visible: true, span: 6 },
+        { id: "widget-agribot-quick", visible: true, span: 6 },
       ],
     },
     {
-      id: "automation-control",
-      name: "Advanced Technical Dashboard",
+      id: "clay-agriculture",
+      name: "Clay Agriculture",
       category: "Alternative Experiences",
-      layoutMode: "ops-control",
+      layoutMode: "clay-tactile",
+      styleMode: "clay",
+      themeId: "natural-earth",
+      badge: "Claymorphic Glass",
+      desc: "Tactile pillowed translucent glass cards with multi-layered rim highlights & warm approachable field hierarchy.",
+      items: [
+        { id: "widget-crop-target", visible: true, span: 6 },
+        { id: "widget-moisture", visible: true, span: 6 },
+        { id: "widget-weather-preview", visible: true, span: 4 },
+        { id: "widget-crop-doctor-quick", visible: true, span: 4 },
+        { id: "widget-field-status", visible: true, span: 4 },
+        { id: "widget-agribot-quick", visible: true, span: 12 },
+      ],
+    },
+    {
+      id: "future-agriculture",
+      name: "Future Agriculture",
+      category: "Alternative Experiences",
+      layoutMode: "future-ai",
+      styleMode: "glass",
+      themeId: "premium-glass",
+      badge: "AI-Native HUD",
+      desc: "Next-generation AI-first cockpit pairing AgriBot copilot & predictive crop vision beside autonomous hardware controls.",
+      items: [
+        { id: "widget-agribot-quick", visible: true, span: 8 },
+        { id: "widget-crop-doctor-quick", visible: true, span: 4 },
+        { id: "widget-twin-snapshot", visible: true, span: 6 },
+        { id: "widget-predictive-forecast", visible: true, span: 6 },
+        { id: "widget-irrigation-actuators", visible: true, span: 6 },
+        { id: "widget-moisture", visible: true, span: 3 },
+        { id: "widget-alerts-summary", visible: true, span: 3 },
+      ],
+    },
+    {
+      id: "neumorphic-control",
+      name: "Neumorphic Control",
+      category: "Alternative Experiences",
+      layoutMode: "neu-control",
+      styleMode: "neu",
+      themeId: "midnight-farm",
+      badge: "Tactile Controls",
+      desc: "Embossed tactile hardware deck with soft neumorphic depth wells for relays, float sensors & pumps.",
+      items: [
+        { id: "widget-irrigation-actuators", visible: true, span: 12 },
+        { id: "widget-tank-level", visible: true, span: 4 },
+        { id: "widget-rain-lockout", visible: true, span: 4 },
+        { id: "widget-moisture", visible: true, span: 4 },
+        { id: "widget-weather-preview", visible: true, span: 6 },
+        { id: "widget-alerts-summary", visible: true, span: 6 },
+      ],
+    },
+    // Preserved legacy ID mapping to Advanced Technical
+    {
+      id: "automation-control",
+      name: "Advanced Technical",
+      category: "Research & Analytics",
+      layoutMode: "tech-console",
+      styleMode: "oled",
       themeId: "midnight-farm",
       badge: "Pi 4 & Mega Pins",
-      desc: "Engineering cockpit spotlighting Raspberry Pi 4 gateway, Arduino Mega D2-D8 pinout & relay state.",
+      desc: "Engineering cockpit spotlighting Raspberry Pi 4 gateway, Arduino Mega D2-D8 pinout & direct relay controls.",
       items: [
         { id: "widget-pi-gateway", visible: true, span: 6 },
         { id: "widget-arduino-mega", visible: true, span: 6 },
@@ -438,22 +477,6 @@
         { id: "widget-tank-level", visible: true, span: 4 },
         { id: "widget-rain-lockout", visible: true, span: 4 },
         { id: "widget-moisture", visible: true, span: 4 },
-        { id: "widget-alerts-summary", visible: true, span: 4 },
-      ],
-    },
-    {
-      id: "premium-natural",
-      name: "Custom Dashboard Starter",
-      category: "Alternative Experiences",
-      layoutMode: "signature-spatial",
-      themeId: "natural-earth",
-      badge: "Ready-to-Build Base",
-      desc: "Clean balanced starter canvas preloaded with essential telemetry ready to clone into your own layout.",
-      items: [
-        { id: "widget-crop-target", visible: true, span: 6 },
-        { id: "widget-moisture", visible: true, span: 6 },
-        { id: "widget-weather-preview", visible: true, span: 4 },
-        { id: "widget-agribot-quick", visible: true, span: 4 },
         { id: "widget-alerts-summary", visible: true, span: 4 },
       ],
     },
@@ -522,9 +545,9 @@
     try {
       localStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
-    if (window.AgriDB && typeof window.AgriDB.savePreference === "function") {
+    if (window.AgriDB && window.AgriDB.Preferences && typeof window.AgriDB.Preferences.set === "function") {
       try {
-        window.AgriDB.savePreference("dashboardStudio", state);
+        window.AgriDB.Preferences.set("dashboardStudio", state);
       } catch (e) {}
     }
     if (window.AgriAuth && window.AgriAuth.isAuthenticated && window.AgriAuth.isAuthenticated()) {
@@ -549,6 +572,12 @@
         id: tpl.id,
         name: tpl.name,
         layoutMode: tpl.layoutMode,
+        styleMode: tpl.styleMode || "glass",
+        heroImg: tpl.heroImg || "",
+        isHimraksha: Boolean(tpl.isHimraksha),
+        badge: tpl.badge || "",
+        category: tpl.category || "",
+        desc: tpl.desc || "",
         isTemplate: true,
         items: tpl.items,
       };
@@ -669,9 +698,129 @@
     renderStudio();
   }
 
+  function renderTemplateSpotlight(active) {
+    const slot = document.getElementById("dashboard-template-spotlight");
+    if (!slot) return;
+
+    const s = window.appState || {};
+    const t = s.telemetry || {};
+    const cropName = (s.cropProfile && s.cropProfile.name) || "Tomato (Beefsteak)";
+    const moist = t.moisture !== undefined ? `${Number(t.moisture).toFixed(1)}%` : "--";
+    const temp = t.temp !== undefined ? `${Number(t.temp).toFixed(1)} °C` : "--";
+    const ph = t.ph !== undefined ? Number(t.ph).toFixed(2) : "--";
+    const rainTxt = (t.rain || 0) > 15 ? `Rain Lockout (${t.rain}%)` : "Clear Field Window";
+
+    if (active.isHimraksha) {
+      slot.classList.remove("hidden");
+      slot.innerHTML = `
+        <div class="space-y-4">
+          <div class="himraksha-hero-banner p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <img src="assets/images/himraksha-terraces.jpg" alt="Himalayan lush terraced agricultural valleys at sunrise" class="himraksha-bg-img"/>
+            <div class="himraksha-scrim"></div>
+            <div class="relative z-10 flex flex-wrap items-start justify-between gap-4">
+              <div class="space-y-2 max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/45 text-[#bef264] border border-white/25 backdrop-blur-md">
+                  Himraksha Nature Immersive Workspace · Layered Glass
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white ds-preserve-white leading-tight">
+                  Living Watershed &amp; Terraced Plot Intelligence
+                </h2>
+                <p class="text-xs sm:text-sm text-emerald-50/90 max-w-xl leading-relaxed">
+                  Aerial agricultural atmosphere fused with real-time soil telemetry, precision drip control, solar generation, and Gemini Vision diagnostics.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="AgriNav.navigateTo('section-crop-doctor')" class="lime-pill-btn px-4 py-2 text-xs">Crop Doctor Vision</button>
+                <button type="button" onclick="AgriNav.navigateTo('section-farm-studio')" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white ds-preserve-white border border-white/25 backdrop-blur-md text-xs font-semibold">Open 3D Twin</button>
+              </div>
+            </div>
+
+            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div class="p-3 rounded-2xl bg-black/45 border border-white/20 backdrop-blur-md text-white ds-preserve-white">
+                <span class="text-[10px] uppercase tracking-wider text-emerald-200 block">Active Cultivar</span>
+                <strong class="text-sm font-bold truncate block mt-0.5">${cropName}</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/45 border border-white/20 backdrop-blur-md text-white ds-preserve-white">
+                <span class="text-[10px] uppercase tracking-wider text-emerald-200 block">Volumetric Moisture</span>
+                <strong class="text-base font-mono font-bold block mt-0.5">${moist}</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/45 border border-white/20 backdrop-blur-md text-white ds-preserve-white">
+                <span class="text-[10px] uppercase tracking-wider text-emerald-200 block">Canopy &amp; Soil pH</span>
+                <strong class="text-sm font-mono font-bold block mt-0.5">${temp} · pH ${ph}</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/45 border border-white/20 backdrop-blur-md text-white ds-preserve-white">
+                <span class="text-[10px] uppercase tracking-wider text-emerald-200 block">Atmospheric Lock</span>
+                <strong class="text-sm font-bold text-[#bef264] block mt-0.5">${rainTxt}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Layered Photographic Subsystem Tiles -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+            ${[
+              { img: "assets/images/greenhouse-canopy.jpg", tag: "Protected Cultivation", title: "Kratky & Polyhouse", metric: "Zero-Pump Canopy", route: "section-hydroponics" },
+              { img: "assets/images/precision-irrigation.jpg", tag: "Soil & Hydraulics", title: "Drip Manifold & Soil", metric: `Moisture ${moist}`, route: "section-water" },
+              { img: "assets/images/solar-microgrid-farm.jpg", tag: "Clean Energy OS", title: "Agrivoltaic Microgrid", metric: "15 kWp PV · 48V Bank", route: "section-solar-energy" },
+              { img: "assets/images/rural-smart-village.jpg", tag: "Rural Command", title: "Smart Village Hub", metric: "5 Synchronised Nodes", route: "section-village-command" },
+            ].map((tile) => `
+              <button type="button" onclick="AgriNav.navigateTo('${tile.route}')" class="himraksha-photo-tile text-left group">
+                <img src="${tile.img}" alt="${tile.title}" loading="lazy"/>
+                <div class="tile-glass-overlay p-4 flex flex-col justify-between min-h-[156px]">
+                  <span class="self-start px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/50 text-[#bef264] border border-white/20 backdrop-blur-md">${tile.tag}</span>
+                  <div>
+                    <h3 class="text-sm font-bold text-white ds-preserve-white">${tile.title}</h3>
+                    <div class="flex items-center justify-between text-[11px] text-emerald-100/90 mt-0.5">
+                      <span class="font-mono">${tile.metric}</span>
+                      <span class="group-hover:translate-x-0.5 transition-transform">Open →</span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (active.heroImg) {
+      slot.classList.remove("hidden");
+      slot.innerHTML = `
+        <div class="himraksha-hero-banner p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4" style="min-height:165px;">
+          <img src="${active.heroImg}" alt="${active.name}" class="himraksha-bg-img"/>
+          <div class="himraksha-scrim"></div>
+          <div class="relative z-10 space-y-1 max-w-2xl">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/50 text-[#bef264] border border-white/25 backdrop-blur-md">${active.badge || active.category}</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white ds-preserve-white">${active.name}</h2>
+            <p class="text-xs text-emerald-50/90">${active.desc || ""}</p>
+          </div>
+          <div class="relative z-10 flex items-center gap-2 text-xs">
+            <div class="px-3 py-2 rounded-xl bg-black/50 border border-white/20 backdrop-blur-md text-white ds-preserve-white font-mono">
+              ${cropName} · ${moist} · ${temp}
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    slot.classList.add("hidden");
+    slot.innerHTML = "";
+  }
+
   function syncDashboardDOM() {
     const active = getActiveLayout();
-    document.documentElement.setAttribute("data-dashboard-layout", active.layoutMode || "signature-spatial");
+    const layoutMode = active.layoutMode || "signature-spatial";
+    document.documentElement.setAttribute("data-dashboard-layout", layoutMode);
+
+    if (window.AgriTheme && typeof window.AgriTheme.setTemplateVisualHints === "function") {
+      window.AgriTheme.setTemplateVisualHints({
+        styleMode: active.styleMode || "",
+        defaultBg: active.heroImg ? "" : "",
+      });
+    }
+
+    renderTemplateSpotlight(active);
 
     if (window.AgriWidgets && typeof window.AgriWidgets.syncGrid === "function") {
       window.AgriWidgets.syncGrid(active.items, isEditMode);
@@ -767,7 +916,14 @@
                 <span class="px-2 py-0.5 rounded-full bg-[var(--ds-bg-subtle)] border border-[var(--ds-border)] text-[10px] font-mono shrink-0">${tpl.badge}</span>
               </div>
 
-              ${renderWireframePreviewHTML(tpl.items, "#10b981")}
+              ${tpl.heroImg ? `
+                <div class="relative rounded-xl overflow-hidden border border-white/15 h-24">
+                  <img src="${tpl.heroImg}" alt="" class="w-full h-full object-cover" loading="lazy"/>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end p-2">
+                    <span class="text-[10px] font-mono text-[#bef264]">${tpl.isHimraksha ? "Image-Rich Himraksha Stage" : "Photographic Atmosphere"}</span>
+                  </div>
+                </div>
+              ` : renderWireframePreviewHTML(tpl.items, "#10b981")}
 
               <div>
                 <h3 class="font-bold text-sm sm:text-base">${tpl.name}</h3>
@@ -776,7 +932,7 @@
             </div>
 
             <div class="pt-3 border-t border-[var(--ds-border)] flex items-center justify-between gap-2 text-xs">
-              <span class="font-mono text-[11px] text-[var(--ds-text-muted)]">${tpl.items.length} widgets</span>
+              <span class="font-mono text-[11px] text-[var(--ds-text-muted)]">${tpl.items.length} widgets · ${tpl.styleMode || "glass"}</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="AgriCustom.openTemplatePreview('${tpl.id}')" class="px-2.5 py-1.5 rounded-xl border border-[var(--ds-border)] hover:bg-[var(--ds-bg-subtle)] font-semibold">Preview</button>
                 <button type="button" onclick="AgriCustom.applyTemplate('${tpl.id}', false)" class="px-3 py-1.5 rounded-xl font-bold ${isActive ? "bg-[var(--ds-accent)] text-white" : "lime-pill-btn"}">

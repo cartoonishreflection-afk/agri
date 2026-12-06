@@ -390,6 +390,7 @@ const AgriNav = {
     const cleanRaw = String(sectionId || "").replace(/^#/, "").split("?")[0].trim();
 
     if (PUBLIC_VIEW_IDS.has(cleanRaw)) {
+      document.body.classList.remove("post-login-active");
       if (window.AgriLanding) window.AgriLanding.showPublicView(cleanRaw);
       return;
     }
@@ -408,6 +409,7 @@ const AgriNav = {
       publicShell.classList.add("hidden");
       appWorkspace.classList.remove("hidden");
     }
+    document.body.classList.add("post-login-active");
 
     NAV_SECTIONS.forEach((s) => {
       const el = document.getElementById(s.id);

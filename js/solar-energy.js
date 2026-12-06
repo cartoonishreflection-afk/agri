@@ -471,7 +471,7 @@ const SolarEnergy = {
     modal.setAttribute('aria-labelledby', 'energy-brief-title');
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-slate-950 border border-amber-500/40 shadow-2xl p-5 sm:p-7 space-y-5 text-white">
+      <div class="glass-card relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-slate-950 border border-amber-500/40 shadow-2xl p-5 sm:p-7 space-y-5 text-white">
         
         <!-- Header -->
         <div class="flex items-start justify-between gap-4 border-b border-slate-800/80 pb-4">

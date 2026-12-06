@@ -236,6 +236,10 @@ const FarmStudio = {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    if (typeof THREE.ACESFilmicToneMapping !== "undefined") {
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 1.05;
+    }
     this.renderer.shadowMap.enabled = this.shadowsEnabled;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -814,6 +818,10 @@ const FarmStudio = {
     });
 
     window.addEventListener("resize", () => this.onWindowResize());
+    if (typeof ResizeObserver !== "undefined" && this.container && !this._resizeObserver) {
+      this._resizeObserver = new ResizeObserver(() => this.onWindowResize());
+      this._resizeObserver.observe(this.container);
+    }
 
     window.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
@@ -842,6 +850,7 @@ const FarmStudio = {
     if (!this.container || !this.renderer || !this.camera) return;
     const width = this.container.clientWidth;
     const height = this.container.clientHeight || (this.isFullscreen ? window.innerHeight : 560);
+    if (!width || !height) return;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);

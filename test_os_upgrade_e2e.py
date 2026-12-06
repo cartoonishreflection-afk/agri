@@ -332,9 +332,16 @@ class TestFrontendUpgradeAndIntegrity(unittest.TestCase):
         self.assertIn('id="theme-legacy-palette-grid"', html)
         self.assertIn("theme-legacy-palette-grid", tg)
 
-        # 24 Dashboard Templates across 6 categories + Full Custom Dashboard Builder
-        template_ids = re.findall(r'layoutMode:\s*"([^"]+)"', custom)
-        self.assertGreaterEqual(len(template_ids), 24, f"Expected >=24 dashboard templates, got {len(template_ids)}")
+        # Exact 24 Dashboard Templates across 6 categories + Full Custom Dashboard Builder
+        tpl_block = custom.split("const DASHBOARD_TEMPLATES =")[1].split("const TEMPLATE_CATEGORIES")[0]
+        template_ids = re.findall(r'layoutMode:\s*"([^"]+)"', tpl_block)
+        self.assertEqual(len(template_ids), 24, f"Expected exact 24 dashboard templates, got {len(template_ids)}")
+        self.assertGreaterEqual(len(set(template_ids)), 14, "Expected genuinely distinct spatial layout modes")
+        style_modes = set(re.findall(r'styleMode:\s*"([^"]+)"', tpl_block))
+        for sm in ["glass", "clay", "neu", "brutalist", "minimal", "oled"]:
+            self.assertIn(sm, style_modes, f"Missing UI UX Pro Max style mode in templates: {sm}")
+        self.assertIn("renderTemplateSpotlight", custom)
+        self.assertIn("himraksha-hero-banner", custom)
         for fn_name in [
             "openCreateWizard",
             "startBuilderDraft",
@@ -347,6 +354,36 @@ class TestFrontendUpgradeAndIntegrity(unittest.TestCase):
             "cycleWidgetSpan",
         ]:
             self.assertIn(fn_name, custom, f"Custom dashboard method missing: {fn_name}")
+
+        # 6 Agricultural Photography Assets + IndexedDB Custom Background Persistence + Landing Isolation
+        for img_name in [
+            "himraksha-terraces.jpg",
+            "greenhouse-canopy.jpg",
+            "precision-irrigation.jpg",
+            "solar-microgrid-farm.jpg",
+            "rural-smart-village.jpg",
+            "fertile-soil-crops.jpg",
+        ]:
+            img_path = os.path.join(BASE_DIR, "assets", "images", img_name)
+            self.assertTrue(os.path.isfile(img_path), f"Missing photographic asset: {img_path}")
+            self.assertGreater(os.path.getsize(img_path), 100_000, f"Photographic asset unexpectedly tiny: {img_name}")
+            self.assertIn(f"/assets/images/{img_name}", self._read("sw.js"))
+
+        storage_js = self._read("js/storage.js")
+        self.assertIn("custom_backgrounds", storage_js)
+        self.assertIn("saveCustomImage", storage_js)
+        self.assertIn("getCustomImage", storage_js)
+        self.assertIn("deleteCustomImage", storage_js)
+
+        self.assertIn("agriai_bg_prefs_v1", ds)
+        self.assertIn("AgriDB.Backgrounds", ds)
+        self.assertIn("applyStagedUpload", ds)
+        self.assertNotIn("localStorage.setItem(\"agriai_custom_bg", ds)
+
+        # Strict Post-Login Isolation shielding #public-shell Landing Page
+        self.assertIn("body:not(.post-login-active)", css)
+        self.assertIn("body:has(#public-shell:not(.hidden))", css)
+        self.assertIn("body.post-login-active", self._read("css/theme-engine.css"))
 
 
 if __name__ == "__main__":

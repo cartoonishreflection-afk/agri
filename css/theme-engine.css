@@ -67,8 +67,8 @@
   pointer-events: none;
 }
 
-/* Body & Typography Overrides */
-body {
+/* Body & Typography Overrides (strictly scoped post-login so #public-shell stays intact) */
+body.post-login-active {
   font-family: var(--theme-font-family) !important;
   font-size: calc(14px * var(--theme-font-scale));
   color: var(--theme-text-main);

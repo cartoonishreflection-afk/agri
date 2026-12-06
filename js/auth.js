@@ -129,8 +129,8 @@
     if (!publicShell || !appWorkspace) return;
 
     const authed = Boolean(authConfig.authenticated && authConfig.user);
+    let showApp = false;
     if (authed) {
-      // Allow user to toggle back to public landing if explicitly viewing landing/about
       const hashRoute = (window.location.hash || "").replace("#", "");
       if (PUBLIC_ROUTES.has(hashRoute) && !hashRoute.startsWith("auth-")) {
         publicShell.classList.remove("hidden");
@@ -138,10 +138,14 @@
       } else {
         publicShell.classList.add("hidden");
         appWorkspace.classList.remove("hidden");
+        showApp = true;
       }
     } else {
       publicShell.classList.remove("hidden");
       appWorkspace.classList.add("hidden");
+    }
+    if (document.body) {
+      document.body.classList.toggle("post-login-active", showApp);
     }
   }
 
@@ -346,6 +350,7 @@
         publicShell.classList.remove("hidden");
         appWorkspace.classList.add("hidden");
       }
+      document.body.classList.remove("post-login-active");
       window.location.hash = `#${pageId}`;
       if (window.AgriLanding && typeof window.AgriLanding.showPublicView === "function") {
         window.AgriLanding.showPublicView(pageId);
@@ -362,6 +367,7 @@
         publicShell.classList.remove("hidden");
         appWorkspace.classList.add("hidden");
       }
+      document.body.classList.remove("post-login-active");
       if (window.AgriLanding && typeof window.AgriLanding.showPublicView === "function") {
         window.AgriLanding.showPublicView(targetId);
       }

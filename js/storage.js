@@ -5,7 +5,7 @@
  */
 
 const DB_NAME = "AgriAI_Pro_v45_DB";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbInstance = null;
 
@@ -67,6 +67,11 @@ function openDatabase() {
       if (!db.objectStoreNames.contains("reports")) {
         const repStore = db.createObjectStore("reports", { keyPath: "id", autoIncrement: true });
         repStore.createIndex("farmId", "farmId", { unique: false });
+      }
+
+      // 9. Custom user-uploaded wallpaper backgrounds (IndexedDB blob/dataUrl persistence)
+      if (!db.objectStoreNames.contains("custom_backgrounds")) {
+        db.createObjectStore("custom_backgrounds", { keyPath: "id" });
       }
     };
 
@@ -282,6 +287,48 @@ async function importDataFromJSON(jsonString) {
   }
 }
 
+const BackgroundStorage = {
+  async saveCustomImage(dataUrl, meta = {}) {
+    const store = await getStore("custom_backgrounds", "readwrite");
+    return new Promise((resolve, reject) => {
+      const req = store.put({
+        id: "active",
+        dataUrl,
+        fileName: meta.fileName || "custom-background",
+        mimeType: meta.mimeType || "image/jpeg",
+        fileSize: meta.fileSize || 0,
+        updatedAt: Date.now(),
+      });
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async getCustomImage() {
+    try {
+      const store = await getStore("custom_backgrounds", "readonly");
+      return await new Promise((resolve) => {
+        const req = store.get("active");
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  },
+  async deleteCustomImage() {
+    try {
+      const store = await getStore("custom_backgrounds", "readwrite");
+      return await new Promise((resolve) => {
+        const req = store.delete("active");
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      });
+    } catch (e) {
+      return false;
+    }
+  },
+};
+
 window.AgriDB = {
   openDatabase,
   Farms: FarmStorage,
@@ -289,6 +336,7 @@ window.AgriDB = {
   History: HistoryStorage,
   Disease: DiseaseStorage,
   Preferences: PrefStorage,
+  Backgrounds: BackgroundStorage,
   exportAllDataAsJSON,
   importDataFromJSON
 };
