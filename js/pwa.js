@@ -8,9 +8,19 @@
   if ('serviceWorker' in navigator) {
     // SW only registers on HTTPS or localhost; on plain HTTP LAN it is blocked
     // by browsers — this is intentional and expected.
-    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshingOnUpdate = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !refreshingOnUpdate) {
+        refreshingOnUpdate = true;
+        window.location.reload();
+      }
+    });
+
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then(reg => {
         console.log('[PWA] Service worker registered. Scope:', reg.scope);
+        reg.update().catch(() => {});
 
         // Listen for the SW telling us it has just activated
         navigator.serviceWorker.addEventListener('message', evt => {

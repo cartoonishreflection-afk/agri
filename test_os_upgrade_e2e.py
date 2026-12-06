@@ -34,20 +34,26 @@ class TestBackendAuthRBACAndGemini(unittest.TestCase):
         self.orig_db = srv.database.DB_PATH
         srv.database.DB_PATH = self.tmp_db.name
         srv.database.init_db()
-        self.orig_req_auth = os.environ.get("AGRIAI_REQUIRE_API_AUTH")
-        self.orig_rate = os.environ.get("AI_RATE_LIMIT_PER_MIN")
-        self.orig_model = os.environ.get("GEMINI_MODEL")
+        self._env_keys = [
+            "AGRIAI_REQUIRE_API_AUTH",
+            "AI_RATE_LIMIT_PER_MIN",
+            "GEMINI_MODEL",
+            "GEMINI_API_KEY",
+            "GOOGLE_CLIENT_ID",
+            "GOOGLE_CLIENT_SECRET",
+            "GOOGLE_REDIRECT_URI",
+            "GOOGLE_CALLBACK_URL",
+            "RENDER_EXTERNAL_URL",
+        ]
+        self._orig_env = {k: os.environ.get(k) for k in self._env_keys}
+        os.environ["AGRIAI_REQUIRE_API_AUTH"] = "false"
         srv.gemini_service._rate_buckets.clear()
 
     def tearDown(self):
         srv.database.DB_PATH = self.orig_db
         if os.path.exists(self.tmp_db.name):
             os.remove(self.tmp_db.name)
-        for k, orig in [
-            ("AGRIAI_REQUIRE_API_AUTH", self.orig_req_auth),
-            ("AI_RATE_LIMIT_PER_MIN", self.orig_rate),
-            ("GEMINI_MODEL", self.orig_model),
-        ]:
+        for k, orig in self._orig_env.items():
             if orig is None:
                 os.environ.pop(k, None)
             else:
@@ -142,6 +148,21 @@ class TestBackendAuthRBACAndGemini(unittest.TestCase):
         sc2, _, _, b2 = srv.handle_http_request("POST", "/api/chat", "", {}, b'{"message":"test2"}', client_ip="10.0.0.5")
         self.assertEqual(sc2, 429)
         self.assertEqual(json.loads(b2)["code"], "RATE_LIMIT_EXCEEDED")
+
+    def test_google_callback_url_and_render_fallback(self):
+        os.environ["GOOGLE_CLIENT_ID"] = "client-123.apps.googleusercontent.com"
+        os.environ["GOOGLE_CLIENT_SECRET"] = "secret-xyz"
+        os.environ.pop("GOOGLE_REDIRECT_URI", None)
+        os.environ["GOOGLE_CALLBACK_URL"] = "https://agri-jcxc.onrender.com/api/auth/google/callback"
+        cfg = srv.auth.get_google_oauth_config()
+        self.assertTrue(cfg["configured"])
+        self.assertTrue(cfg["codeFlowEnabled"])
+        self.assertEqual(cfg["redirectUri"], "https://agri-jcxc.onrender.com/api/auth/google/callback")
+
+        os.environ.pop("GOOGLE_CALLBACK_URL", None)
+        os.environ["RENDER_EXTERNAL_URL"] = "https://agri-jcxc.onrender.com/"
+        cfg2 = srv.auth.get_google_oauth_config()
+        self.assertEqual(cfg2["redirectUri"], "https://agri-jcxc.onrender.com/api/auth/google/callback")
 
     def test_static_secret_paths_blocked(self):
         for secret in ["/.env", "/.env.example", "/server/auth.py", "/server/data/agriai.db", "/../README.md"]:
@@ -256,7 +277,7 @@ class TestFrontendUpgradeAndIntegrity(unittest.TestCase):
         f3d = self._read("js/farm-3d.js")
         self.assertIn("Soil Moisture:", f3d)
 
-    def test_no_secrets_exposed_to_frontend_js(self):
+    def test_no_secrets_exposed_to_frontend_js_or_tracked_configs(self):
         js_dir = os.path.join(BASE_DIR, "js")
         for fn in os.listdir(js_dir):
             if fn.endswith(".js"):
@@ -264,6 +285,14 @@ class TestFrontendUpgradeAndIntegrity(unittest.TestCase):
                 self.assertNotIn("GOOGLE_CLIENT_SECRET", txt)
                 self.assertNotIn("AUTH_SESSION_SECRET", txt)
                 self.assertNotIn("x-goog-api-key", txt)
+                self.assertNotIn("GOCSPX" + "-", txt)
+        for cfg_name in [".env.example", "render.yaml"]:
+            cfg_txt = self._read(cfg_name)
+            self.assertNotIn("GOCSPX" + "-", cfg_txt)
+        sw_txt = self._read("sw.js")
+        self.assertIn("isCodeAsset", sw_txt)
+        pwa_txt = self._read("js/pwa.js")
+        self.assertIn("updateViaCache", pwa_txt)
 
 
 if __name__ == "__main__":

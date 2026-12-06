@@ -2,7 +2,7 @@
 // SAFETY: Never caches /api/* routes, WebSocket connections, sensor data, AI replies, or credentials.
 // Network-first navigation ensures users always see the latest production updates when online.
 
-const CACHE_NAME = 'agriAI-static-v9.6';
+const CACHE_NAME = 'agriAI-static-v9.7';
 
 const SHELL_URLS = [
   '/',
@@ -146,7 +146,24 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 6. Static assets: cache-first with network fallback and runtime caching
+  // 6. JS/CSS code assets: network-first with cache fallback so updates arrive immediately
+  const isCodeAsset = url.pathname.endsWith('.js') || url.pathname.endsWith('.css');
+  if (isCodeAsset) {
+    event.respondWith(
+      fetch(req)
+        .then(response => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const toCache = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(req, toCache));
+          }
+          return response;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 7. Static media/icons: cache-first with network fallback and runtime caching
   event.respondWith(
     caches.match(req).then(cached => {
       if (cached) return cached;

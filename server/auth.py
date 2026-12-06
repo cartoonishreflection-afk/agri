@@ -68,7 +68,10 @@ _oauth_states = {}
 
 
 def _get_session_secret():
-    env_secret = os.environ.get("AUTH_SESSION_SECRET", "").strip()
+    env_secret = (
+        os.environ.get("AUTH_SESSION_SECRET", "").strip()
+        or os.environ.get("AGRIAI_SESSION_SECRET", "").strip()
+    )
     if env_secret and len(env_secret) >= 16:
         return env_secret
 
@@ -95,10 +98,17 @@ def _get_session_secret():
 def get_google_oauth_config():
     client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip().strip('"').strip("'")
     client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip().strip('"').strip("'")
-    redirect_uri = os.environ.get("GOOGLE_REDIRECT_URI", "").strip().strip('"').strip("'")
+    redirect_uri = (
+        os.environ.get("GOOGLE_REDIRECT_URI", "").strip()
+        or os.environ.get("GOOGLE_CALLBACK_URL", "").strip()
+    ).strip('"').strip("'")
     if not redirect_uri:
-        port = os.environ.get("PORT", "3000").strip() or "3000"
-        redirect_uri = f"http://localhost:{port}/api/auth/google/callback"
+        render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if render_url:
+            redirect_uri = f"{render_url}/api/auth/google/callback"
+        else:
+            port = os.environ.get("PORT", "3000").strip() or "3000"
+            redirect_uri = f"http://localhost:{port}/api/auth/google/callback"
 
     configured = bool(client_id and not client_id.startswith("your_"))
     code_flow = bool(configured and client_secret and not client_secret.startswith("your_"))
